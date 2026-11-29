@@ -686,11 +686,11 @@
 
 /* 分区角标与悬浮描边暗色降亮度（2026-11-22 反馈轮：角标白圈、hover 浅白边在暗色下读成纯白） */
 html[data-theme='dark'] .node-partition-chip b {
-  box-shadow: inset 0 0 0 1px rgba(126, 166, 224, 0.4);
+  box-shadow: inset 0 0 0 1px rgba(140, 165, 200, 0.4);
 }
 
 html[data-theme='dark'] .node-partition-chip:hover {
-  border-color: rgba(126, 166, 224, 0.55);
+  border-color: rgba(140, 165, 200, 0.55);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
@@ -703,21 +703,21 @@ html[data-theme='dark'] .node-partition-chip--unhealthy {
 }
 
 html[data-theme='dark'] .partition-group-card:hover {
-  border-color: rgba(126, 166, 224, 0.45);
+  border-color: rgba(140, 165, 200, 0.45);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
 html[data-theme='dark'] .partition-cell:hover {
-  border-color: rgba(126, 166, 224, 0.6);
+  border-color: rgba(140, 165, 200, 0.6);
   box-shadow: 0 6px 13px rgba(0, 0, 0, 0.4);
 }
 
 html[data-theme='dark'] .partition-cell--leader:hover {
-  border-color: rgba(126, 166, 224, 0.85);
+  border-color: rgba(140, 165, 200, 0.85);
 }
 
 html[data-theme='dark'] .subscription-card:hover {
-  border-color: rgba(126, 166, 224, 0.45);
+  border-color: rgba(140, 165, 200, 0.45);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
@@ -736,65 +736,68 @@ html[data-theme='dark'] .node-state-tag--unregistered {
 
 /* ══════ 暗色模式（2026-11-22 定案）：html[data-theme='dark'] 变量翻转 + 渐变/装饰面定点覆盖。
    变量化底座见 global.css :root，暗色值集中在本段；饱和装饰色（品牌渐变/角色色板）刻意保持 ══════ */
+/* ══════ 暗色模式（2026-11-29 对齐 anyi-platform Vue 版）：html[data-theme='dark'] 变量翻转 + 渐变/装饰面定点覆盖。
+   底色系换成 vben default 的中性石板灰（background 220 14% 11% / card 220 13% 13% / border 218 12% 21%），
+   主色换 Vue 版 antd 蓝 hsl(215 100% 55%)；饱和装饰色（品牌渐变/角色色板）刻意保持 ══════ */
 html[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0c1424;
-  --panel: rgba(17, 27, 47, 0.92);
-  --panel-line: rgba(120, 150, 200, 0.14);
-  --surface: #111b31;
-  --surface-soft: #14203a;
-  --text: #e9effa;
-  --text-2: #c3d0e4;
-  --muted: #8b9bb5;
-  --muted-2: #75869f;
-  --faint: #5c6d88;
-  --line: #23334f;
-  --line-2: #1d2b45;
-  --line-soft: #182640;
-  --line-input: #1d2b45;
-  --primary: #4d8dff;
-  --primary-dark: #9cc2ff;
-  --accent-mid: #6ea3ff;
-  --accent-soft: rgba(77, 141, 255, 0.14);
-  --accent-tint: rgba(77, 141, 255, 0.2);
-  --accent-line: rgba(77, 141, 255, 0.35);
+  --bg: #181b20;
+  --panel: rgba(29, 32, 37, 0.92);
+  --panel-line: rgba(180, 195, 215, 0.14);
+  --surface: #1d2025;
+  --surface-soft: #22252b;
+  --text: #eaedf0;
+  --text-2: #d5d9df;
+  --muted: #98a1ae;
+  --muted-2: #7d8792;
+  --faint: #6b727c;
+  --line: #2f343c;
+  --line-2: #292d33;
+  --line-soft: #23262b;
+  --line-input: #33373d;
+  --primary: #1a79ff;
+  --primary-dark: #4b9df7;
+  --accent-mid: #3b8bff;
+  --accent-soft: rgba(26, 121, 255, 0.14);
+  --accent-tint: rgba(26, 121, 255, 0.2);
+  --accent-line: rgba(26, 121, 255, 0.35);
   --green-soft: rgba(35, 197, 143, 0.12);
   --cyan-soft: rgba(45, 190, 210, 0.12);
   --violet-soft: rgba(139, 109, 227, 0.14);
   --orange-soft: rgba(240, 164, 59, 0.13);
   --red-soft: rgba(235, 90, 90, 0.14);
-  --scrollbar: #2c3d5e;
-  --scrollbar-hover: #3d517a;
-  --selection-bg: rgba(77, 141, 255, 0.32);
+  --scrollbar: #33373d;
+  --scrollbar-hover: #43484f;
+  --selection-bg: rgba(26, 121, 255, 0.32);
   --shadow: 0 10px 34px rgba(0, 0, 0, 0.4);
 }
 
-html[data-theme='dark'] ::selection { color: #dbe7ff; }
+html[data-theme='dark'] ::selection { color: #eaedf0; }
 
 /* 应用壳与页头横幅：浅蓝径向光斑换暗蓝，横幅整体换暗底渐变（覆盖 verbatim 原始渐变） */
 html[data-theme='dark'] .app-shell {
   background:
-    radial-gradient(circle at 90% 3%, rgba(77, 141, 255, 0.1), transparent 26%),
-    radial-gradient(circle at 32% 90%, rgba(77, 141, 255, 0.07), transparent 30%),
+    radial-gradient(circle at 90% 3%, rgba(26, 121, 255, 0.1), transparent 26%),
+    radial-gradient(circle at 32% 90%, rgba(26, 121, 255, 0.07), transparent 30%),
     var(--bg);
 }
 
 html[data-theme='dark'] .page-hero {
   background:
-    radial-gradient(ellipse at 78% 30%, rgba(77, 141, 255, 0.16), transparent 35%),
-    linear-gradient(110deg, rgba(20, 31, 54, 0.98), rgba(17, 27, 47, 0.91));
+    radial-gradient(ellipse at 78% 30%, rgba(26, 121, 255, 0.16), transparent 35%),
+    linear-gradient(110deg, rgba(29, 32, 37, 0.98), rgba(24, 27, 32, 0.91));
   border: 1px solid var(--panel-line);
 }
 
 html[data-theme='dark'] .page-hero__glow {
-  background: radial-gradient(circle, rgba(77, 141, 255, 0.14), transparent 65%);
+  background: radial-gradient(circle, rgba(26, 121, 255, 0.14), transparent 65%);
 }
 
-html[data-theme='dark'] .page-hero__eyebrow { color: #8fb2e8; }
+html[data-theme='dark'] .page-hero__eyebrow { color: #7ba3dd; }
 
 /* 侧栏集群卡：浅蓝渐变换暗蓝透射 */
 html[data-theme='dark'] .sider-cluster-card {
-  background: linear-gradient(150deg, rgba(77, 141, 255, 0.12), rgba(77, 141, 255, 0.05));
+  background: linear-gradient(150deg, rgba(26, 121, 255, 0.12), rgba(26, 121, 255, 0.05));
   border-color: var(--accent-line);
 }
 
@@ -821,34 +824,34 @@ html[data-theme='dark'] .cluster-topology__caption > span:last-child {
 /* 登录页：浅蓝点阵底换暗蓝，品牌蓝 showcase 渐变保持（暗色下同样成立） */
 html[data-theme='dark'] .login-page {
   background:
-    radial-gradient(rgba(97, 148, 214, 0.08) 1px, transparent 1px),
-    radial-gradient(circle at 12% 20%, rgba(77, 141, 255, 0.12), transparent 30%),
-    radial-gradient(circle at 90% 85%, rgba(77, 141, 255, 0.09), transparent 28%),
-    linear-gradient(145deg, #0e1729, #0a111e);
+    radial-gradient(rgba(152, 161, 174, 0.08) 1px, transparent 1px),
+    radial-gradient(circle at 12% 20%, rgba(26, 121, 255, 0.12), transparent 30%),
+    radial-gradient(circle at 90% 85%, rgba(26, 121, 255, 0.09), transparent 28%),
+    linear-gradient(145deg, #1d2025, #181b20);
   background-size: 26px 26px, auto, auto, auto;
 }
 
 html[data-theme='dark'] .login-page::before { opacity: 0.35; }
 
 /* hero 装饰动画链路/流线：浅色字面值在深底上过淡（浅色模式保持原值），暗色提亮为半透蓝 */
-html[data-theme='dark'] .nc-links use { stroke: rgba(126, 166, 224, 0.45); }
-html[data-theme='dark'] .worker-pulse-visual__line { background: rgba(126, 166, 224, 0.42); }
-html[data-theme='dark'] .pmv-stream { background: linear-gradient(rgba(126, 166, 224, 0.42), rgba(126, 166, 224, 0.16)); }
+html[data-theme='dark'] .nc-links use { stroke: rgba(140, 165, 200, 0.45); }
+html[data-theme='dark'] .worker-pulse-visual__line { background: rgba(140, 165, 200, 0.42); }
+html[data-theme='dark'] .pmv-stream { background: linear-gradient(rgba(140, 165, 200, 0.42), rgba(140, 165, 200, 0.16)); }
 
 /* 拓扑动画节点：白渐变圆体（url(#node-fill)）暗色下刺眼——CSS fill 覆盖 presentation 属性换深蓝面板色；
    外环/图标圈浅描边换半透蓝；图标符号浅色饱和中间色随语义提亮体系走（浅色模式全部原值不动） */
-html[data-theme='dark'] .topology-node__outer { stroke: rgba(126, 166, 224, 0.55); fill: #16233e; }
-html[data-theme='dark'] .topology-node__icon { stroke: rgba(126, 166, 224, 0.45); }
+html[data-theme='dark'] .topology-node__outer { stroke: rgba(140, 165, 200, 0.55); fill: #1d2025; }
+html[data-theme='dark'] .topology-node__icon { stroke: rgba(140, 165, 200, 0.45); }
 html[data-theme='dark'] .topology-node__icon--cyan { stroke: rgba(77, 196, 212, 0.45); }
 html[data-theme='dark'] .topology-node__icon--violet { stroke: rgba(169, 143, 235, 0.45); }
 html[data-theme='dark'] .topology-node__icon--green { stroke: rgba(53, 193, 148, 0.45); }
-html[data-theme='dark'] .topology-node path { stroke: #6ea3ff; }
+html[data-theme='dark'] .topology-node path { stroke: #3b8bff; }
 html[data-theme='dark'] .topology-node:has(.topology-node__icon--cyan) path { stroke: #3fc5d4; }
 html[data-theme='dark'] .topology-node:has(.topology-node__icon--violet) path { stroke: #b9a3ef; }
 html[data-theme='dark'] .topology-node:has(.topology-node__icon--green) path { stroke: #35c194; }
-html[data-theme='dark'] .topology-pulse { stroke: rgba(126, 166, 224, 0.4); }
-html[data-theme='dark'] .topology-links use { stroke: rgba(126, 166, 224, 0.4); }
-html[data-theme='dark'] .topology-partitions rect { fill: rgba(126, 166, 224, 0.55); }
+html[data-theme='dark'] .topology-pulse { stroke: rgba(140, 165, 200, 0.4); }
+html[data-theme='dark'] .topology-links use { stroke: rgba(140, 165, 200, 0.4); }
+html[data-theme='dark'] .topology-partitions rect { fill: rgba(140, 165, 200, 0.55); }
 
 /* 指标卡 tone 图标：cyan/violet/green 图标色浅色字面值在暗底上偏暗，随语义提亮体系走 */
 html[data-theme='dark'] .metric-card--cyan .metric-card__icon { color: #3fc5d4; }

@@ -83,22 +83,59 @@ const lightTheme: ThemeConfig = {
   },
 };
 
+/**
+ * 暗色对齐 anyi-platform Vue 版（vben default 主题 design-tokens/dark.css）：
+ * 中性石板灰面 + antd 蓝主色（hsl(215 100% 55%) = #1a79ff），不再用深蓝面板。
+ */
+const vueDark = {
+  /** colorPrimary hsl(215 100% 55%) */
+  primary: '#1a79ff',
+  /** foreground 216 16% 93% */
+  text: '#eaedf0',
+  /** muted-foreground 217 12% 64% */
+  textSecondary: '#98a1ae',
+  /** background 220 14% 11% */
+  layout: '#181b20',
+  /** card 220 13% 13% */
+  container: '#1d2025',
+  /** popover 220 12% 15% */
+  elevated: '#22252b',
+  /** muted 218 10% 16.5%（次级面/表头） */
+  muted: '#26292e',
+  /** accent 218 10% 19%（hover 面） */
+  hover: '#2c2f35',
+  /** border 218 12% 21% */
+  border: '#2f343c',
+  /** success hsl(144 57% 58%) */
+  success: '#57d1a0',
+  /** warning hsl(42 84% 61%) */
+  warning: '#efbd48',
+  /** destructive hsl(359.21 68.47% 56.47%) */
+  error: '#dc4644',
+} as const;
+
 const darkTheme: ThemeConfig = {
   algorithm: theme.darkAlgorithm,
   token: {
     ...sharedToken,
-    colorText: '#e6ecf8',
-    colorTextSecondary: '#9fb0c9',
-    colorBgLayout: '#0c1424',
-    // 容器底统一用面板深蓝，避免 AntD 暗色默认 #141414 中性黑与深蓝面板撞色
-    colorBgContainer: '#14203a',
-    colorBorderSecondary: '#23334f',
+    colorPrimary: vueDark.primary,
+    colorInfo: vueDark.primary,
+    colorSuccess: vueDark.success,
+    colorWarning: vueDark.warning,
+    colorError: vueDark.error,
+    colorText: vueDark.text,
+    colorTextSecondary: vueDark.textSecondary,
+    colorBgLayout: vueDark.layout,
+    // 容器 / 弹层取 Vue 版 card / popover 两档（中性石板，不再深蓝）
+    colorBgContainer: vueDark.container,
+    colorBgElevated: vueDark.elevated,
+    colorBorderSecondary: vueDark.border,
     boxShadowTertiary: '0 10px 36px rgba(0, 0, 0, 0.45)',
   },
   components: {
     Button: {
       controlHeight: 38,
-      primaryShadow: '0 7px 16px rgba(36, 107, 253, 0.35)',
+      primaryShadow: '0 7px 16px rgba(26, 121, 255, 0.35)',
       fontWeight: 500,
     },
     Card: {
@@ -107,31 +144,32 @@ const darkTheme: ThemeConfig = {
     },
     Input: {
       controlHeight: 38,
-      activeShadow: '0 0 0 3px rgba(77, 141, 255, 0.25)',
+      activeShadow: '0 0 0 3px rgba(26, 121, 255, 0.25)',
     },
     Select: {
       controlHeight: 38,
     },
     Menu: {
       itemHeight: 46,
+      // 圆角 8 跟上游 2026-11-22 的暗色微调；色值用本次 Vue 版暗色套件
       itemBorderRadius: 8,
-      itemSelectedBg: 'rgba(77, 141, 255, 0.16)',
-      itemSelectedColor: '#6ea3ff',
-      itemColor: '#8b9bb5',
+      itemSelectedBg: 'rgba(26, 121, 255, 0.16)',
+      itemSelectedColor: vueDark.primary,
+      itemColor: vueDark.textSecondary,
       iconSize: 18,
     },
     Table: {
       colorBgContainer: 'transparent',
-      headerBg: '#14203a',
-      headerColor: '#8b9bb5',
+      headerBg: vueDark.muted,
+      headerColor: vueDark.textSecondary,
       headerSplitColor: 'transparent',
-      rowHoverBg: '#16233e',
+      rowHoverBg: vueDark.hover,
       cellPaddingBlock: 16,
     },
     Tabs: {
-      inkBarColor: '#4d8dff',
-      itemSelectedColor: '#4d8dff',
-      itemHoverColor: '#4d8dff',
+      inkBarColor: vueDark.primary,
+      itemSelectedColor: vueDark.primary,
+      itemHoverColor: vueDark.primary,
       titleFontSize: 14,
     },
     Drawer: {

@@ -33,11 +33,11 @@ const CHART_BASE = {
     },
   },
   dark: {
-    textStyle: { color: '#9fb0c9', fontFamily: 'inherit' },
+    textStyle: { color: '#98a1ae', fontFamily: 'inherit' },
     tooltip: {
-      backgroundColor: '#1a2540',
-      borderColor: '#2a3c5e',
-      textStyle: { color: '#dbe6f5' },
+      backgroundColor: '#22252b',
+      borderColor: '#2f343c',
+      textStyle: { color: '#eaedf0' },
     },
   },
 } as const;
