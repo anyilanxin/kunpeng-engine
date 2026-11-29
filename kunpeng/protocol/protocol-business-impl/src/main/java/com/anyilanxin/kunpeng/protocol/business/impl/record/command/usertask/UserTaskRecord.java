@@ -168,7 +168,9 @@ public class UserTaskRecord extends UnifiedRecordValue<UserTaskRecord>
         .setActivityInstanceId(instanceRecord.getActivityInstanceId())
         .setState(UserTaskState.ACTIVE)
         .setProcessInstanceId(instanceRecord.getProcessInstanceId())
-        .setProcessDefinitionKey(instanceRecord.getActivityDefinitionKeyBuffer())
+        // 流程定义键取实例活动记录上的流程键（此前误取 activityDefinitionKey，任务行的
+        // process_definition_key 落成节点键，按定义键筛选任务全部落空）
+        .setProcessDefinitionKey(instanceRecord.getProcessDefinitionKeyBuffer())
         .setProcessDefinitionId(instanceRecord.getProcessDefinitionId())
         .setTenantId(instanceRecord.getTenantIdBuffer());
   }
