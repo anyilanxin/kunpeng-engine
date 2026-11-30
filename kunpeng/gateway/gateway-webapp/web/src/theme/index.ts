@@ -26,7 +26,7 @@ const sharedToken = {
   colorWarning: '#ee9b32',
   colorError: '#ef6461',
   borderRadius: 8,
-  borderRadiusLG: 12,
+  borderRadiusLG: 10,
   fontFamily: 'Inter, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif',
 };
 
@@ -46,7 +46,7 @@ const lightTheme: ThemeConfig = {
       fontWeight: 500,
     },
     Card: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 10,
       boxShadowTertiary: '0 10px 36px rgba(38, 82, 147, 0.07)',
     },
     Input: {
@@ -59,7 +59,7 @@ const lightTheme: ThemeConfig = {
     Menu: {
       itemHeight: 46,
       itemBorderRadius: 8,
-      itemSelectedBg: '#eaf1ff',
+      itemSelectedBg: '#edf3ff',
       itemSelectedColor: '#246bfd',
       itemColor: '#66758f',
       iconSize: 18,
@@ -78,7 +78,7 @@ const lightTheme: ThemeConfig = {
       titleFontSize: 14,
     },
     Drawer: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 10,
     },
   },
 };
@@ -139,7 +139,7 @@ const darkTheme: ThemeConfig = {
       fontWeight: 500,
     },
     Card: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 10,
       boxShadowTertiary: '0 10px 36px rgba(0, 0, 0, 0.4)',
     },
     Input: {
@@ -153,7 +153,7 @@ const darkTheme: ThemeConfig = {
       itemHeight: 46,
       // 圆角 8 跟上游 2026-11-22 的暗色微调；色值用本次 Vue 版暗色套件
       itemBorderRadius: 8,
-      itemSelectedBg: 'rgba(26, 121, 255, 0.16)',
+      itemSelectedBg: 'rgba(26, 121, 255, 0.14)',
       itemSelectedColor: vueDark.primary,
       itemColor: vueDark.textSecondary,
       iconSize: 18,
@@ -173,7 +173,7 @@ const darkTheme: ThemeConfig = {
       titleFontSize: 14,
     },
     Drawer: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 10,
     },
   },
 };
