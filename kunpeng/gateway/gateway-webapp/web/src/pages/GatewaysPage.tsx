@@ -138,7 +138,7 @@ export default function GatewaysPage() {
         visual={<WorkerPulseVisual />}
       />
 
-      {error && <Alert type="warning" showIcon message={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}
+      {error && <Alert type="warning" showIcon title={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}
 
       <section className="panel table-panel">
         <SectionHeader
@@ -147,7 +147,7 @@ export default function GatewaysPage() {
         />
         <Table
           rowKey="grpcAddress"
-          size="middle"
+          size="medium"
           loading={loading && !data}
           dataSource={gateways}
           columns={columns}

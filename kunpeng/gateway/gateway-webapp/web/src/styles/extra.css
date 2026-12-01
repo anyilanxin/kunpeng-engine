@@ -370,7 +370,8 @@
   min-height: 0;
 }
 
-.worker-table-region .ant-spin-nested-loading,
+/* antd 6 起 Spin 包裹层类名为根 .ant-spin（v5 为 .ant-spin-nested-loading），位于 .ant-table-wrapper 内层 */
+.worker-table-region .ant-spin,
 .worker-table-region .ant-spin-container {
   display: flex;
   flex-direction: column;
@@ -953,18 +954,15 @@ html[data-theme='dark'] .metric-card--green .metric-card__icon { color: #35c194;
 .monitoring-node-select {
   min-width: 150px;
   font-size: 12px;
-}
-
-.monitoring-node-select .ant-select-selector {
   background: var(--surface) !important;
   border-radius: 6px;
 }
 
-.monitoring-node-select:hover .ant-select-selector {
+.monitoring-node-select:hover {
   border-color: var(--accent-mid) !important;
 }
 
-.monitoring-node-select .ant-select-selection-item {
+.monitoring-node-select .ant-select-input {
   color: var(--text-2);
   font-weight: 600;
 }

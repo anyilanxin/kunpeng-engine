@@ -85,8 +85,8 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="health-role-bars">
-            <div><span>Leader <b>{leaders}</b></span><Progress percent={partitions.length ? (leaders / partitions.length) * 100 : 0} showInfo={false} strokeColor="#2f6ff4" trailColor="var(--line-soft)" size="small" /></div>
-            <div><span>Follower <b>{followers}</b></span><Progress percent={partitions.length ? (followers / partitions.length) * 100 : 0} showInfo={false} strokeColor="#8fb6f8" trailColor="var(--line-soft)" size="small" /></div>
+            <div><span>Leader <b>{leaders}</b></span><Progress percent={partitions.length ? (leaders / partitions.length) * 100 : 0} showInfo={false} strokeColor="#2f6ff4" railColor="var(--line-soft)" size="small" /></div>
+            <div><span>Follower <b>{followers}</b></span><Progress percent={partitions.length ? (followers / partitions.length) * 100 : 0} showInfo={false} strokeColor="#8fb6f8" railColor="var(--line-soft)" size="small" /></div>
           </div>
           {unhealthy.length > 0 && (
             <button className="health-warning" onClick={() => navigate('/partitions')}>
