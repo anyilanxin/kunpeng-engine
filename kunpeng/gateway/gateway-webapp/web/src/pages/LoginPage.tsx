@@ -58,6 +58,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: MeInfo) =
     <main className="login-page">
       <div className="login-page__ambient login-page__ambient--one" />
       <div className="login-page__ambient login-page__ambient--two" />
+      <div className="login-switchers"><PreferenceSwitchers /></div>
       <section className="login-shell">
         <div className="login-showcase">
           <div className="login-showcase__brand"><ClusterBrand /></div>
@@ -76,7 +77,6 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: MeInfo) =
         </div>
 
         <div className="login-form-panel">
-          <div className="login-switchers"><PreferenceSwitchers /></div>
           <div className="login-form-panel__mobile-brand"><ClusterBrand /></div>
           <div className="login-form-wrap">
             <div className="login-form-heading">

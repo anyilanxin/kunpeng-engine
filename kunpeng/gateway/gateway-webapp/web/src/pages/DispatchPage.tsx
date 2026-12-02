@@ -20,7 +20,7 @@ import { ErrorAlert } from '../components/ErrorAlert';
 import { StateTag } from '../components/StatusBadge';
 import PageHeader from '../components/PageHeader';
 import SectionHeader from '../components/SectionHeader';
-import PartitionVisual from '../components/PartitionVisual';
+import DispatchCenterVisual from '../components/DispatchCenterVisual';
 import type { DispatchExecutionVo, DispatchOpVo, DispatchVo } from '../types';
 import { Alert, App, Button, Descriptions, Drawer, Empty, InputNumber, Table, Tag, Typography } from 'antd';
 import { CaretRightOutlined, EyeOutlined, SwapOutlined } from '@ant-design/icons';
@@ -150,7 +150,7 @@ export default function DispatchPage() {
         eyebrow="CLUSTER DISPATCH"
         title={t('app.dispatch.heroTitle')}
         description={t('app.dispatch.heroDesc')}
-        visual={<PartitionVisual columns={3} leaderRows={[0, 1, 2]} badge={t('app.dispatch.visualBadge')} />}
+        visual={<DispatchCenterVisual badge={t('app.dispatch.visualBadge')} />}
       />
 
       {error && <Alert type="warning" showIcon title={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}

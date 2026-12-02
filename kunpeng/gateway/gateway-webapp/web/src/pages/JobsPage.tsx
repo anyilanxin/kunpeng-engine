@@ -29,6 +29,7 @@ import {
 } from '../business/queryApi';
 import { useCursorPage } from '../business/useCursorPage';
 import BusinessTable from '../business/BusinessTable';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { JobQueueVisual } from '../business/BusinessHeroVisuals';
 import { ErrorAlert } from '../components/ErrorAlert';
 import PageHeader from '../components/PageHeader';
@@ -64,13 +65,14 @@ export default function JobsPage() {
 
   const columns = useMemo<ColumnsType<JobRow>>(
     () => [
-      { title: t('biz.job.id'), dataIndex: 'id', key: 'id', width: 110 },
+      { title: t('biz.job.id'), dataIndex: 'id', key: 'id', width: 110, fixed: 'left' },
       {
         title: t('biz.job.type'),
         dataIndex: 'jobType',
         key: 'jobType',
         width: 180,
         ellipsis: true,
+        fixed: 'left',
         render: (value: string | null) => value ?? '-',
       },
       {
@@ -120,8 +122,10 @@ export default function JobsPage() {
 
   const applyFilters = () => setApplied({ state, jobType, lockOwner, tenantId });
 
+  const { pageRef, fillHeight } = useFillHeight();
+
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.job.title')}

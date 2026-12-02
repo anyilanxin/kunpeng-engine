@@ -267,17 +267,3 @@ export function stateColor(state: string): string {
   }
   return 'blue';
 }
-
-/** 活动实例状态 → 流程图着色标记类（四态：完成绿/进行蓝/失败红/其余中性） */
-export function activityMarker(state: string): 'biz-done' | 'biz-active' | 'biz-failed' | null {
-  if (state === 'COMPLETED') {
-    return 'biz-done';
-  }
-  if (state === 'TERMINATED' || state === 'CANCELED' || state === 'CANCEL') {
-    return 'biz-failed';
-  }
-  if (state === 'ACTIVATED' || state === 'ACTIVE' || state === 'READY') {
-    return 'biz-active';
-  }
-  return null;
-}

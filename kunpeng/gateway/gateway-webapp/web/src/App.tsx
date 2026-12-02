@@ -31,6 +31,7 @@ import DispatchPage from './pages/DispatchPage';
 import GatewaysPage from './pages/GatewaysPage';
 import DefinitionsPage from './pages/DefinitionsPage';
 import ProcessInstancesPage from './pages/ProcessInstancesPage';
+import ProcessInstanceDetailPage from './pages/ProcessInstanceDetailPage';
 import UserTasksPage from './pages/UserTasksPage';
 import JobsPage from './pages/JobsPage';
 import LoginPage from './pages/LoginPage';
@@ -85,6 +86,7 @@ export default function App() {
           <Route path="/gateways" element={<GatewaysPage />} />
           <Route path="/definitions" element={<DefinitionsPage />} />
           <Route path="/instances" element={<ProcessInstancesPage />} />
+          <Route path="/instances/:partitionId/:instanceId" element={<ProcessInstanceDetailPage />} />
           <Route path="/user-tasks" element={<UserTasksPage />} />
           <Route path="/jobs" element={<JobsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

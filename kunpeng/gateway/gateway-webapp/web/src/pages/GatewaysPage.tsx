@@ -21,6 +21,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { api } from '../api';
 import { usePolling } from '../usePolling';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { useThemeMode } from '../theme/ThemeModeContext';
 import { ErrorAlert } from '../components/ErrorAlert';
 import EChart from '../components/EChart';
@@ -128,8 +129,10 @@ export default function GatewaysPage() {
     },
   ];
 
+  const { pageRef, fillHeight } = useFillHeight();
+
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         compact
         eyebrow="GATEWAY DISCOVERY"
@@ -139,6 +142,16 @@ export default function GatewaysPage() {
       />
 
       {error && <Alert type="warning" showIcon title={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}
+
+      {/* 负载区固定在上（图表定高），网关发现列表吃满剩余高度、表体内部滚动 */}
+      <section className="panel">
+        <SectionHeader title={t('app.gateways.loadTitle')} description={t('app.gateways.loadDesc')} />
+        {hasKnownLoad ? (
+          <EChart option={loadOption} height={230} />
+        ) : (
+          <Empty description={t('app.gateways.loadEmpty')} style={{ padding: '28px 0' }} />
+        )}
+      </section>
 
       <section className="panel table-panel">
         <SectionHeader
@@ -152,17 +165,10 @@ export default function GatewaysPage() {
           dataSource={gateways}
           columns={columns}
           pagination={false}
+          /* y=1 仅触发表头/表体分离（表头吸顶），实际体高由 .page--fill flex 链 CSS 决定 */
+          scroll={{ y: 1 }}
           locale={{ emptyText: <Empty description={t('app.gateways.empty')} /> }}
         />
-      </section>
-
-      <section className="panel">
-        <SectionHeader title={t('app.gateways.loadTitle')} description={t('app.gateways.loadDesc')} />
-        {hasKnownLoad ? (
-          <EChart option={loadOption} height={230} />
-        ) : (
-          <Empty description={t('app.gateways.loadEmpty')} style={{ padding: '28px 0' }} />
-        )}
       </section>
     </div>
   );

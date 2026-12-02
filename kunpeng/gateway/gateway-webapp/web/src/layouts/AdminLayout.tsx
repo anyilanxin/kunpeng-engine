@@ -96,7 +96,15 @@ export default function AdminLayout({ user, onLoggedOut }: { user: MeInfo; onLog
   const logicalPartitions = new Set(partitions.map((item) => `${item.group}-${item.id}`)).size;
   const unhealthy = partitions.filter((item) => item.health !== 'HEALTHY');
 
+  const activeMenuPath = location.pathname.startsWith('/instances/') ? '/instances' : location.pathname;
+
   const currentRoute = useMemo(() => {
+    if (location.pathname.startsWith('/instances/')) {
+      return {
+        title: t('biz.bpm.detailPageTitle'),
+        subtitle: 'Process instance diagram, activities & variables',
+      };
+    }
     const route = ROUTES.find((item) => item.path === location.pathname) ?? ROUTES[0];
     return { title: t(route.labelKey), subtitle: route.subtitle };
   }, [location.pathname, t]);
@@ -137,7 +145,7 @@ export default function AdminLayout({ user, onLoggedOut }: { user: MeInfo; onLog
     <Menu
       mode="inline"
       items={menuItems}
-      selectedKeys={[location.pathname]}
+      selectedKeys={[activeMenuPath]}
       onClick={navigateFromMenu}
       className="navigation-menu"
     />

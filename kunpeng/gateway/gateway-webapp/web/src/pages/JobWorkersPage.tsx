@@ -100,6 +100,7 @@ export default function JobWorkersPage() {
       title: t('app.common.jobType'),
       dataIndex: 'jobType',
       width: 190,
+      fixed: 'left',
       render: (jobType: string) => <div className={`job-type job-type--${jobColor(jobType)}`}><span><ThunderboltOutlined /></span><div><strong>{jobType}</strong><small>{formatJobType(jobType)}</small></div></div>,
     },
     { title: t('app.workers.colWorker'), dataIndex: 'worker', width: 180, render: (worker: string) => <span className="worker-name"><ApiOutlined />{worker}</span> },

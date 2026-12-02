@@ -30,7 +30,7 @@ interface BusinessTableProps<R> {
   onRowClick?: (row: R) => void;
 }
 
-/** 业务查询列表通用表格：表格体内滚动 + cursor 分页页脚（上一页/下一页，页码呈现） */
+/** 业务查询列表通用表格：表格体吃满页面剩余高度（page--fill flex 链）、体内滚动 + cursor 分页页脚（上一页/下一页，页码呈现） */
 export default function BusinessTable<R extends object>({
   rowKey,
   columns,
@@ -50,7 +50,8 @@ export default function BusinessTable<R extends object>({
         dataSource={dataSource}
         loading={loading}
         pagination={false}
-        scroll={{ y: 420 }}
+        /* y=1 仅触发表头/表体分离（表头吸顶），实际体高由 .page--fill flex 链 CSS 决定（workers 页同款）；x=max-content 让列宽超容器时横向滚动（fixed 列的前提），不超时无感知 */
+        scroll={{ x: 'max-content', y: 1 }}
         locale={{ emptyText }}
         onRow={
           onRowClick

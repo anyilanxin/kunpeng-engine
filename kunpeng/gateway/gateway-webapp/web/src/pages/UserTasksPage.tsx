@@ -17,11 +17,11 @@
 import { useMemo, useState } from 'react';
 import { Button, Descriptions, Drawer, Input, Select, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
+import { ArrowRightOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { time } from '../api';
 import { useBrokers } from '../data/ClusterDataContext';
-import { InstanceDetailPanel } from '../business/InstanceDetail';
 import { UserTaskVisual } from '../business/BusinessHeroVisuals';
 import {
   businessPartitionIds,
@@ -31,12 +31,14 @@ import {
 } from '../business/queryApi';
 import { useCursorPage } from '../business/useCursorPage';
 import BusinessTable from '../business/BusinessTable';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { ErrorAlert } from '../components/ErrorAlert';
 import PageHeader from '../components/PageHeader';
 
-/** 用户任务监控：分区选择 + 值级过滤（状态/办理人/定义键）+ cursor 分页 + 详情抽屉（任务信息 + 所属实例详情） */
+/** 用户任务监控：分区选择 + 值级过滤（状态/办理人/定义键）+ cursor 分页 + 任务详情抽屉（含直达实例详情页入口） */
 export default function UserTasksPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const brokers = useBrokers();
   const partitionIds = useMemo(() => businessPartitionIds(brokers), [brokers]);
   const [partitionId, setPartitionId] = useState<number>();
@@ -98,8 +100,10 @@ export default function UserTasksPage() {
 
   const applyFilters = () => setApplied({ state, assignee, definitionKey, tenantId });
 
+  const { pageRef, fillHeight } = useFillHeight();
+
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.task.title')}
@@ -170,9 +174,9 @@ export default function UserTasksPage() {
       <Drawer
         open={detail != null}
         onClose={() => setDetail(null)}
-        width={720}
+        size={560}
         title={t('biz.task.detailTitle', { id: detail?.id ?? 0 })}
-        destroyOnClose
+        destroyOnHidden
       >
         {detail && (
           <>
@@ -190,9 +194,25 @@ export default function UserTasksPage() {
                 { key: 'due', label: t('biz.task.dueDate'), children: time(detail.dueDate) },
               ]}
             />
-            <div className="biz-detail__section">{t('biz.task.instanceSection')}</div>
             {effectivePartition != null && (
-              <InstanceDetailPanel partitionId={effectivePartition} instanceId={detail.processInstanceId} />
+              <div className="bpm-task-instance-jump">
+                <div className="bpm-task-instance-jump__info">
+                  <strong>{t('biz.task.instanceSection')}</strong>
+                  <span>#{detail.processInstanceId} · {t('biz.common.partition', { id: effectivePartition })}</span>
+                </div>
+                <Button
+                  type="primary"
+                  icon={<ArrowRightOutlined />}
+                  iconPlacement="end"
+                  onClick={() => {
+                    const targetInstanceId = detail.processInstanceId;
+                    setDetail(null);
+                    navigate(`/instances/${effectivePartition}/${targetInstanceId}?from=user-tasks`);
+                  }}
+                >
+                  {t('biz.bpm.openInstanceDetail')}
+                </Button>
+              </div>
             )}
           </>
         )}

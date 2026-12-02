@@ -20,9 +20,9 @@ import type { ColumnsType } from 'antd/es/table';
 import { ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { Button } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { time } from '../api';
 import { useBrokers } from '../data/ClusterDataContext';
-import { InstanceDetailDrawer } from '../business/InstanceDetail';
 import { InstanceTraceVisual } from '../business/BusinessHeroVisuals';
 import {
   businessPartitionIds,
@@ -32,12 +32,14 @@ import {
 } from '../business/queryApi';
 import { useCursorPage } from '../business/useCursorPage';
 import BusinessTable from '../business/BusinessTable';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { ErrorAlert } from '../components/ErrorAlert';
 import PageHeader from '../components/PageHeader';
 
-/** 流程实例监控：分区选择 + 运行中/已完结双入口（tab）+ 值级过滤 + cursor 分页 + 实例详情抽屉 */
+/** 流程实例监控：分区选择 + 运行中/已完结双入口（tab）+ 值级过滤 + cursor 分页 + 点击进入独立实例详情页 */
 export default function ProcessInstancesPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const brokers = useBrokers();
   const partitionIds = useMemo(() => businessPartitionIds(brokers), [brokers]);
   const [partitionId, setPartitionId] = useState<number>();
@@ -47,7 +49,6 @@ export default function ProcessInstancesPage() {
   const [definitionKey, setDefinitionKey] = useState('');
   const [tenantId, setTenantId] = useState('');
   const [applied, setApplied] = useState({ state: '', definitionKey: '', tenantId: '' });
-  const [detailId, setDetailId] = useState<number | null>(null);
 
   const filterKey = `${effectivePartition ?? ''}|${completed}|${applied.state}|${applied.definitionKey}|${applied.tenantId}`;
   const pager = useCursorPage({
@@ -117,8 +118,10 @@ export default function ProcessInstancesPage() {
 
   const applyFilters = () => setApplied({ state, definitionKey, tenantId });
 
+  const { pageRef, fillHeight } = useFillHeight();
+
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.instance.title')}
@@ -189,13 +192,11 @@ export default function ProcessInstancesPage() {
         loading={pager.loading}
         pager={pager}
         emptyText={t('biz.common.empty')}
-        onRowClick={(row) => setDetailId(row.id)}
-      />
-      <InstanceDetailDrawer
-        partitionId={effectivePartition ?? 0}
-        instanceId={detailId ?? 0}
-        open={detailId != null && effectivePartition != null}
-        onClose={() => setDetailId(null)}
+        onRowClick={(row) => {
+          if (effectivePartition != null) {
+            navigate(`/instances/${effectivePartition}/${row.id}`);
+          }
+        }}
       />
     </div>
   );

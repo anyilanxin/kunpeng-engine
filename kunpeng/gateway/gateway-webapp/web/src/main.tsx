@@ -31,6 +31,7 @@ import './styles/global.css';
 import './styles/pages.css';
 import './styles/login.css';
 import './styles/extra.css';
+import './styles/bpm.css';
 
 const ANTD_LOCALES = { 'zh-CN': zhCN, 'zh-TW': zhTW, en: enUS } as const;
 

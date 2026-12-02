@@ -15,7 +15,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { useMemo, useState } from 'react';
-import { Button, Descriptions, Drawer, Input, Tag } from 'antd';
+import { App, Button, Descriptions, Drawer, Input, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { EyeOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
@@ -29,6 +29,7 @@ import {
   type DefinitionRow,
 } from '../business/queryApi';
 import { useCursorPage } from '../business/useCursorPage';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { ErrorAlert } from '../components/ErrorAlert';
 import PageHeader from '../components/PageHeader';
 import BusinessTable from '../business/BusinessTable';
@@ -37,6 +38,9 @@ import BusinessTable from '../business/BusinessTable';
 export default function DefinitionsPage() {
   const { t } = useTranslation();
   const { mode } = useThemeMode();
+  const { message } = App.useApp();
+  /** 复制成功改走 message 轻提示（tooltips:false 关掉 antd 内建图标旁小气泡，DispatchPage 同款 toast 用法） */
+  const copyFeedback = { tooltips: false, onCopy: () => message.success(t('biz.common.copied')) };
   const [definitionKey, setDefinitionKey] = useState('');
   const [tenantId, setTenantId] = useState('');
   const [applied, setApplied] = useState({ definitionKey: '', tenantId: '' });
@@ -58,9 +62,37 @@ export default function DefinitionsPage() {
 
   const columns = useMemo<ColumnsType<DefinitionRow>>(
     () => [
-      { title: t('biz.definition.id'), dataIndex: 'id', key: 'id', width: 100 },
-      { title: t('biz.definition.key'), dataIndex: 'key', key: 'key', width: 220, ellipsis: true },
-      { title: t('biz.definition.name'), dataIndex: 'name', key: 'name', ellipsis: true },
+      {
+        title: t('biz.definition.id'),
+        dataIndex: 'id',
+        key: 'id',
+        width: 190,
+        fixed: 'left',
+        /* ID 为 16 位长整型，单元格内放不下原生省略；copyable 图标随文本尾部 */
+        render: (value: number) => <Typography.Text copyable={{ text: String(value), ...copyFeedback }}>{value}</Typography.Text>,
+      },
+      {
+        title: t('biz.definition.key'),
+        dataIndex: 'key',
+        key: 'key',
+        width: 280,
+        render: (value: string) => (
+          <Typography.Text style={{ maxWidth: 250 }} ellipsis={{ tooltip: value }} copyable={{ text: value, ...copyFeedback }}>
+            {value}
+          </Typography.Text>
+        ),
+      },
+      {
+        title: t('biz.definition.name'),
+        dataIndex: 'name',
+        key: 'name',
+        width: 240,
+        render: (value: string) => (
+          <Typography.Text style={{ maxWidth: 220 }} ellipsis={{ tooltip: value }}>
+            {value}
+          </Typography.Text>
+        ),
+      },
       { title: t('biz.definition.version'), dataIndex: 'version', key: 'version', width: 80 },
       {
         title: t('biz.definition.versionTag'),
@@ -77,12 +109,6 @@ export default function DefinitionsPage() {
         render: (value: number) => (value < 0 ? t('biz.definition.ttlForever') : value),
       },
       {
-        title: t('biz.definition.deployment'),
-        dataIndex: 'deploymentId',
-        key: 'deploymentId',
-        width: 110,
-      },
-      {
         title: t('biz.common.tenant'),
         dataIndex: 'tenantId',
         key: 'tenantId',
@@ -93,6 +119,7 @@ export default function DefinitionsPage() {
         title: t('biz.common.actions'),
         key: 'actions',
         width: 90,
+        fixed: 'right',
         render: (_, row) => (
           <Button
             type="link"
@@ -115,8 +142,10 @@ export default function DefinitionsPage() {
     [t],
   );
 
+  const { pageRef, fillHeight } = useFillHeight();
+
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.definition.title')}
