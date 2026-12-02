@@ -22,6 +22,7 @@ import { useTranslation } from 'react-i18next';
 import { time } from '../api';
 import { useBrokers } from '../data/ClusterDataContext';
 import { InstanceDetailPanel } from '../business/InstanceDetail';
+import { UserTaskVisual } from '../business/BusinessHeroVisuals';
 import {
   businessPartitionIds,
   queryUserTasks,
@@ -103,6 +104,7 @@ export default function UserTasksPage() {
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.task.title')}
         description={t('biz.task.description')}
+        visual={<UserTaskVisual />}
         compact
         toolbar={
           <Select

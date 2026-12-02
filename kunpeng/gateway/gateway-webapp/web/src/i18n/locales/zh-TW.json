@@ -441,6 +441,14 @@
             "assignee": "辦理人",
             "title": "使用者任務監控"
         },
+        "visuals": {
+            "definitionBadge": "BPMN 2.0 · 部署分區權威",
+            "archiveCaption": "完結增量歸檔",
+            "instanceBadge": "執行態 · 歷史歸檔",
+            "taskBadge": "審批派發中",
+            "jobBadge": "分區佇列派發",
+            "jobWorkerCaption": "任務執行器"
+        },
         "common": {
             "nextPage": "下一頁",
             "filterTenant": "租戶",

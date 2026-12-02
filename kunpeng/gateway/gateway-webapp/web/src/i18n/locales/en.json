@@ -441,6 +441,14 @@
             "assignee": "Assignee",
             "title": "User Tasks"
         },
+        "visuals": {
+            "definitionBadge": "BPMN 2.0 · Deployment Partition",
+            "archiveCaption": "Incremental archive",
+            "instanceBadge": "Active · History Archive",
+            "taskBadge": "Dispatching tasks",
+            "jobBadge": "Partition job dispatch",
+            "jobWorkerCaption": "Task executor"
+        },
         "common": {
             "nextPage": "Next",
             "filterTenant": "Tenant",

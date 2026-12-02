@@ -29,6 +29,7 @@ import {
 } from '../business/queryApi';
 import { useCursorPage } from '../business/useCursorPage';
 import BusinessTable from '../business/BusinessTable';
+import { JobQueueVisual } from '../business/BusinessHeroVisuals';
 import { ErrorAlert } from '../components/ErrorAlert';
 import PageHeader from '../components/PageHeader';
 
@@ -125,6 +126,7 @@ export default function JobsPage() {
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.job.title')}
         description={t('biz.job.description')}
+        visual={<JobQueueVisual />}
         compact
         toolbar={
           <Select

@@ -441,6 +441,14 @@
             "assignee": "办理人",
             "title": "用户任务监控"
         },
+        "visuals": {
+            "definitionBadge": "BPMN 2.0 · 部署分区权威",
+            "archiveCaption": "完结增量归档",
+            "instanceBadge": "运行态 · 历史归档",
+            "taskBadge": "审批派发中",
+            "jobBadge": "分区队列派发",
+            "jobWorkerCaption": "任务执行器"
+        },
         "common": {
             "nextPage": "下一页",
             "filterTenant": "租户",

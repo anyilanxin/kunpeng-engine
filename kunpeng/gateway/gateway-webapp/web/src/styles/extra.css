@@ -1126,3 +1126,446 @@ html[data-theme='dark'] .djs-element.biz-failed .djs-visual > :nth-child(1) {
   stroke: #f16a6e !important;
   fill: rgba(241, 106, 110, 0.22) !important;
 }
+
+/* ===== 业务监控四页右上角 hero 概念动画（108px 原生紧凑尺寸，明暗双主题适配） ===== */
+.page-hero__visual .biz-hero-visual {
+  flex: none;
+}
+
+.biz-hero-visual {
+  position: relative;
+  width: 360px;
+  height: 108px;
+  margin: 0 auto;
+}
+
+.biz-hero-visual > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.biz-hero-visual .anticon svg {
+  position: static;
+  width: 1em;
+  height: 1em;
+}
+
+.biz-hv-links use {
+  fill: none;
+  stroke: #d3e3f6;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.biz-hv-flows use {
+  fill: none;
+  stroke: #3f7cf0;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 3 11;
+  animation: nc-dash 2.2s linear infinite;
+}
+
+.biz-hero-visual--def .biz-hv-flows use {
+  stroke: url(#biz-def-grad);
+}
+
+.biz-hv-flows--inst use {
+  stroke: url(#biz-inst-grad);
+}
+
+.biz-hv-particle {
+  fill: #3f7cf0;
+  filter: drop-shadow(0 0 4px rgba(47, 111, 244, 0.55));
+}
+
+.biz-hv-particle--cyan { fill: #35b6c6; }
+.biz-hv-particle--violet { fill: #8a76df; }
+.biz-hv-particle--green { fill: #19a974; }
+
+.biz-hv-node {
+  fill: var(--panel);
+  stroke: var(--accent-line);
+  stroke-width: 1.4;
+}
+
+.biz-hv-node--start {
+  stroke: #19a974;
+  stroke-width: 1.6;
+}
+
+.biz-hv-start-tri {
+  fill: #19a974;
+}
+
+.biz-hv-node--task {
+  stroke: #3f7cf0;
+  stroke-width: 1.5;
+}
+
+.biz-hv-node--gw {
+  stroke: #d98f2e;
+  stroke-width: 1.5;
+}
+
+.biz-hv-gw-x {
+  stroke: #d98f2e;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.biz-hv-node--end {
+  stroke: #8a76df;
+  stroke-width: 2;
+}
+
+.biz-hv-end-inner {
+  fill: #8a76df;
+}
+
+.biz-hv-label {
+  fill: var(--text-2);
+  font-size: 9px;
+  font-weight: 600;
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+
+.biz-hv-label--sm {
+  font-size: 8px;
+}
+
+.biz-hv-pulse {
+  fill: none;
+  stroke: #19a974;
+  stroke-width: 1.2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: biz-hv-ripple 2.4s ease-out infinite;
+}
+
+@keyframes biz-hv-ripple {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+.biz-hv-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  color: var(--text);
+  font-size: 9.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(49, 86, 137, 0.1);
+  animation: nc-float 4s ease-in-out infinite;
+}
+
+.biz-hv-badge--def {
+  left: 16px;
+  right: auto;
+  bottom: 2px;
+}
+
+.biz-hv-badge--left {
+  left: 10px;
+  right: auto;
+  bottom: 10px;
+}
+
+.biz-hv-badge--job {
+  right: 4px;
+  bottom: 2px;
+}
+
+/* 实例流转与归档双轨 */
+.biz-hv-pill {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 11px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 5px 14px rgba(49, 86, 137, 0.08);
+}
+
+.biz-hv-pill--done {
+  color: #14936c;
+  border-color: rgba(25, 169, 116, 0.45);
+  background: var(--green-soft);
+}
+
+.biz-hv-pill--active {
+  color: var(--primary);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.biz-hv-pill--pending {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.biz-hv-archive-box {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 146px;
+  padding: 7px 12px;
+  background: var(--surface);
+  border: 1px solid rgba(138, 118, 223, 0.55);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(49, 86, 137, 0.12);
+}
+
+.biz-hv-archive-box__icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 6px;
+  color: #7a4fd1;
+  background: var(--violet-soft);
+  font-size: 14px;
+}
+
+.biz-hv-archive-box__meta strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+
+.biz-hv-archive-box__meta small {
+  display: block;
+  margin-top: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* 用户任务派发 */
+.biz-hv-task-card {
+  position: absolute;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 144px;
+  padding: 5px 10px;
+  line-height: 1.25;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(49, 86, 137, 0.08);
+}
+
+.biz-hv-task-card--top { top: 4px; }
+.biz-hv-task-card--bottom { bottom: 4px; }
+
+.biz-hv-task-card__body strong {
+  display: block;
+  font-size: 10px;
+  color: var(--text);
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+
+.biz-hv-task-card__body small {
+  display: block;
+  font-size: 9px;
+  color: var(--text-2);
+}
+
+.biz-hv-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.biz-hv-dot--blue { background: #3f7cf0; box-shadow: 0 0 0 3px rgba(63, 124, 240, 0.18); }
+.biz-hv-dot--gold { background: #f0a43b; box-shadow: 0 0 0 3px rgba(240, 164, 59, 0.18); }
+.biz-hv-dot--green { background: #19a974; box-shadow: 0 0 0 3px rgba(25, 169, 116, 0.18); }
+
+.biz-hv-assignee {
+  position: absolute;
+  right: 12px;
+  top: 26px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 13px;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(49, 86, 137, 0.12);
+  animation: nc-float 4s ease-in-out infinite;
+}
+
+.biz-hv-assignee__avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--surface);
+  background: linear-gradient(145deg, #71a8fa, #3973e3);
+  font-size: 15px;
+}
+
+.biz-hv-assignee__avatar i {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 8px;
+  height: 8px;
+  background: #22b588;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+
+.biz-hv-assignee__meta strong {
+  display: block;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.biz-hv-assignee__meta small {
+  display: block;
+  margin-top: 1px;
+  font-size: 9.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* Job 队列泳道 + 核心 */
+.biz-hv-job-lane {
+  position: absolute;
+  left: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 138px;
+  height: 24px;
+  padding: 0 9px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(49, 86, 137, 0.07);
+  font-size: 9.5px;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  color: var(--text);
+}
+
+.biz-hv-job-lane span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.biz-hv-job-lane em {
+  font-style: normal;
+  font-size: 9px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.biz-hv-job-worker {
+  position: absolute;
+  right: 8px;
+  top: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 138px;
+  padding: 9px 12px;
+  background: var(--surface);
+  border: 1px solid var(--accent-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(49, 86, 137, 0.12);
+}
+
+.biz-hv-job-worker__icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--surface);
+  background: linear-gradient(145deg, #71a8fa, #3973e3);
+  font-size: 16px;
+}
+
+.biz-hv-job-worker__icon i {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 8px;
+  height: 8px;
+  background: #22b588;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+}
+
+.biz-hv-job-worker__meta strong {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.biz-hv-job-worker__meta small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* 暗色模式下的业务动画流线与语义提亮 */
+html[data-theme='dark'] .biz-hv-links use { stroke: rgba(140, 165, 200, 0.45); }
+html[data-theme='dark'] .biz-hv-pill--done { color: #35c194; border-color: rgba(53, 193, 148, 0.45); }
+html[data-theme='dark'] .biz-hv-archive-box__icon { color: #b9a3ef; }
+html[data-theme='dark'] .biz-hv-archive-box { border-color: rgba(185, 163, 239, 0.4); }
+html[data-theme='dark'] .biz-hv-node--gw { stroke: #e2a866; }
+html[data-theme='dark'] .biz-hv-gw-x { stroke: #e2a866; }
+html[data-theme='dark'] .biz-hv-node--end { stroke: #b9a3ef; }
+html[data-theme='dark'] .biz-hv-end-inner { fill: #b9a3ef; }

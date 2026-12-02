@@ -21,6 +21,7 @@ import { EyeOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useThemeMode } from '../theme/ThemeModeContext';
 import BpmnDiagram from '../business/BpmnDiagram';
+import { DefinitionFlowVisual } from '../business/BusinessHeroVisuals';
 import {
   queryDefinitionDetail,
   queryDefinitions,
@@ -120,6 +121,7 @@ export default function DefinitionsPage() {
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.definition.title')}
         description={t('biz.definition.description')}
+        visual={<DefinitionFlowVisual />}
         compact
       />
       <div className="biz-toolbar">

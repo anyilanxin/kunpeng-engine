@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { time } from '../api';
 import { useBrokers } from '../data/ClusterDataContext';
 import { InstanceDetailDrawer } from '../business/InstanceDetail';
+import { InstanceTraceVisual } from '../business/BusinessHeroVisuals';
 import {
   businessPartitionIds,
   queryInstances,
@@ -122,6 +123,7 @@ export default function ProcessInstancesPage() {
         eyebrow={t('biz.header.eyebrow')}
         title={t('biz.instance.title')}
         description={t('biz.instance.description')}
+        visual={<InstanceTraceVisual />}
         compact
         toolbar={
           <Select
