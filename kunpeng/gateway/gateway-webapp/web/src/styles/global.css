@@ -431,3 +431,15 @@ a { color: inherit; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .flow-particle { display: none; }
 }
+
+/* Chrome 自动填充会强画浅蓝底 + 深色字(UA 样式普通 background 盖不住,暗色主题下
+   尤其刺眼):9999s transition 把背景变化冻结在当前主题色,文字/光标色跟随主题变量
+   (与输入框实际文字色 --text 同源,html[data-theme='dark'] 翻转)。 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-text-fill-color: var(--text);
+  caret-color: var(--text);
+  transition: background-color 9999s ease-in-out 0s;
+}
