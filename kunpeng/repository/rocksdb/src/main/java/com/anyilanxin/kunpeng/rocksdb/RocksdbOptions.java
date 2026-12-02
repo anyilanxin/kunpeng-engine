@@ -31,6 +31,8 @@ import org.rocksdb.WriteOptions;
  * @param dbOptions 打开 RocksDB 数据库所用的数据库选项
  * @param cfOptions 打开 RocksDB 数据库所用的 column family 选项，按 {@link PredefinedColumnFamily#getFamily()}
  *     为键，仅包含上层声明使用的实体列族（default 恒有）
+ * @param reverseReadOptions 逆序迭代专用读选项（total order seek）：反向扫描的定位键（虚拟列族号+1 上界、 游标严格前驱）与目标前缀不同，prefix
+ *     模式（前缀布隆短路 + PrefixSameAsStart）会误判为空
  * @author zxuanhong
  * @since 2026.9.0
  */
@@ -39,4 +41,5 @@ public record RocksdbOptions(
     Map<Integer, ColumnFamilyOptions> cfOptions,
     WriteOptions writeOptions,
     ReadOptions prefixReadOptions,
-    ReadOptions defaultReadOptions) {}
+    ReadOptions defaultReadOptions,
+    ReadOptions reverseReadOptions) {}

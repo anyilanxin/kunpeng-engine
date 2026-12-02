@@ -242,4 +242,17 @@ public class ActivityInstanceRepository
         });
     return result;
   }
+
+  @Override
+  public List<Long> getActivityByProcessInstanceId(final long processInstanceId) {
+    processInstanceIdDbKey.wrapLong(processInstanceId);
+    final List<Long> result = new ArrayList<>();
+    processInstanceActivityColumnFamily.whileEqualPrefix(
+        processInstanceIdDbKey,
+        (key, _) -> {
+          result.add(key.getSecond().getValue());
+          return true;
+        });
+    return result;
+  }
 }

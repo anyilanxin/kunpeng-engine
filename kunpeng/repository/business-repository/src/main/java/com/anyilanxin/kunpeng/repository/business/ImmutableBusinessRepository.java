@@ -26,6 +26,7 @@ import com.anyilanxin.kunpeng.repository.business.modules.deployment.deployment.
 import com.anyilanxin.kunpeng.repository.business.modules.deployment.dmnresource.ImmutableDmnResourceRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.distribute.parallel.ImmutableDistributeParallelRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.distribute.serial.ImmutableDistributeSerialRepository;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.ImmutableHistoryArchiveRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.historycleanup.ImmutableHistoryCleanupRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.incident.ImmutableIncidentRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.job.ImmutableJobRepository;
@@ -70,6 +71,8 @@ public interface ImmutableBusinessRepository {
   ImmutableSinkRepository sinkRepository();
 
   ImmutableHistoryCleanupRepository historyCleanupRepository();
+
+  ImmutableHistoryArchiveRepository historyArchiveRepository();
 
   ImmutableIncidentRepository incidentRepository();
 

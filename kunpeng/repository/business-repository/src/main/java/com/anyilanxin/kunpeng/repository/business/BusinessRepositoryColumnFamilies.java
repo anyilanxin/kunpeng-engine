@@ -105,6 +105,12 @@ public enum BusinessRepositoryColumnFamilies implements ColumnFamilies {
   DISTRIBUTE_SERIAL_INDEX(LOCAL_COLUMN_FAMILY, 131),
   /** 加签关联列族：原活动实例 id → 加签任务 id（用户任务域） */
   ADD_SIGN_CORRELATION(LOCAL_COLUMN_FAMILY, 132),
+
+  // 历史归档数据（独立物理列族，与活跃数据隔离）：key 取反使升序遍历即实例 id 降序（最新完结在前）
+  /** 历史归档摘要列族：key = ~实例 id，value = 流程实例终态记录透传编码（列表分页行） */
+  HISTORY_ARCHIVE_INDEX(HISTORY_COLUMN_FAMILY, 133),
+  /** 历史归档明细列族：key = 实例 id + 实体类型 + 实体 id，value = 各实体终态记录透传编码 */
+  HISTORY_ARCHIVE_DETAIL(HISTORY_COLUMN_FAMILY, 134),
   ;
   private final PredefinedColumnFamily family;
   private final int virtualFamily;
@@ -139,18 +145,26 @@ public enum BusinessRepositoryColumnFamilies implements ColumnFamilies {
     return PredefinedColumnFamily.values();
   }
 
+  @Override
+  public ColumnFamilies[] allVirtualFamilies() {
+    return values();
+  }
+
   /**
-   * 数据手术（合并/拆分）迁移列族集合：全部本地业务列族，唯 {@link #PROCESS_POSITION} 除外——它是分区级单行处理水位，
+   * 数据手术（合并/拆分）迁移列族集合：全部本地业务列族与历史归档列族，唯 {@link #PROCESS_POSITION} 除外——它是分区级单行处理水位，
    * 属主是本分区事件日志，被合并方的数值对接收方无意义，覆盖反而损坏接收方自身的水位。
    *
    * <p>KEY 列族（key 生成器）按资源 id 整型直接做 key，donor 与接收方行天然不相交，纯拷贝即完成接收方生成器越过被合并方
-   * 已用最大值；RESOURCE_MAX/RESOURCE/RESOURCE_ALL 为预留列族（当前无读写方），空拷贝无害。
+   * 已用最大值；RESOURCE_MAX/RESOURCE/RESOURCE_ALL 为预留列族（当前无读写方），空拷贝无害。历史归档列族 key 前半段是实例 id（高位编码分区资源
+   * id），与本地业务列族同规则随分区归属迁移。
    */
   public static Set<BusinessRepositoryColumnFamilies> migrationFamilies() {
     return Arrays.stream(values())
         .filter(
             columnFamily ->
-                columnFamily.family == LOCAL_COLUMN_FAMILY && columnFamily != PROCESS_POSITION)
+                (columnFamily.family == LOCAL_COLUMN_FAMILY
+                        || columnFamily.family == HISTORY_COLUMN_FAMILY)
+                    && columnFamily != PROCESS_POSITION)
         .collect(Collectors.toUnmodifiableSet());
   }
 }

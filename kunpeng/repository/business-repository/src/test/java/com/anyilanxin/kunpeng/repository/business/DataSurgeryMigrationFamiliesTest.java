@@ -36,15 +36,27 @@ class DataSurgeryMigrationFamiliesTest {
   @Test
   void shouldContainAllLocalFamiliesExceptProcessPosition() {
     final Set<BusinessRepositoryColumnFamilies> migration = BusinessRepositoryColumnFamilies.migrationFamilies();
-    final long localCount =
+    // 迁移集合 = local + history 两个可迁移根列族的全部虚拟列族，唯排除 PROCESS_POSITION
+    final long migratableCount =
         Arrays.stream(BusinessRepositoryColumnFamilies.values())
             .filter(
-                cf -> "local".equals(new String(cf.entityFamilyName(), UTF_8)))
+                cf -> {
+                  final var name = new String(cf.entityFamilyName(), UTF_8);
+                  return "local".equals(name) || "history".equals(name);
+                })
             .count();
-    assertEquals(localCount - 1, migration.size());
+    assertEquals(migratableCount - 1, migration.size());
     assertFalse(migration.contains(BusinessRepositoryColumnFamilies.PROCESS_POSITION));
+    // 历史归档双列族随分区迁移（归档数据跟分区走）
+    assertTrue(migration.contains(BusinessRepositoryColumnFamilies.HISTORY_ARCHIVE_INDEX));
+    assertTrue(migration.contains(BusinessRepositoryColumnFamilies.HISTORY_ARCHIVE_DETAIL));
     migration.forEach(
-        cf -> assertEquals("local", new String(cf.entityFamilyName(), UTF_8), cf + " 必须是 local 列族"));
+        cf -> {
+          final var name = new String(cf.entityFamilyName(), UTF_8);
+          assertTrue(
+              "local".equals(name) || "history".equals(name),
+              cf + " 必须是可迁移(local/history)列族");
+        });
   }
 
   @Test

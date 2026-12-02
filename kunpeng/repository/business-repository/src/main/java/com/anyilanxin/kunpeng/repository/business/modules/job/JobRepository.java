@@ -275,6 +275,19 @@ public class JobRepository implements MutableJobRepository, RockResourceDataSpli
   }
 
   @Override
+  public void whileRecordReverse(
+      final long startAfterId, final BiFunction<Long, JobRecord, Boolean> callback) {
+    if (startAfterId > 0) {
+      jobIdDbKey.wrapLong(startAfterId);
+      jobColumnFamily.whileTrueReverse(
+          jobIdDbKey, (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    } else {
+      jobColumnFamily.whileTrueReverse(
+          (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    }
+  }
+
+  @Override
   public JobRecord getRecord(final JobKindType kindType, final long correlationId) {
     JobKindTypeDbKey.setValue(kindType);
     correlationIdDbKey.wrapLong(correlationId);

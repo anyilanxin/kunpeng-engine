@@ -125,6 +125,11 @@ public final class RocksdbReadOnlyDb<ColumnFamilyType extends ColumnFamilies>
     return handle;
   }
 
+  /** 获取指定列族对应的 handle；库中不存在该列族时返回 null。合并/复制的源侧使用—— 源库缺该物理列族即无数据可拷， 调用方跳过即可（如拆分载荷只含产出过数据的物理列族）。 */
+  public ColumnFamilyHandle columnFamilyHandleOrNull(final ColumnFamilyType columnFamilies) {
+    return columnFamilyHandles[columnFamilies.entityFamily()];
+  }
+
   /** 只读数据库不支持该操作，直接抛出异常 */
   public Transaction beginTransaction() {
     throw new RuntimeException("Non supported");

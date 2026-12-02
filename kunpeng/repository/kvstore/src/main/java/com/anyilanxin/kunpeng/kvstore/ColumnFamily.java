@@ -82,6 +82,26 @@ public interface ColumnFamily<Key extends StoreKey, Value extends StoreValue> {
   void whileTrue(Key startAtKey, KeyValuePairVisitor<Key, Value> visitor);
 
   /**
+   * 逆序遍历列族中存储的 key-value 对（key 从大到小）。visitor 可通过返回值控制迭代是否继续， 即 visitor 返回 false 时迭代将停止。
+   *
+   * <p>类似 {@link #whileTrue(KeyValuePairVisitor)}。
+   *
+   * @param visitor 访问 key-value 对的 visitor
+   */
+  void whileTrueReverse(KeyValuePairVisitor<Key, Value> visitor);
+
+  /**
+   * 从指定 key 之下（不含该 key）逆序遍历列族中存储的 key-value 对（key 从大到小）。 visitor 可通过返回值控制迭代是否继续，即 visitor 返回 false
+   * 时迭代将停止。
+   *
+   * <p>{@code startAtKey} 为分页游标：其自身已由上一页消费，本页从严格小于它的 key 开始。
+   *
+   * @param startAtKey 分页游标（上一页最后一个 key），传 null 表示从最大 key 开始
+   * @param visitor 访问 key-value 对的 visitor
+   */
+  void whileTrueReverse(Key startAtKey, KeyValuePairVisitor<Key, Value> visitor);
+
+  /**
    * 遍历列族中具有相同公共前缀的 key-value 对，顺序由 key 决定。
    *
    * <p>类似 {@link #forEach(BiConsumer)}。

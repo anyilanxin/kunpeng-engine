@@ -37,4 +37,7 @@ public interface ColumnFamilies {
 
   /** 使用的实体列族 */
   PredefinedColumnFamily[] allFamily();
+
+  /** 本枚举的全部常量：裸 key 的虚拟列族前缀到列族映射的唯一来源（实现方均为枚举） */
+  ColumnFamilies[] allVirtualFamilies();
 }

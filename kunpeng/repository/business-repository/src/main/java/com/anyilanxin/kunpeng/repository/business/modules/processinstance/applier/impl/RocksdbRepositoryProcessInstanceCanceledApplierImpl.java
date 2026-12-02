@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.repository.business.modules.processinstance.appli
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.processinstance.ProcessInstanceRecord;
 import com.anyilanxin.kunpeng.protocol.business.record.command.processinstance.ProcessInstanceLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.MutableHistoryArchiveRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.processinstance.MutableProcessInstanceRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.processinstance.applier.RepositoryProcessInstanceApplier;
 
@@ -31,13 +32,17 @@ import com.anyilanxin.kunpeng.repository.business.modules.processinstance.applie
 public class RocksdbRepositoryProcessInstanceCanceledApplierImpl
     implements RepositoryProcessInstanceApplier<ProcessInstanceRecord> {
   private final MutableProcessInstanceRepository processInstance;
+  private final MutableHistoryArchiveRepository historyArchive;
 
   public RocksdbRepositoryProcessInstanceCanceledApplierImpl(final BusinessRepository repository) {
     processInstance = repository.processInstanceRepository();
+    historyArchive = repository.historyArchiveRepository();
   }
 
   @Override
   public void applyState(final long key, final ProcessInstanceRecord recordValue) {
+    // 终态归档先于活跃行删除：同一事件内两个仓储写，回放保持一致
+    historyArchive.saveProcessInstance(key, recordValue);
     processInstance.delete(key);
   }
 

@@ -76,11 +76,18 @@ public class RocksdbOptionsUtil {
     final var writeOptions = createWriteOptions(rocksDbConfiguration);
     final var prefixReadOptions = createPrefixReadOptions();
     final var defaultReadOptions = createDefaultReadOptions();
+    final var reverseReadOptions = createReverseReadOptions();
     closeables.add(writeOptions);
     closeables.add(defaultReadOptions);
     closeables.add(prefixReadOptions);
+    closeables.add(reverseReadOptions);
     return new RocksdbOptions(
-        dbOptions, cfOptions, writeOptions, prefixReadOptions, defaultReadOptions);
+        dbOptions,
+        cfOptions,
+        writeOptions,
+        prefixReadOptions,
+        defaultReadOptions,
+        reverseReadOptions);
   }
 
   /** 创建所有列族共享的 LRU block cache */
@@ -119,6 +126,14 @@ public class RocksdbOptionsUtil {
 
   private static ReadOptions createDefaultReadOptions() {
     return new ReadOptions();
+  }
+
+  /**
+   * 逆序迭代读选项：total order seek 关掉前缀布隆短路与 PrefixSameAsStart——反向扫描的定位键 （虚拟列族号+1
+   * 上界、游标严格前驱）与命中数据的前缀天然不同，prefix 模式会把定位结果误判为空。
+   */
+  private static ReadOptions createReverseReadOptions() {
+    return new ReadOptions().setTotalOrderSeek(true);
   }
 
   /**

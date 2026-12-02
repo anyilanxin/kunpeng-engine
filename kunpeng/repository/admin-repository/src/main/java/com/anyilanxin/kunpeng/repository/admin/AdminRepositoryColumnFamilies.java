@@ -84,4 +84,9 @@ public enum AdminRepositoryColumnFamilies implements ColumnFamilies {
   public PredefinedColumnFamily[] allFamily() {
     return new PredefinedColumnFamily[] {DEFAULT_COLUMN_FAMILY};
   }
+
+  @Override
+  public ColumnFamilies[] allVirtualFamilies() {
+    return values();
+  }
 }

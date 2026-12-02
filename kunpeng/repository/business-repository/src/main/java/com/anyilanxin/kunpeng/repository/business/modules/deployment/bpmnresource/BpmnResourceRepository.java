@@ -43,6 +43,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.BiFunction;
 import org.agrona.DirectBuffer;
 import org.springframework.beans.factory.BeanFactory;
 
@@ -231,6 +232,21 @@ public final class BpmnResourceRepository implements MutableBpmnResourceReposito
       return recordBuffer;
     }
     return null;
+  }
+
+  @Override
+  public void whileRecord(
+      final long startAfterId, final BiFunction<Long, ProcessDefinitionRecord, Boolean> callback) {
+    if (startAfterId > 0) {
+      // whileTrue 起始键为含起点行语义，+1 起扫实现严格大于游标（long 键无中间值，续扫无重漏）
+      processDefinitionIdDbKey.wrapLong(startAfterId + 1);
+      processDefinitionColumnFamily.whileTrue(
+          processDefinitionIdDbKey,
+          (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    } else {
+      processDefinitionColumnFamily.whileTrue(
+          (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    }
   }
 
   private Long getMaxVersionProcessDefinitionId(

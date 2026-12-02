@@ -29,6 +29,10 @@ import AdminPartitionsPage from './pages/AdminPartitionsPage';
 import JobWorkersPage from './pages/JobWorkersPage';
 import DispatchPage from './pages/DispatchPage';
 import GatewaysPage from './pages/GatewaysPage';
+import DefinitionsPage from './pages/DefinitionsPage';
+import ProcessInstancesPage from './pages/ProcessInstancesPage';
+import UserTasksPage from './pages/UserTasksPage';
+import JobsPage from './pages/JobsPage';
 import LoginPage from './pages/LoginPage';
 import { ClusterDataProvider } from './data/ClusterDataContext';
 
@@ -79,6 +83,10 @@ export default function App() {
           <Route path="/workers" element={<JobWorkersPage />} />
           <Route path="/dispatch" element={<DispatchPage />} />
           <Route path="/gateways" element={<GatewaysPage />} />
+          <Route path="/definitions" element={<DefinitionsPage />} />
+          <Route path="/instances" element={<ProcessInstancesPage />} />
+          <Route path="/user-tasks" element={<UserTasksPage />} />
+          <Route path="/jobs" element={<JobsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

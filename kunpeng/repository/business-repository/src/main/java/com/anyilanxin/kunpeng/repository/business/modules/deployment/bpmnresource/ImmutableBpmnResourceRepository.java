@@ -20,6 +20,7 @@ import com.anyilanxin.kunpeng.protocol.business.impl.record.command.deployment.D
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.deployment.ProcessDefinitionRecord;
 import com.anyilanxin.kunpeng.repository.business.ResourceDataSplit;
 import com.anyilanxin.kunpeng.repository.business.modules.deployment.bpmnresource.record.ProcessDefinitionRuntime;
+import java.util.function.BiFunction;
 
 /**
  * BPMN 资源域只读仓储接口。
@@ -48,4 +49,16 @@ public interface ImmutableBpmnResourceRepository extends ResourceDataSplit {
   ProcessDefinitionRuntime getRuntime(final long processDefinitionId);
 
   int getVersion(final String processDefinitionKey, final String tenantId);
+
+  /**
+   * 升序遍历流程定义记录（定义 id 从小到大）。startAfterId 为分页游标（0 从最小 id 开始，迭代从大于它的 id 起步）；callback 返回 false
+   * 时停止迭代。行内容为定义基础字段（不含 BPMN XML——XML 存于资源列族，get(key) 按需加载）。
+   *
+   * <p>注意：callback 接收的 Record 是仓储内部复用缓冲，跨迭代步会被覆写，callback 内应完成字段提取或自行 copy()。
+   *
+   * @param startAfterId 分页游标（上一页最后一条定义 id），0 表示从最小 id 开始
+   * @param callback 逐条回调（参数：定义 id、定义记录；返回 false 停止迭代）
+   */
+  void whileRecord(
+      final long startAfterId, final BiFunction<Long, ProcessDefinitionRecord, Boolean> callback);
 }

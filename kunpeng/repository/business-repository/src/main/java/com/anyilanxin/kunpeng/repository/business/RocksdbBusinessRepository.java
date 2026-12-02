@@ -39,6 +39,8 @@ import com.anyilanxin.kunpeng.repository.business.modules.distribute.parallel.Di
 import com.anyilanxin.kunpeng.repository.business.modules.distribute.parallel.MutableDistributeParallelRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.distribute.serial.DistributeSerialRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.distribute.serial.MutableDistributeSerialRepository;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.HistoryArchiveRepository;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.MutableHistoryArchiveRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.historycleanup.HistoryCleanupRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.historycleanup.MutableHistoryCleanupRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.incident.IncidentRepository;
@@ -94,6 +96,7 @@ final class RocksdbBusinessRepository implements BusinessRepository {
   private final DistributeSerialRepository distributeSerialRepository;
   private final SinkRepository sinkRepository;
   private final HistoryCleanupRepository historyCleanupRepository;
+  private final HistoryArchiveRepository historyArchiveRepository;
   private final IncidentRepository incidentRepository;
   private final JobRepository jobRepository;
   private final KeyGeneratorRepository keyGeneratorRepository;
@@ -141,6 +144,7 @@ final class RocksdbBusinessRepository implements BusinessRepository {
     distributeSerialRepository = new DistributeSerialRepository(db, transaction, splitRegister);
     sinkRepository = new SinkRepository(db, transaction, splitRegister);
     historyCleanupRepository = new HistoryCleanupRepository(db, transaction, splitRegister);
+    historyArchiveRepository = new HistoryArchiveRepository(db, transaction, splitRegister);
     incidentRepository = new IncidentRepository(db, transaction, splitRegister);
     jobRepository = new JobRepository(db, transaction, splitRegister);
     keyGeneratorRepository = new KeyGeneratorRepository(db, transaction, splitRegister);
@@ -175,8 +179,8 @@ final class RocksdbBusinessRepository implements BusinessRepository {
     final RocksdbTransactionDb<BusinessRepositoryColumnFamilies> rocksdbDb =
         (RocksdbTransactionDb<BusinessRepositoryColumnFamilies>) db;
     for (final ResourceDataSplit dataSplit : splitRegister.getDataSplits()) {
-      dataSplit.removeLocalFamilyData(
-          resourceId, key -> rocksdbDb.deleteRaw(key, BusinessRepositoryColumnFamilies.KEY));
+      // 物理列族按 key 前缀路由（迁移集合含 history 根列族）
+      dataSplit.removeLocalFamilyData(resourceId, rocksdbDb::deleteRaw);
     }
   }
 
@@ -258,6 +262,11 @@ final class RocksdbBusinessRepository implements BusinessRepository {
   @Override
   public MutableHistoryCleanupRepository historyCleanupRepository() {
     return historyCleanupRepository;
+  }
+
+  @Override
+  public MutableHistoryArchiveRepository historyArchiveRepository() {
+    return historyArchiveRepository;
   }
 
   @Override

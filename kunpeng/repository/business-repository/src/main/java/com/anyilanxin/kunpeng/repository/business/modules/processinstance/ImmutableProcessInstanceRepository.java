@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.repository.business.modules.processinstance;
 
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.processinstance.ProcessInstanceRecord;
 import com.anyilanxin.kunpeng.repository.business.ResourceDataSplit;
+import java.util.function.BiFunction;
 
 /**
  * 流程实例域只读仓储接口。
@@ -30,4 +31,16 @@ public interface ImmutableProcessInstanceRepository extends ResourceDataSplit {
   ProcessInstanceRecord getRecord(final long key);
 
   int getSequenceCounter(final long key);
+
+  /**
+   * 逆序遍历流程实例记录（实例 id 从大到小，即最新创建在前）。startAfterId 为分页游标（0 从最大 id 开始， 迭代从严格小于它的 id 起步）；callback 返回
+   * false 时停止迭代。
+   *
+   * <p>注意：callback 接收的 Record 是仓储内部复用缓冲，跨迭代步会被覆写，callback 内应完成字段提取或自行 copy()。
+   *
+   * @param startAfterId 分页游标（上一页最后一条实例 id），0 表示从最大 id 开始
+   * @param callback 逐条回调（参数：实例 id、实例记录；返回 false 停止迭代）
+   */
+  void whileRecordReverse(
+      final long startAfterId, final BiFunction<Long, ProcessInstanceRecord, Boolean> callback);
 }

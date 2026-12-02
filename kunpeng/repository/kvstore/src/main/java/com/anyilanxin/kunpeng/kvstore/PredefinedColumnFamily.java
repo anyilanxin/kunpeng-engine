@@ -33,6 +33,8 @@ public enum PredefinedColumnFamily {
   LOCAL_COLUMN_FAMILY(1, true, "local".getBytes(UTF_8)),
   /** 全局列族，引导新集群需要加载 */
   GLOBAL_COLUMN_FAMILY(2, true, "global".getBytes(UTF_8)),
+  /** 历史归档列族，本地语义（随分区迁移）：完结实例归档数据与活跃数据物理隔离，独立 compaction 与块配置 */
+  HISTORY_COLUMN_FAMILY(3, true, "history".getBytes(UTF_8)),
   ;
 
   /** 列族 */
