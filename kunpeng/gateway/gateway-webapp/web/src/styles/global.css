@@ -121,9 +121,8 @@ a { color: inherit; }
 .navigation-menu .ant-menu-item { position: relative; margin: 4px 0; padding-inline: 16px !important; font-size: 13px; transition: all .2s ease; }
 .navigation-menu .ant-menu-item::after { display: none; }
 .navigation-menu .ant-menu-item:hover { color: var(--primary) !important; background: var(--surface-soft) !important; }
-.navigation-menu .ant-menu-item-selected { font-weight: 600; background: linear-gradient(100deg, var(--accent-soft), var(--surface-soft)) !important; box-shadow: 0 4px 12px rgba(45, 107, 244, .1); }
-.navigation-menu .ant-menu-item-selected::before { content: ""; position: absolute; left: 5px; top: 50%; width: 3px; height: 18px; background: linear-gradient(#5b96f8, var(--primary)); border-radius: 4px; transform: translateY(-50%); }
-.navigation-menu .ant-menu-item-selected .anticon { filter: drop-shadow(0 3px 5px rgba(36,107,253,.2)); }
+.navigation-menu .ant-menu-item-selected { font-weight: 600; background: var(--accent-soft) !important; }
+.navigation-menu .ant-menu-item-selected::before { content: ""; position: absolute; left: 5px; top: 50%; width: 3px; height: 18px; background: var(--primary); border-radius: 4px; transform: translateY(-50%); }
 .navigation-menu.ant-menu-inline-collapsed { padding: 0 12px; }
 .navigation-menu.ant-menu-inline-collapsed .ant-menu-item {
   display: flex;
@@ -184,7 +183,7 @@ a { color: inherit; }
   line-height: normal;
   background: var(--panel);
   border: 1px solid var(--panel);
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: 0 8px 30px rgba(55, 85, 131, 0.055);
   backdrop-filter: blur(22px);
 }
@@ -211,7 +210,7 @@ a { color: inherit; }
 .admin-profile > .anticon { margin-left: 3px; color: var(--faint); font-size: 9px; }
 .mobile-menu-button { display: none !important; }
 
-.notification-popover { width: 350px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 12px; box-shadow: 0 18px 55px rgba(32,65,113,.16); }
+.notification-popover { width: 350px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-soft); border-radius: 10px; box-shadow: 0 18px 55px rgba(32,65,113,.16); }
 .notification-popover__header { display: flex; align-items: center; justify-content: space-between; padding: 17px 18px 12px; }
 .notification-popover__header strong { font-size: 14px; }
 .notification-popover__header span { color: var(--primary); font-size: 10px; }
@@ -253,7 +252,7 @@ a { color: inherit; }
 .page-hero__grid { position: absolute; z-index: 0; right: -30px; bottom: -90px; width: 55%; height: 230px; opacity: .4; background-image: linear-gradient(rgba(95,148,220,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(95,148,220,.08) 1px, transparent 1px); background-size: 24px 24px; transform: perspective(300px) rotateX(55deg) rotateZ(-8deg); mask-image: linear-gradient(to left, #000, transparent 85%); }
 
 .metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.metric-card { position: relative; min-width: 0; padding: 14px 18px 11px; overflow: hidden; background: var(--panel); border: 1px solid var(--panel); border-radius: 12px; box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; }
+.metric-card { position: relative; min-width: 0; padding: 14px 18px 11px; overflow: hidden; background: var(--panel); border: 1px solid var(--panel); border-radius: 10px; box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; }
 .metric-card:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(46,82,135,.1); }
 .metric-card__top { display: flex; align-items: center; justify-content: space-between; }
 .metric-card__title { color: var(--muted); font-size: 11px; }
@@ -269,7 +268,7 @@ a { color: inherit; }
 .trend--up { color: #1dac7f; }
 .trend--down { color: #ed6763; }
 
-.panel { min-width: 0; padding: 21px 22px; background: var(--panel); border: 1px solid var(--panel); border-radius: 12px; box-shadow: var(--shadow); }
+.panel { min-width: 0; padding: 21px 22px; background: var(--panel); border: 1px solid var(--panel); border-radius: 10px; box-shadow: var(--shadow); }
 .section-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .section-header__title { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .section-header__icon { display: grid; place-items: center; width: 31px; height: 31px; color: var(--accent-mid); background: var(--accent-soft); border-radius: 6px; }
