@@ -85,7 +85,7 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: MeInfo) =
               <h2>{t('app.login.heading')}</h2>
               <p>{t('app.login.subheading')}</p>
             </div>
-            {error && <Alert className="login-error" type="error" showIcon message={error} />}
+            {error && <Alert className="login-error" type="error" showIcon title={error} />}
             <Form<LoginFormValues>
               layout="vertical"
               requiredMark={false}

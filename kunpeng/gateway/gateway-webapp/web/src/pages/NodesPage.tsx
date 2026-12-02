@@ -205,7 +205,7 @@ export default function NodesPage() {
       <Drawer
         className="detail-drawer"
         title={selectedNode ? t('app.nodes.drawerTitle') : ''}
-        width={580}
+        size={580}
         open={Boolean(selectedNode)}
         onClose={() => setSelectedNode(null)}
         extra={selectedNode && <HealthBadge health={selectedNode.partitions.some((item) => item.health !== 'HEALTHY') ? 'UNHEALTHY' : 'HEALTHY'} />}
@@ -217,7 +217,7 @@ export default function NodesPage() {
               <div><h3>{shortNodeName(selectedNode.memberId)}</h3><p>{selectedNode.memberId}</p></div>
               <span className="drawer-node-hero__signal"><i /><i /><i /></span>
             </div>
-            <Descriptions column={2} size="middle" bordered items={[
+            <Descriptions column={2} size="medium" bordered items={[
               { key: 'address', label: t('app.nodes.colAddress'), children: selectedNode.address, span: 2 },
               { key: 'roles', label: t('app.nodes.labelRole'), children: <NodeTypeTags gateway={gatewayBareIds.has(bareId(selectedNode.memberId))} />, span: 2 },
               { key: 'source', label: 'Node Source ID', children: selectedNode.nodeSourceId },

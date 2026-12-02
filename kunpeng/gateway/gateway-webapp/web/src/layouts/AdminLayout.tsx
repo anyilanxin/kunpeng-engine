@@ -191,7 +191,7 @@ export default function AdminLayout({ user, onLoggedOut }: { user: MeInfo; onLog
       <Drawer
         className="mobile-navigation"
         placement="left"
-        width={278}
+        size={278}
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         closable={false}

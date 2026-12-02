@@ -276,20 +276,20 @@ export default function PartitionMatrixPage({ group, eyebrow, titleKey, descript
       <Drawer
         className="detail-drawer partition-detail-drawer"
         title={selected ? t('app.partitions.drawerTitle', { group: selected.group, id: selected.id }) : ''}
-        width={560}
+        size={560}
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         extra={selected && <RoleBadge role={selected.role} />}
       >
         {selected && (
           <>
-            {selected.health !== 'HEALTHY' && <Alert className="partition-alert" type="warning" showIcon message={t('app.partitions.healthAlert')} description={t('app.partitions.healthAlertDesc')} />}
+            {selected.health !== 'HEALTHY' && <Alert className="partition-alert" type="warning" showIcon title={t('app.partitions.healthAlert')} description={t('app.partitions.healthAlertDesc')} />}
             <div className="partition-detail-identity">
               <span><PartitionOutlined /></span>
               <div><small>PARTITION</small><strong>{selected.group}-{selected.id}</strong><p>{selected.broker.memberId} · {selected.broker.address}</p></div>
               <HealthBadge health={selected.health} />
             </div>
-            <Descriptions column={2} bordered size="middle" items={[
+            <Descriptions column={2} bordered size="medium" items={[
               { key: 'group', label: t('app.partitions.labelGroup'), children: selected.group, span: 2 },
               { key: 'id', label: t('app.partitions.labelPartitionId'), children: selected.id },
               { key: 'term', label: t('app.partitions.labelTerm'), children: <Tag color="blue">Term {selected.term}</Tag> },

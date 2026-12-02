@@ -56,7 +56,7 @@ export default function App() {
   if (checking) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: 'var(--bg)' }}>
-        <Spin size="large" tip={t('app.common.loading')}><div style={{ width: 120, height: 60 }} /></Spin>
+        <Spin size="large" description={t('app.common.loading')}><div style={{ width: 120, height: 60 }} /></Spin>
       </div>
     );
   }
