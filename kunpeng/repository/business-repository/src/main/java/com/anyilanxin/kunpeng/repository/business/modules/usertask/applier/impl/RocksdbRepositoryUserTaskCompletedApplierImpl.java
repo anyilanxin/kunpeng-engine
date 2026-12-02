@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.repository.business.modules.usertask.applier.impl
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.usertask.UserTaskRecord;
 import com.anyilanxin.kunpeng.protocol.business.record.command.usertask.UserTaskLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.MutableHistoryArchiveRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.usertask.MutableUserTaskRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.usertask.applier.RepositoryUserTaskApplier;
 
@@ -31,9 +32,11 @@ import com.anyilanxin.kunpeng.repository.business.modules.usertask.applier.Repos
 public class RocksdbRepositoryUserTaskCompletedApplierImpl
     implements RepositoryUserTaskApplier<UserTaskRecord> {
   private final MutableUserTaskRepository userTask;
+  private final MutableHistoryArchiveRepository historyArchive;
 
   public RocksdbRepositoryUserTaskCompletedApplierImpl(final BusinessRepository repository) {
     userTask = repository.userTaskRepository();
+    historyArchive = repository.historyArchiveRepository();
   }
 
   @Override
@@ -43,6 +46,8 @@ public class RocksdbRepositoryUserTaskCompletedApplierImpl
 
   @Override
   public void applyState(final long key, final UserTaskRecord recordValue) {
+    // 终态归档先于活跃行删除：同一事件内两个仓储写，回放保持一致
+    historyArchive.saveUserTask(recordValue.getProcessInstanceId(), recordValue);
     userTask.delete(key);
   }
 }

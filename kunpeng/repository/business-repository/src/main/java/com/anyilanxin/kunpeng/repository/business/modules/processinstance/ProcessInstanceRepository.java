@@ -26,6 +26,7 @@ import com.anyilanxin.kunpeng.repository.business.BusinessRepositoryColumnFamili
 import com.anyilanxin.kunpeng.repository.business.DataSplitRegister;
 import com.anyilanxin.kunpeng.repository.business.RockResourceDataSplit;
 import com.anyilanxin.kunpeng.repository.business.modules.processinstance.record.ProcessInstanceRecordEntity;
+import java.util.function.BiFunction;
 
 /**
  * 流程实例域仓储实现。
@@ -98,6 +99,20 @@ public class ProcessInstanceRepository
       return entityDbValue.unwrap(recordBuffer);
     }
     return null;
+  }
+
+  @Override
+  public void whileRecordReverse(
+      final long startAfterId, final BiFunction<Long, ProcessInstanceRecord, Boolean> callback) {
+    if (startAfterId > 0) {
+      processInstanceIdDbKey.wrapLong(startAfterId);
+      processInstanceColumnFamily.whileTrueReverse(
+          processInstanceIdDbKey,
+          (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    } else {
+      processInstanceColumnFamily.whileTrueReverse(
+          (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    }
   }
 
   @Override

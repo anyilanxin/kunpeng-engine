@@ -62,6 +62,7 @@ public final class BrokerStartupProcess {
     result.add(new BusinessCommandApiServiceStep());
     result.add(new JobStreamBootstrapStep());
     result.add(new ClusterRaftStep());
+    result.add(new BusinessQueryServiceStep());
     result.add(new ClusterAdminStep());
     // 内嵌网关可经配置关闭（kunpeng.broker.gateway.enable=false，纯 broker 节点部署）
     if (config.getGateway().isEnable()) {

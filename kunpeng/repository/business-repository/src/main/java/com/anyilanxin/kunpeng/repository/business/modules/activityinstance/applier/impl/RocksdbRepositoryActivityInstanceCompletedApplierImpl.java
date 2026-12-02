@@ -21,6 +21,7 @@ import com.anyilanxin.kunpeng.protocol.business.record.command.activityinstance.
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.activityinstance.MutableActivityInstanceRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.activityinstance.applier.RepositoryActivityInstanceApplier;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.MutableHistoryArchiveRepository;
 
 /**
  * 活动实例已完成事件应用器。
@@ -31,14 +32,18 @@ import com.anyilanxin.kunpeng.repository.business.modules.activityinstance.appli
 public class RocksdbRepositoryActivityInstanceCompletedApplierImpl
     implements RepositoryActivityInstanceApplier<ActivityInstanceRecord> {
   private final MutableActivityInstanceRepository activityInstance;
+  private final MutableHistoryArchiveRepository historyArchive;
 
   public RocksdbRepositoryActivityInstanceCompletedApplierImpl(
       final BusinessRepository repository) {
     activityInstance = repository.instanceRepository();
+    historyArchive = repository.historyArchiveRepository();
   }
 
   @Override
   public void applyState(final long key, final ActivityInstanceRecord recordValue) {
+    // 终态归档先于活跃行删除：同一事件内两个仓储写，回放保持一致
+    historyArchive.saveActivityInstance(recordValue.getProcessInstanceId(), recordValue);
     activityInstance.delete(
         recordValue.getProcessInstanceId(), recordValue.getParentActivityInstanceId(), key);
   }

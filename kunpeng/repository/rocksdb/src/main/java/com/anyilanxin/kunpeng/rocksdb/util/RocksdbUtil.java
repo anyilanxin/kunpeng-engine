@@ -165,7 +165,10 @@ public final class RocksdbUtil {
     return (RocksdbRepositoryTransaction) transactionContext.getCurrentTransaction();
   }
 
-  /** 将源库中指定列族的数据按复制类型写入目标库事务：FAMILY 整列族复制，VIRTUAL 仅复制匹配虚拟列族 前缀的记录 */
+  /**
+   * 将源库中指定列族的数据按复制类型写入目标库事务：FAMILY 整列族复制，VIRTUAL 仅复制匹配虚拟列族 前缀的记录。
+   * 源库缺对应物理列族时跳过该列族（物理列族懒建——无数据的源库没有该列族即零行可拷，如拆分载荷只含产出过数据的物理列族）。
+   */
   private static <ColumnFamilyType extends ColumnFamilies> void copyColumnFamilies(
       final RocksdbReadOnlyDb<ColumnFamilyType> sourceDb,
       final RocksdbTransactionDb<ColumnFamilyType> targetDb,
@@ -180,12 +183,18 @@ public final class RocksdbUtil {
           continue;
         }
         requireTransferable(columnFamilyType);
+        if (sourceDb.columnFamilyHandleOrNull(columnFamilyType) == null) {
+          continue;
+        }
         copyWholeFamily(
             sourceDb, columnFamilyType, targetDb.columnFamilyHandle(columnFamilyType), transaction);
       }
     } else {
       for (final ColumnFamilyType columnFamilyType : familyTypes) {
         requireTransferable(columnFamilyType);
+        if (sourceDb.columnFamilyHandleOrNull(columnFamilyType) == null) {
+          continue;
+        }
         copyFamilyByVirtualPrefix(
             sourceDb, columnFamilyType, targetDb.columnFamilyHandle(columnFamilyType), transaction);
       }

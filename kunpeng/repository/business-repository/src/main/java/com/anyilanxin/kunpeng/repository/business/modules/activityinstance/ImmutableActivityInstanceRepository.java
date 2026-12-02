@@ -39,4 +39,12 @@ public interface ImmutableActivityInstanceRepository extends ResourceDataSplit {
 
   List<Long> getActivityByProcessInstanceIdAndActivityDefinitionKey(
       final long processInstanceId, final String activityDefinitionKey);
+
+  /**
+   * 列举流程实例的全部活动实例 id（实例子索引前缀扫描）。
+   *
+   * @param processInstanceId 流程实例 id
+   * @return 活动实例 id 列表（已删除的行不在索引中）
+   */
+  List<Long> getActivityByProcessInstanceId(final long processInstanceId);
 }

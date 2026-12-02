@@ -53,6 +53,8 @@ dependencies {
     api project(':kunpeng:broker:broker-client')
     implementation project(':kunpeng:cluster:cluster-config')
     implementation project(':kunpeng:cluster:cluster')
+    // 引擎查询统一通道（查询信封与四域请求/响应 VO 契约）
+    implementation project(':kunpeng:engine:engine-query')
     implementation project(':kunpeng:configuration')
     implementation project(':kunpeng:protocol:protocol-admin')
     implementation project(':kunpeng:protocol:protocol-admin-impl')

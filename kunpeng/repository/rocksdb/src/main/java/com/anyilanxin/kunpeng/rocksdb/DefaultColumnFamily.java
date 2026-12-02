@@ -60,6 +60,7 @@ public final class DefaultColumnFamily<Key extends StoreKey, Value extends Store
   private static final byte[] ZERO_SIZE_ARRAY = new byte[0];
   private final ReadOptions prefixReadOptions;
   private final ReadOptions defaultReadOptions;
+  private final ReadOptions reverseReadOptions;
   private int keyLength = 0;
   private final ExpandableArrayBuffer keyWriteBuffer = new ExpandableArrayBuffer(500);
   private final DirectBuffer keyViewBuffer = new UnsafeBuffer(0, 0);
@@ -100,6 +101,7 @@ public final class DefaultColumnFamily<Key extends StoreKey, Value extends Store
     this.transactionContext = transactionContext;
     prefixReadOptions = rocksdbOptions.prefixReadOptions();
     defaultReadOptions = rocksdbOptions.defaultReadOptions();
+    reverseReadOptions = rocksdbOptions.reverseReadOptions();
     this.familyHandle = familyHandle;
     this.valueInstance = valueInstance;
     this.keyInstance = keyInstance;
@@ -303,6 +305,78 @@ public final class DefaultColumnFamily<Key extends StoreKey, Value extends Store
     ensureInOpenTransaction(
         transaction -> {
           forEachInPrefix(startAtKey, NullKeyType.INSTANCE, visitor, transaction);
+        });
+  }
+
+  @Override
+  public void whileTrueReverse(final KeyValuePairVisitor<Key, Value> visitor) {
+    ensureInOpenTransaction(
+        transaction -> forEachInPrefixReverse(null, NullKeyType.INSTANCE, visitor, transaction));
+  }
+
+  @Override
+  public void whileTrueReverse(
+      final Key startAtKey, final KeyValuePairVisitor<Key, Value> visitor) {
+    ensureInOpenTransaction(
+        transaction ->
+            forEachInPrefixReverse(startAtKey, NullKeyType.INSTANCE, visitor, transaction));
+  }
+
+  /**
+   * 前缀范围内逆序迭代（key 从大到小）。与 {@link #forEachInPrefix} 同样必须逐 key 校验前缀—— 物理列族内混存多个虚拟列族的 key，不匹配即停止。
+   *
+   * <p>startAt 为 null 时从本虚拟列族的最大 key 开始：以虚拟列族号 +1 的 4 字节前缀作为上界 seekForPrev 定位 （不能
+   * seekToLast——物理列族内可能有虚拟列族号更大的 key，会落在前缀之外直接误判为空）； startAt 非空时先 seekForPrev 定位到
+   * startAt（含）或其前一个位置，若恰等于 startAt 自身再向前移动一位（游标键已由上一页消费）。
+   */
+  private void forEachInPrefixReverse(
+      final StoreKey startAt,
+      final StoreKey prefix,
+      final KeyValuePairVisitor<Key, Value> visitor,
+      final Transaction transaction) {
+    Objects.requireNonNull(prefix);
+    Objects.requireNonNull(visitor);
+    withPrefixKey(
+        prefix,
+        (prefixKey, prefixLength) -> {
+          // 反向定位键（虚拟列族号+1 上界、游标严格前驱）与命中数据的前缀不同，
+          // 必须走 total order 读选项：prefix 模式下前缀布隆会把定位结果短路误判为空
+          try (final RocksIterator iterator = getIterator(reverseReadOptions, transaction)) {
+            if (startAt == null) {
+              seekKeyBuffer.putInt(0, columnFamilies.virtualFamily() + 1, ByteOrder.BIG_ENDIAN);
+              iterator.seekForPrev(ByteBuffer.wrap(seekKeyBuffer.byteArray(), 0, Integer.BYTES));
+            } else {
+              withSeekKeyBuffer(
+                  startAt,
+                  buffer -> {
+                    // 长度须在 seek 前取：seekForPrev 会消费 ByteBuffer 的 position
+                    final int seekLength = buffer.remaining();
+                    iterator.seekForPrev(buffer);
+                    // 游标键自身已由上一页消费，等值时再向前移动一位
+                    if (iterator.isValid()) {
+                      final byte[] currentKey = iterator.key();
+                      if (currentKey.length == seekLength
+                          && startsWith(
+                              seekKeyBuffer.byteArray(),
+                              0,
+                              seekLength,
+                              currentKey,
+                              0,
+                              seekLength)) {
+                        iterator.prev();
+                      }
+                    }
+                  });
+            }
+            boolean shouldVisitNext = true;
+            for (; iterator.isValid() && shouldVisitNext; iterator.prev()) {
+              final byte[] keyBytes = iterator.key();
+              if (!startsWith(prefixKey, 0, prefixLength, keyBytes, 0, keyBytes.length)) {
+                break;
+              }
+              shouldVisitNext = toInstance(iterator, visitor);
+            }
+          }
         });
   }
 

@@ -32,6 +32,7 @@ import com.anyilanxin.kunpeng.rocksdb.util.RocksdbOptionsUtil;
 import com.anyilanxin.kunpeng.rocksdb.util.RocksdbUtil;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.File;
+import java.nio.ByteBuffer;
 import java.nio.file.Path;
 import java.util.*;
 import org.rocksdb.*;
@@ -53,6 +54,7 @@ public final class RocksdbTransactionDb<ColumnFamilyType extends ColumnFamilies>
   private final RocksdbOptions rocksdbOptions;
   private final List<AutoCloseable> closeables;
   private final ColumnFamilyHandle[] columnFamilyHandles;
+  private final Map<Integer, ColumnFamilyType> virtualFamilyById;
   private volatile boolean closed = false;
 
   /** 构造事务数据库实例并准备相关 RocksDB 配置 */
@@ -72,6 +74,10 @@ public final class RocksdbTransactionDb<ColumnFamilyType extends ColumnFamilies>
             .max()
             .orElse(1);
     columnFamilyHandles = new ColumnFamilyHandle[maxColumn + 1];
+    virtualFamilyById = new HashMap<>();
+    for (final ColumnFamilies family : columnFamilies.allVirtualFamilies()) {
+      virtualFamilyById.put(family.virtualFamily(), (ColumnFamilyType) family);
+    }
     this.optimisticTransaction = optimisticTransaction;
     this.closeables = closeables;
     rocksdbOptions =
@@ -241,14 +247,25 @@ public final class RocksdbTransactionDb<ColumnFamilyType extends ColumnFamilies>
 
   /**
    * 数据手术·删除变体执行面：按完整物理 key（含虚拟列族前缀，与拆分载荷 {@code writeKey} 产出同构）直接删除。
-   * 供分区冻结窗口内的被移走数据清理调用——窗口内无并发写者，不走事务；幂等，重删无副作用。
+   * 供分区冻结窗口内的被移走数据清理调用——窗口内无并发写者，不走事务；幂等，重删无副作用。物理列族按 key 自带前缀路由（迁移集合已含 history 等非 local
+   * 根列族，按固定列族删会落错物理列族静默无效）。
    */
-  public void deleteRaw(final byte[] key, final ColumnFamilyType columnFamilies) {
+  public void deleteRaw(final byte[] key) {
     try {
-      rocksDB.delete(columnFamilyHandle(columnFamilies), key);
+      rocksDB.delete(columnFamilyHandleOfKey(key), key);
     } catch (final RocksDBException e) {
       throw new RuntimeException("Failed to delete raw key from " + dbPath, e);
     }
+  }
+
+  /** 按裸 key 的虚拟列族前缀定位物理列族句柄（懒建）；前缀未声明直接抛（裸 kv 只应来自 writeKey 产出） */
+  public ColumnFamilyHandle columnFamilyHandleOfKey(final byte[] key) {
+    final int virtualFamilyId = ByteBuffer.wrap(key, 0, Integer.BYTES).getInt();
+    final ColumnFamilyType family = virtualFamilyById.get(virtualFamilyId);
+    if (family == null) {
+      throw new IllegalStateException("裸 key 前缀未声明虚拟列族: " + virtualFamilyId);
+    }
+    return columnFamilyHandle(family);
   }
 
   /** 获取数据库所有存活文件的校验和信息 */

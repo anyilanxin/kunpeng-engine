@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.repository.business.modules.variable.applier.impl
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.variable.VariableRecord;
 import com.anyilanxin.kunpeng.protocol.business.record.command.variable.VariableLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
+import com.anyilanxin.kunpeng.repository.business.modules.historyarchive.MutableHistoryArchiveRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.variable.MutableVariableRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.variable.applier.RepositoryVariableApplier;
 
@@ -31,13 +32,17 @@ import com.anyilanxin.kunpeng.repository.business.modules.variable.applier.Repos
 public class RocksdbRepositoryVariableHistoryApplierImpl
     implements RepositoryVariableApplier<VariableRecord> {
   private final MutableVariableRepository variable;
+  private final MutableHistoryArchiveRepository historyArchive;
 
   public RocksdbRepositoryVariableHistoryApplierImpl(final BusinessRepository repository) {
     variable = repository.variableRepository();
+    historyArchive = repository.historyArchiveRepository();
   }
 
   @Override
   public void applyState(final long key, final VariableRecord recordValue) {
+    // 变量快照归档先于活跃行删除：完结链的变量历史事件携带作用域全量变量，透传归档
+    historyArchive.saveVariable(recordValue.getProcessInstanceId(), recordValue);
     variable.delete(key);
   }
 

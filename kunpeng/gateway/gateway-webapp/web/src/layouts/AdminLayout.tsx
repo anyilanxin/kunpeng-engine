@@ -20,12 +20,15 @@ import { AutoComplete, Avatar, Badge, Button, Drawer, Dropdown, Input, Layout, M
 import type { InputRef, MenuProps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import {
+  ApartmentOutlined,
   ApiOutlined,
+  AuditOutlined,
   BellOutlined,
   CheckCircleFilled,
   ClusterOutlined,
   ControlOutlined,
   DashboardOutlined,
+  DeploymentUnitOutlined,
   DownOutlined,
   GatewayOutlined,
   LineChartOutlined,
@@ -36,6 +39,7 @@ import {
   PartitionOutlined,
   SearchOutlined,
   SwapOutlined,
+  ThunderboltOutlined,
   WarningFilled,
 } from '@ant-design/icons';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -58,6 +62,10 @@ const ROUTES: { path: string; labelKey: string; subtitle: string }[] = [
   { path: '/workers', labelKey: 'app.menu.workers', subtitle: 'Job orchestration' },
   { path: '/dispatch', labelKey: 'app.menu.dispatch', subtitle: 'Dispatch plans & cluster meta' },
   { path: '/gateways', labelKey: 'app.menu.gateways', subtitle: 'Gateway discovery & load' },
+  { path: '/definitions', labelKey: 'app.menu.definitions', subtitle: 'Process definitions & BPMN preview' },
+  { path: '/instances', labelKey: 'app.menu.instances', subtitle: 'Process instances & history archive' },
+  { path: '/user-tasks', labelKey: 'app.menu.userTasks', subtitle: 'Active user tasks per partition' },
+  { path: '/jobs', labelKey: 'app.menu.jobs', subtitle: 'Active jobs per partition' },
 ];
 
 const MENU_ICONS: Record<string, ReactNode> = {
@@ -69,6 +77,10 @@ const MENU_ICONS: Record<string, ReactNode> = {
   '/workers': <ApiOutlined />,
   '/dispatch': <SwapOutlined />,
   '/gateways': <GatewayOutlined />,
+  '/definitions': <ApartmentOutlined />,
+  '/instances': <DeploymentUnitOutlined />,
+  '/user-tasks': <AuditOutlined />,
+  '/jobs': <ThunderboltOutlined />,
 };
 
 export default function AdminLayout({ user, onLoggedOut }: { user: MeInfo; onLoggedOut: () => void }) {

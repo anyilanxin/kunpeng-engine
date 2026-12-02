@@ -30,6 +30,7 @@ import com.anyilanxin.kunpeng.repository.business.RockResourceDataSplit;
 import com.anyilanxin.kunpeng.repository.business.modules.usertask.record.UserTaskRecordEntity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 
 /**
  * 用户任务域仓储实现。
@@ -155,5 +156,18 @@ public class UserTaskRepository implements MutableUserTaskRepository, RockResour
       return entityDbValue.unwrap(recordBuffer);
     }
     return null;
+  }
+
+  @Override
+  public void whileRecordReverse(
+      final long startAfterId, final BiFunction<Long, UserTaskRecord, Boolean> callback) {
+    if (startAfterId > 0) {
+      taskIdDbKey.wrapLong(startAfterId);
+      userTaskColumnFamily.whileTrueReverse(
+          taskIdDbKey, (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    } else {
+      userTaskColumnFamily.whileTrueReverse(
+          (key, value) -> callback.apply(key.getValue(), value.unwrap(recordBuffer)));
+    }
   }
 }

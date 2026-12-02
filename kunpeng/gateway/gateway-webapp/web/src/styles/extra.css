@@ -991,3 +991,140 @@ html[data-theme='dark'] .metric-card--green .metric-card__icon { color: #35c194;
 
 /* 暗色：复制链路流线（当前查看标记的 accent 变量暗色自动翻转，无需专块） */
 html[data-theme='dark'] .rf-links use { stroke: rgba(126, 166, 224, 0.4); }
+
+/* ===== 业务运行监管四页（流程定义 / 流程实例 / 用户任务 / Job） ===== */
+.biz-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+}
+
+.biz-toolbar__partition {
+  min-width: 150px;
+}
+
+.biz-toolbar__select {
+  width: 140px;
+}
+
+.biz-toolbar__input {
+  width: 190px;
+}
+
+.biz-scope-tabs .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.biz-table-region {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.biz-table__row--clickable {
+  cursor: pointer;
+}
+
+.biz-table__pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.biz-table__page {
+  color: var(--muted);
+}
+
+.biz-table__page-btn {
+  color: var(--primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.biz-table__page-btn--disabled {
+  color: var(--muted-2);
+  pointer-events: none;
+}
+
+.biz-detail__tabs {
+  margin-top: 14px;
+}
+
+.biz-detail__section {
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.biz-detail__loading {
+  height: 200px;
+}
+
+.biz-variable-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  color: var(--text-2);
+  word-break: break-all;
+}
+
+.biz-diagram {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.biz-diagram__host {
+  width: 100%;
+  height: 100%;
+}
+
+.biz-diagram__loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--panel);
+}
+
+/* BPMN 流程图四态着色（完成绿 / 进行蓝 / 失败红；通过 canvas.addMarker 挂在 .djs-element 上） */
+.djs-element.biz-done .djs-visual > :nth-child(1) {
+  stroke: #14a074 !important;
+  fill: rgba(20, 160, 116, 0.14) !important;
+}
+
+.djs-element.biz-active .djs-visual > :nth-child(1) {
+  stroke: #246bfd !important;
+  fill: rgba(36, 107, 253, 0.16) !important;
+  stroke-width: 2.5px !important;
+}
+
+.djs-element.biz-failed .djs-visual > :nth-child(1) {
+  stroke: #e5484d !important;
+  fill: rgba(229, 72, 77, 0.15) !important;
+}
+
+html[data-theme='dark'] .djs-element.biz-done .djs-visual > :nth-child(1) {
+  stroke: #35c194 !important;
+  fill: rgba(53, 193, 148, 0.2) !important;
+}
+
+html[data-theme='dark'] .djs-element.biz-active .djs-visual > :nth-child(1) {
+  stroke: #3b8bff !important;
+  fill: rgba(59, 139, 255, 0.24) !important;
+}
+
+html[data-theme='dark'] .djs-element.biz-failed .djs-visual > :nth-child(1) {
+  stroke: #f16a6e !important;
+  fill: rgba(241, 106, 110, 0.22) !important;
+}

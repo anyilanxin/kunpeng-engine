@@ -44,6 +44,8 @@ dependencies {
     implementation project(':kunpeng:repository:rocksdb')
     implementation project(':kunpeng:repository:admin-repository')
     implementation project(':kunpeng:repository:business-repository')
+    // 引擎查询统一通道（四域只读查询处理器在 engine-query，broker 只提供分区路由执行面）
+    implementation project(':kunpeng:engine:engine-query')
     implementation project(':kunpeng:structpack')
     implementation project(':kunpeng:eventlog')
     implementation project(':kunpeng:scheduler')
