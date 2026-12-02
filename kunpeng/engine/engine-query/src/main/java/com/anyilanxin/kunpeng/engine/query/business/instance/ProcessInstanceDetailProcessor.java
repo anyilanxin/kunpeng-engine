@@ -23,17 +23,24 @@ import com.anyilanxin.kunpeng.protocol.business.impl.record.command.processinsta
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.variable.VariableRecord;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * 流程实例详情查询处理器（显式分区）：先归档后活跃双来源——完结实例读历史归档（INDEX 头 + DETAIL 活动/变量透传帧）， 运行中实例读活跃列族（实例子索引逐活动行 +
- * 变量按作用域：实例根 + 各活动实例作用域）。变量值经文档解码全新物化，跨迭代步无别名。
+ * 流程实例详情查询处理器（显式分区）：先归档后活跃双来源——完结实例读历史归档（INDEX 头 + DETAIL 活动/变量透传帧），
+ * 运行中实例合并历史归档（已完结/终止的上游活动与历史作用域变量）与活跃列族（进行中活动与活跃变量，活跃优先）。 变量值经文档解码全新物化，跨迭代步无别名。
  *
  * @author zxuanhong
  * @since 2026.9.0
  */
 public final class ProcessInstanceDetailProcessor
     implements QueryProcessor<ProcessInstanceDetailQueryVo> {
+
+  private static final Comparator<ProcessInstanceDetailVo.Activity> ACTIVITY_CHRONO_ORDER =
+      Comparator.comparingLong(ProcessInstanceDetailVo.Activity::startTime)
+          .thenComparingLong(ProcessInstanceDetailVo.Activity::id);
 
   @Override
   public String type() {
@@ -81,6 +88,7 @@ public final class ProcessInstanceDetailProcessor
         .forEachActivityInstance(
             processInstanceId,
             (activityId, record) -> activities.add(toActivity(activityId, record)));
+    activities.sort(ACTIVITY_CHRONO_ORDER);
     return new ProcessInstanceDetailVo(
         processInstanceId,
         instance.getProcessDefinitionKey(),
@@ -97,34 +105,58 @@ public final class ProcessInstanceDetailProcessor
         activities);
   }
 
-  /** 运行中详情：活跃实例行 + 活动子索引逐行 + 变量按作用域（实例根 + 各活动实例作用域） */
+  /**
+   * 运行中详情：活跃实例行 + 历史归档（已完结/终止活动与历史作用域变量）合并活跃列族（进行中活动与活跃变量，活跃优先）。 单个节点完结时 applier
+   * 会立即迁入归档并从活跃列族删除，因此运行中实例必须双源合并才能得到完整执行轨迹与节点变量。
+   */
   private static ProcessInstanceDetailVo runningDetail(
       final BusinessRepository repository,
       final long processInstanceId,
       final ProcessInstanceRecord instance) {
-    final List<ProcessInstanceDetailVo.VariableScope> variables = new ArrayList<>();
+    final Map<Long, Map<String, Object>> variablesByScope = new LinkedHashMap<>();
+    repository
+        .historyArchiveRepository()
+        .forEachVariable(
+            processInstanceId,
+            (scopeId, record) -> variablesByScope.put(scopeId, record.getVariables()));
+
     final VariableRecord variable =
         repository.variableRepository().getRecord(processInstanceId).orElse(null);
     if (variable != null) {
-      variables.add(
-          new ProcessInstanceDetailVo.VariableScope(processInstanceId, variable.getVariables()));
+      variablesByScope.put(processInstanceId, variable.getVariables());
     }
+
+    final Map<Long, ProcessInstanceDetailVo.Activity> activitiesById = new LinkedHashMap<>();
+    repository
+        .historyArchiveRepository()
+        .forEachActivityInstance(
+            processInstanceId,
+            (activityId, record) -> activitiesById.put(activityId, toActivity(activityId, record)));
+
     final List<Long> activityIds =
         repository.instanceRepository().getActivityByProcessInstanceId(processInstanceId);
-    final List<ProcessInstanceDetailVo.Activity> activities = new ArrayList<>(activityIds.size());
     for (final long activityId : activityIds) {
       final ActivityInstanceRecord activity = repository.instanceRepository().getRecord(activityId);
       if (activity != null) {
-        activities.add(toActivity(activityId, activity));
-        // 活动实例即变量作用域（本地变量），有快照则收进变量集
+        activitiesById.put(activityId, toActivity(activityId, activity));
+        // 活动实例即变量作用域（本地变量），有快照则覆盖归档收进变量集
         final VariableRecord scoped =
             repository.variableRepository().getRecord(activityId).orElse(null);
         if (scoped != null) {
-          variables.add(
-              new ProcessInstanceDetailVo.VariableScope(activityId, scoped.getVariables()));
+          variablesByScope.put(activityId, scoped.getVariables());
         }
       }
     }
+
+    final List<ProcessInstanceDetailVo.VariableScope> variables =
+        new ArrayList<>(variablesByScope.size());
+    for (final Map.Entry<Long, Map<String, Object>> entry : variablesByScope.entrySet()) {
+      variables.add(new ProcessInstanceDetailVo.VariableScope(entry.getKey(), entry.getValue()));
+    }
+    final List<ProcessInstanceDetailVo.Activity> activities =
+        new ArrayList<>(activitiesById.values());
+    activities.sort(ACTIVITY_CHRONO_ORDER);
+
     return new ProcessInstanceDetailVo(
         processInstanceId,
         instance.getProcessDefinitionKey(),
