@@ -176,7 +176,7 @@ export default function JobWorkersPage() {
             <div className="worker-table-summary"><span>{t('app.workers.subsSummary')}</span><small>{t('app.workers.subsSummaryDesc', { count: subscriptions.length })}</small><span className="snapshot-label"><i className="live-dot" /> {t('app.workers.liveSnapshot')}</span></div>
             <Table
               rowKey={(record) => record.jobType}
-              size="middle"
+              size="medium"
               dataSource={subscriptions}
               loading={refreshing}
               pagination={subscriptions.length > 50 ? { pageSize: 50, showTotal: (total) => t('app.workers.subsTotal', { count: total }) } : false}
@@ -217,7 +217,7 @@ export default function JobWorkersPage() {
       <Drawer
         className="detail-drawer worker-detail-drawer"
         title={t('app.workers.drawerTitle')}
-        width={560}
+        size={560}
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         extra={<span className="health-badge health-badge--healthy"><i className="live-dot" />{t('app.workers.subscribing')}</span>}
@@ -234,7 +234,7 @@ export default function JobWorkersPage() {
               <span className="worker-connection-detail__stream"><i /></span>
               <div><ApiOutlined /><span><small>JobWorker</small><strong>{selected.worker}</strong></span></div>
             </div>
-            <Descriptions column={1} bordered size="middle" items={[
+            <Descriptions column={1} bordered size="medium" items={[
               { key: 'worker', label: t('app.workers.labelWorkerName'), children: selected.worker },
               { key: 'address', label: t('app.workers.labelGatewayAddress'), children: selected.gateway.address },
               { key: 'capacity', label: t('app.workers.metricCapacity'), children: <strong>{selected.capacity}</strong> },
@@ -249,7 +249,7 @@ export default function JobWorkersPage() {
       <Drawer
         className="detail-drawer subscription-detail-drawer"
         title={selectedSubscription ? t('app.workers.subsDrawerTitle', { jobType: selectedSubscription.jobType }) : ''}
-        width={560}
+        size={560}
         open={Boolean(selectedSubscription)}
         onClose={() => setSelectedSubscription(null)}
         extra={selectedSubscription && <Tag color="blue">{t('app.workers.subsCountTag', { count: selectedSubscription.sessions.length })}</Tag>}

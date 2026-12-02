@@ -153,7 +153,7 @@ export default function DispatchPage() {
         visual={<PartitionVisual columns={3} leaderRows={[0, 1, 2]} badge={t('app.dispatch.visualBadge')} />}
       />
 
-      {error && <Alert type="warning" showIcon message={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}
+      {error && <Alert type="warning" showIcon title={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}
 
       <section className="panel dispatch-panel">
         <SectionHeader
@@ -303,7 +303,7 @@ export default function DispatchPage() {
       <Drawer
         className="detail-drawer"
         title={t('app.dispatch.metaDrawerTitle')}
-        width={620}
+        size={620}
         open={metaOpen}
         onClose={() => setMetaOpen(false)}
       >
