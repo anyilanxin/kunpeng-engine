@@ -116,6 +116,7 @@
         "visuals": {
             "topologyClient": "流程客户端",
             "topologyBrokerTitle": "Broker 节点 · 承载 Raft 分区副本",
+            "monitorLive": "实时采样中",
             "nodeOnlineBadge": "{{total}} 节点在线",
             "topologyAria": "流程客户端与任务执行器经网关与承载 Raft 分区的 Broker 通信",
             "workerWaiting": "等待订阅",
@@ -216,6 +217,7 @@
             "bpRejected": "拒绝数/秒",
             "rocksRead": "读",
             "cacheRatio": "命中率",
+            "nodePlaceholder": "请选择查看节点",
             "leaderFooter": "领导 {{leaders}} · 从 {{followers}}",
             "journalEntries": "条目/秒",
             "timersLag": "触发滞后均值(ms)",

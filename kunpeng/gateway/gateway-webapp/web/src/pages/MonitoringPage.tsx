@@ -24,6 +24,7 @@ import { useThemeMode } from '../theme/ThemeModeContext';
 import { useBrokers } from '../data/ClusterDataContext';
 import EChart from '../components/EChart';
 import MetricCard from '../components/MetricCard';
+import MonitoringVisual from '../components/MonitoringVisual';
 import PageHeader from '../components/PageHeader';
 import SectionHeader from '../components/SectionHeader';
 
@@ -373,13 +374,14 @@ export default function MonitoringPage() {
         eyebrow="LIVE METRICS"
         title={t('app.menu.monitoring')}
         description={t('app.monitoring.heroDesc')}
+        visual={<MonitoringVisual />}
         toolbar={
           <Select
             className="monitoring-node-select"
-            size="small"
             value={node}
             onChange={(value) => setNode(value)}
             options={nodeOptions}
+            placeholder={t('app.monitoring.nodePlaceholder')}
             aria-label={t('app.monitoring.nodeLabel')}
           />
         }

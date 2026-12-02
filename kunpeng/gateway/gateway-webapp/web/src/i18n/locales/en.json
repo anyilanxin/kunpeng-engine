@@ -116,6 +116,7 @@
         "visuals": {
             "topologyClient": "Process clients",
             "topologyBrokerTitle": "Broker node · hosting Raft partition replicas",
+            "monitorLive": "Live sampling",
             "nodeOnlineBadge": "{{total}} nodes online",
             "topologyAria": "Process clients and JobWorkers communicate through Gateways to Brokers hosting Raft partitions",
             "workerWaiting": "Awaiting subscriptions",
@@ -216,6 +217,7 @@
             "bpRejected": "Rejected/s",
             "rocksRead": "Read",
             "cacheRatio": "Hit ratio",
+            "nodePlaceholder": "Select a node to view",
             "leaderFooter": "{{leaders}} leaders · {{followers}} followers",
             "journalEntries": "Entries/s",
             "timersLag": "Mean fire lag (ms)",
