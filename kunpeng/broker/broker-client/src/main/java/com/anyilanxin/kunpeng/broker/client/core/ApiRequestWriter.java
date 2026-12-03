@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.client.core;
 
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.structpack.buffer.BufferWriter;
 import org.agrona.DirectBuffer;
 
@@ -39,4 +40,7 @@ public interface ApiRequestWriter extends BufferWriter {
 
   /** 统一授权元数据（JSON，UTF-8 字节），null 表示未携带（编码为零长度组） */
   ApiRequestWriter authorizationMetadata(DirectBuffer authorizationMetadata);
+
+  /** 请求语言；null/缺省按 {@link LanguageType#UNSET} 编码（0） */
+  ApiRequestWriter language(LanguageType language);
 }

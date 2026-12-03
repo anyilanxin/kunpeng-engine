@@ -39,6 +39,7 @@ import com.anyilanxin.kunpeng.engine.query.business.job.JobPageVo;
 import com.anyilanxin.kunpeng.engine.query.business.job.JobQueryVo;
 import com.anyilanxin.kunpeng.engine.query.business.usertask.UserTaskPageVo;
 import com.anyilanxin.kunpeng.engine.query.business.usertask.UserTaskQueryVo;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.protocol.common.Protocol;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -80,12 +81,14 @@ public class WebappBusinessQueryService {
    * @param query 查询请求
    * @return 当页行与下一页 cursor
    */
-  public ProcessDefinitionPageVo definitions(final ProcessDefinitionQueryVo query) {
+  public ProcessDefinitionPageVo definitions(
+      final ProcessDefinitionQueryVo query, final LanguageType language) {
     return query(
         QueryTypes.PROCESS_DEFINITION_PAGE,
         Protocol.DEPLOYMENT_PARTITION,
         query,
-        ProcessDefinitionPageVo.class);
+        ProcessDefinitionPageVo.class,
+        language);
   }
 
   /**
@@ -94,12 +97,14 @@ public class WebappBusinessQueryService {
    * @param query 详情请求
    * @return 定义详情
    */
-  public ProcessDefinitionDetailVo definitionDetail(final ProcessDefinitionDetailQueryVo query) {
+  public ProcessDefinitionDetailVo definitionDetail(
+      final ProcessDefinitionDetailQueryVo query, final LanguageType language) {
     return query(
         QueryTypes.PROCESS_DEFINITION_DETAIL,
         Protocol.DEPLOYMENT_PARTITION,
         query,
-        ProcessDefinitionDetailVo.class);
+        ProcessDefinitionDetailVo.class,
+        language);
   }
 
   /**
@@ -108,9 +113,14 @@ public class WebappBusinessQueryService {
    * @param query 查询请求
    * @return 当页行与下一页 cursor
    */
-  public ProcessInstancePageVo instances(final ProcessInstanceQueryVo query) {
+  public ProcessInstancePageVo instances(
+      final ProcessInstanceQueryVo query, final LanguageType language) {
     return query(
-        QueryTypes.PROCESS_INSTANCE_PAGE, query.partitionId(), query, ProcessInstancePageVo.class);
+        QueryTypes.PROCESS_INSTANCE_PAGE,
+        query.partitionId(),
+        query,
+        ProcessInstancePageVo.class,
+        language);
   }
 
   /**
@@ -119,12 +129,14 @@ public class WebappBusinessQueryService {
    * @param query 详情请求
    * @return 实例详情
    */
-  public ProcessInstanceDetailVo instanceDetail(final ProcessInstanceDetailQueryVo query) {
+  public ProcessInstanceDetailVo instanceDetail(
+      final ProcessInstanceDetailQueryVo query, final LanguageType language) {
     return query(
         QueryTypes.PROCESS_INSTANCE_DETAIL,
         query.partitionId(),
         query,
-        ProcessInstanceDetailVo.class);
+        ProcessInstanceDetailVo.class,
+        language);
   }
 
   /**
@@ -133,8 +145,9 @@ public class WebappBusinessQueryService {
    * @param query 查询请求
    * @return 当页行与下一页 cursor
    */
-  public UserTaskPageVo userTasks(final UserTaskQueryVo query) {
-    return query(QueryTypes.USER_TASK_PAGE, query.partitionId(), query, UserTaskPageVo.class);
+  public UserTaskPageVo userTasks(final UserTaskQueryVo query, final LanguageType language) {
+    return query(
+        QueryTypes.USER_TASK_PAGE, query.partitionId(), query, UserTaskPageVo.class, language);
   }
 
   /**
@@ -143,19 +156,27 @@ public class WebappBusinessQueryService {
    * @param query 查询请求
    * @return 当页行与下一页 cursor
    */
-  public JobPageVo jobs(final JobQueryVo query) {
-    return query(QueryTypes.JOB_PAGE, query.partitionId(), query, JobPageVo.class);
+  public JobPageVo jobs(final JobQueryVo query, final LanguageType language) {
+    return query(QueryTypes.JOB_PAGE, query.partitionId(), query, JobPageVo.class, language);
   }
 
   /** 统一信封查询：按类型与分区发到分区 leader 所在 broker，失败信封转异常（原因必达） */
   private <R> R query(
-      final String type, final int partitionId, final Object payload, final Class<R> dataType) {
+      final String type,
+      final int partitionId,
+      final Object payload,
+      final Class<R> dataType,
+      final LanguageType language) {
     final EngineQueryResponse response =
         atomixCluster
             .getCommunicationService()
             .send(
                 EngineQueryService.SUBJECT,
-                new EngineQueryRequest(type, partitionId, payload),
+                new EngineQueryRequest(
+                    type,
+                    partitionId,
+                    language == null || language == LanguageType.UNSET ? null : language.tag(),
+                    payload),
                 WebappBusinessQueryService::encode,
                 WebappBusinessQueryService::decodeEnvelope,
                 leaderMemberOf(partitionId).id(),

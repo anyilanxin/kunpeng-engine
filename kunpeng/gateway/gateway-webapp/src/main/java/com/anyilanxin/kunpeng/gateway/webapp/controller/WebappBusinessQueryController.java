@@ -31,10 +31,13 @@ import com.anyilanxin.kunpeng.engine.query.business.usertask.UserTaskQueryVo;
 import com.anyilanxin.kunpeng.gateway.webapp.ConditionalOnWebappEnabled;
 import com.anyilanxin.kunpeng.gateway.webapp.core.WebappResult;
 import com.anyilanxin.kunpeng.gateway.webapp.service.WebappBusinessQueryService;
+import com.anyilanxin.kunpeng.protocol.common.LanguageConstant;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.protocol.common.Protocol;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -70,23 +73,29 @@ public class WebappBusinessQueryController {
       @RequestParam(name = "after", defaultValue = "0") final long afterDefinitionId,
       @RequestParam(name = "limit", defaultValue = "0") final int limit,
       @RequestParam(name = "tenantId", required = false) final String tenantId,
-      @RequestParam(name = "definitionKey", required = false) final String definitionKey) {
+      @RequestParam(name = "definitionKey", required = false) final String definitionKey,
+      @RequestHeader(name = LanguageConstant.X_KUNPENG_LANGUAGE, required = false)
+          final String languageHeader) {
     return Mono.fromSupplier(
             () ->
                 queryService.definitions(
                     new ProcessDefinitionQueryVo(
-                        DEPLOYMENT_PARTITION, afterDefinitionId, limit, tenantId, definitionKey)))
+                        DEPLOYMENT_PARTITION, afterDefinitionId, limit, tenantId, definitionKey),
+                    resolveLanguage(languageHeader)))
         .map(WebappResult::ok);
   }
 
   /** 流程定义详情（含 BPMN XML 全文，供图渲染） */
   @GetMapping("/definitions/{definitionId}")
   public Mono<WebappResult<ProcessDefinitionDetailVo>> definitionDetail(
-      @PathVariable final long definitionId) {
+      @PathVariable final long definitionId,
+      @RequestHeader(name = LanguageConstant.X_KUNPENG_LANGUAGE, required = false)
+          final String languageHeader) {
     return Mono.fromSupplier(
             () ->
                 queryService.definitionDetail(
-                    new ProcessDefinitionDetailQueryVo(DEPLOYMENT_PARTITION, definitionId)))
+                    new ProcessDefinitionDetailQueryVo(DEPLOYMENT_PARTITION, definitionId),
+                    resolveLanguage(languageHeader)))
         .map(WebappResult::ok);
   }
 
@@ -99,7 +108,9 @@ public class WebappBusinessQueryController {
       @RequestParam(name = "limit", defaultValue = "0") final int limit,
       @RequestParam(name = "state", required = false) final String state,
       @RequestParam(name = "definitionKey", required = false) final String definitionKey,
-      @RequestParam(name = "tenantId", required = false) final String tenantId) {
+      @RequestParam(name = "tenantId", required = false) final String tenantId,
+      @RequestHeader(name = LanguageConstant.X_KUNPENG_LANGUAGE, required = false)
+          final String languageHeader) {
     return Mono.fromSupplier(
             () ->
                 queryService.instances(
@@ -110,18 +121,23 @@ public class WebappBusinessQueryController {
                         limit,
                         state,
                         definitionKey,
-                        tenantId)))
+                        tenantId),
+                    resolveLanguage(languageHeader)))
         .map(WebappResult::ok);
   }
 
   /** 流程实例详情（基础信息 + 变量 + 流转明细；运行中读活跃、完结读归档） */
   @GetMapping("/instances/{partitionId}/{instanceId}")
   public Mono<WebappResult<ProcessInstanceDetailVo>> instanceDetail(
-      @PathVariable final int partitionId, @PathVariable final long instanceId) {
+      @PathVariable final int partitionId,
+      @PathVariable final long instanceId,
+      @RequestHeader(name = LanguageConstant.X_KUNPENG_LANGUAGE, required = false)
+          final String languageHeader) {
     return Mono.fromSupplier(
             () ->
                 queryService.instanceDetail(
-                    new ProcessInstanceDetailQueryVo(partitionId, instanceId)))
+                    new ProcessInstanceDetailQueryVo(partitionId, instanceId),
+                    resolveLanguage(languageHeader)))
         .map(WebappResult::ok);
   }
 
@@ -134,12 +150,15 @@ public class WebappBusinessQueryController {
       @RequestParam(name = "state", required = false) final String state,
       @RequestParam(name = "assignee", required = false) final String assignee,
       @RequestParam(name = "definitionKey", required = false) final String definitionKey,
-      @RequestParam(name = "tenantId", required = false) final String tenantId) {
+      @RequestParam(name = "tenantId", required = false) final String tenantId,
+      @RequestHeader(name = LanguageConstant.X_KUNPENG_LANGUAGE, required = false)
+          final String languageHeader) {
     return Mono.fromSupplier(
             () ->
                 queryService.userTasks(
                     new UserTaskQueryVo(
-                        partitionId, afterTaskId, limit, state, assignee, definitionKey, tenantId)))
+                        partitionId, afterTaskId, limit, state, assignee, definitionKey, tenantId),
+                    resolveLanguage(languageHeader)))
         .map(WebappResult::ok);
   }
 
@@ -152,12 +171,23 @@ public class WebappBusinessQueryController {
       @RequestParam(name = "state", required = false) final String state,
       @RequestParam(name = "jobType", required = false) final String jobType,
       @RequestParam(name = "lockOwner", required = false) final String lockOwner,
-      @RequestParam(name = "tenantId", required = false) final String tenantId) {
+      @RequestParam(name = "tenantId", required = false) final String tenantId,
+      @RequestHeader(name = LanguageConstant.X_KUNPENG_LANGUAGE, required = false)
+          final String languageHeader) {
     return Mono.fromSupplier(
             () ->
                 queryService.jobs(
                     new JobQueryVo(
-                        partitionId, afterJobId, limit, state, jobType, lockOwner, tenantId)))
+                        partitionId, afterJobId, limit, state, jobType, lockOwner, tenantId),
+                    resolveLanguage(languageHeader)))
         .map(WebappResult::ok);
+  }
+
+  /** 请求语言解析：缺头为 UNSET；非法值抛 IllegalArgumentException（错误信封响亮呈现，不静默兜底） */
+  private static LanguageType resolveLanguage(final String languageHeader) {
+    if (languageHeader == null || languageHeader.isBlank()) {
+      return LanguageType.UNSET;
+    }
+    return LanguageType.fromTag(languageHeader);
   }
 }

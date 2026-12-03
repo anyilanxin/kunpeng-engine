@@ -25,6 +25,7 @@ import com.anyilanxin.kunpeng.client.command.CommandWithTenantStep;
 import com.anyilanxin.kunpeng.client.command.CredentialsProvider;
 import com.anyilanxin.kunpeng.client.command.JsonMapper;
 import com.anyilanxin.kunpeng.client.oauth.OAuthCredentialsProviderBuilder;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import io.grpc.ClientInterceptor;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -74,6 +75,7 @@ public final class KunpengClientBuilderImpl
   private CredentialsProvider credentialsProvider;
   private AuthorizationMetadataProvider authorizationMetadataProvider;
   private AuthorizationTokenProvider authorizationTokenProvider;
+  private LanguageType language = LanguageType.UNSET;
   private Duration keepAlive = DEFAULT_KEEP_ALIVE;
   private JsonMapper jsonMapper = new KunpengObjectMapper();
   private String overrideAuthority;
@@ -200,6 +202,9 @@ public final class KunpengClientBuilderImpl
         ClientProperties.GATEWAY_LOAD_QUERY);
 
     BuilderUtils.applyPropertyValueIfNotNull(properties, this::defaultTenantId, DEFAULT_TENANT_ID);
+
+    BuilderUtils.applyPropertyValueIfNotNull(
+        properties, value -> language(LanguageType.fromTag(value)), ClientProperties.LANGUAGE);
 
     BuilderUtils.applyPropertyValueIfNotNull(
         properties,
@@ -422,6 +427,12 @@ public final class KunpengClientBuilderImpl
   }
 
   @Override
+  public KunpengClientBuilder language(final LanguageType language) {
+    this.language = language == null ? LanguageType.UNSET : language;
+    return this;
+  }
+
+  @Override
   public KunpengClientBuilder keepAlive(final Duration keepAlive) {
     if (keepAlive.isNegative() || keepAlive.isZero()) {
       throw new IllegalArgumentException("The keep alive must be a positive number.");
@@ -483,6 +494,11 @@ public final class KunpengClientBuilderImpl
   }
 
   @Override
+  public LanguageType getLanguage() {
+    return language;
+  }
+
+  @Override
   public CredentialsProvider getCredentialsProvider() {
     return credentialsProvider;
   }
@@ -540,6 +556,10 @@ public final class KunpengClientBuilderImpl
         DEFAULT_TENANT_ID_VAR,
         ClientEnvironmentVariables.DEFAULT_TENANT_ID_VAR);
     applyEnvironmentValueIfNotNull(
+        value -> language(LanguageType.fromTag(value)),
+        LANGUAGE,
+        ClientEnvironmentVariables.LANGUAGE_VAR);
+    applyEnvironmentValueIfNotNull(
         value -> defaultJobWorkerTenantIds(Arrays.asList(value.split(TENANT_ID_LIST_SEPARATOR))),
         DEFAULT_JOB_WORKER_TENANT_IDS_VAR,
         ClientEnvironmentVariables.DEFAULT_JOB_WORKER_TENANT_IDS_VAR);
@@ -568,6 +588,7 @@ public final class KunpengClientBuilderImpl
     BuilderUtils.appendProperty(sb, "gatewayAddress", gatewayAddress);
     BuilderUtils.appendProperty(sb, "grpcAddress", grpcAddress);
     BuilderUtils.appendProperty(sb, "defaultTenantId", defaultTenantId);
+    BuilderUtils.appendProperty(sb, "language", language);
     BuilderUtils.appendProperty(sb, "jobWorkerMaxJobsActive", jobWorkerMaxJobsActive);
     BuilderUtils.appendProperty(sb, "numJobWorkerExecutionThreads", numJobWorkerExecutionThreads);
     BuilderUtils.appendProperty(sb, "defaultJobWorkerName", defaultJobWorkerName);

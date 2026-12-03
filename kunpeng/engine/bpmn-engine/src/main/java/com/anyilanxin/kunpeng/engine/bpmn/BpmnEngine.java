@@ -21,6 +21,7 @@ import com.anyilanxin.kunpeng.engine.bpmn.command.CommandProcessorRegister;
 import com.anyilanxin.kunpeng.engine.bpmn.commandapi.ApiCommandProcessorRegister;
 import com.anyilanxin.kunpeng.protocol.business.impl.RecordMetadata;
 import com.anyilanxin.kunpeng.protocol.business.impl.eventlog.BusinessLogRecord;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.ArrayList;
@@ -85,6 +86,8 @@ public class BpmnEngine {
     } else {
       writer.authorizationMetadata(null);
     }
+    // 信封请求语言 → 处理上下文：本命令链生成的记录自动携带（a→b 同步继承；每条记录边界重置）
+    writer.language(recordMetadata != null ? recordMetadata.getLanguage() : LanguageType.UNSET);
     if (processor == null) {
       writer.adErrorResponse(
           record.getRequestId(),

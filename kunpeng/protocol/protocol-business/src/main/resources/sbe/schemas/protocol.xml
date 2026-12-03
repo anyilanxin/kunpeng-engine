@@ -91,6 +91,8 @@
     <field name="operationReference" id="10" type="uint64" presence="optional" sinceVersion="5"/>
     <!-- populated when the record was created as part of a batch operation -->
     <field name="batchOperationReference" id="11" type="uint64" presence="optional" sinceVersion="6"/>
+    <!-- 请求语言 wire 码（LanguageType）：网关从 x-kunpeng-language 头转写，0=UNSET（旧段帧跳读回 UNSET，消费端走集群兜底语言） -->
+    <field name="language" id="15" type="uint8" sinceVersion="8"/>
     <!-- populated when RecordType is COMMAND_REJECTION -->
     <data name="rejectionType" id="12" type="varDataEncoding"/>
     <!-- populated when RecordType is COMMAND_REJECTION, UTF-8-encoded String -->

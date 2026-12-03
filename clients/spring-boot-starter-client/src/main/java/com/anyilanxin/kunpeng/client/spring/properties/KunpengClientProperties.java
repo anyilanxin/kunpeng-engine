@@ -106,6 +106,12 @@ public class KunpengClientProperties {
   /** The tenant ID used for tenant-aware commands when no tenant ID is set. */
   private String tenantId = CommandWithTenantStep.DEFAULT_TENANT_IDENTIFIER;
 
+  /**
+   * 客户端全局请求语言 tag（zh-CN/zh-TW/en）：设置后每个 gRPC 调用自动携带 {@code x-kunpeng-language}
+   * 头，网关转写进命令元数据随日志流转。未配置不发头。
+   */
+  private String language;
+
   /** The request timeout to use when not overridden by a specific command. */
   private Duration requestTimeout = DEFAULT_REQUEST_TIMEOUT;
 
@@ -123,6 +129,14 @@ public class KunpengClientProperties {
 
   public void setTenantId(final String tenantId) {
     this.tenantId = tenantId;
+  }
+
+  public String getLanguage() {
+    return language;
+  }
+
+  public void setLanguage(final String language) {
+    this.language = language;
   }
 
   public KunpengClientWorkerProperties getWorker() {

@@ -19,6 +19,7 @@ import com.anyilanxin.kunpeng.client.command.CommandWithTenantStep;
 import com.anyilanxin.kunpeng.client.command.CredentialsProvider;
 import com.anyilanxin.kunpeng.client.command.JsonMapper;
 import com.anyilanxin.kunpeng.client.command.job.worker.JobHandler;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import io.grpc.ClientInterceptor;
 import java.net.URI;
 import java.time.Duration;
@@ -171,6 +172,15 @@ public interface KunpengClientBuilder {
    */
   KunpengClientBuilder authorizationTokenProvider(
       AuthorizationTokenProvider authorizationTokenProvider);
+
+  /**
+   * 客户端全局请求语言：构建后经 channel 级拦截器把 {@code x-kunpeng-language} 头附着到本客户端发出的每个 gRPC
+   * 调用（全部命令与未来命令零改动覆盖），网关转写进命令元数据随日志流转；不设置（或 UNSET）不发头，消费端按集群兜底语言处理。
+   *
+   * @param language the request language for every call of this client
+   * @return the builder for this client
+   */
+  KunpengClientBuilder language(LanguageType language);
 
   /** Time interval between keep alive messages sent to the gateway. The default is 45 seconds. */
   KunpengClientBuilder keepAlive(Duration keepAlive);

@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.client.core;
 
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.structpack.buffer.BufferReader;
 import org.agrona.DirectBuffer;
 
@@ -49,4 +50,9 @@ public interface ApiRequestReader extends BufferReader {
    * @return 请求携带的统一授权元数据（JSON，UTF-8 字节）；未携带时为 null
    */
   DirectBuffer authorizationMetadata();
+
+  /**
+   * @return 请求语言；未携带（含旧协议版本帧）为 {@link LanguageType#UNSET}
+   */
+  LanguageType language();
 }

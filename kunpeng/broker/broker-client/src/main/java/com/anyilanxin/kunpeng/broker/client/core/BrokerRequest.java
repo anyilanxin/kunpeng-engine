@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.broker.client.core;
 import static com.anyilanxin.kunpeng.protocol.common.Protocol.DEPLOYMENT_PARTITION;
 
 import com.anyilanxin.kunpeng.broker.client.core.protocol.ApiRequestEncoder;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.protocol.common.api.RequestRecordValue;
 import org.agrona.DirectBuffer;
 
@@ -40,6 +41,7 @@ public abstract class BrokerRequest<VALUE extends RequestRecordValue> {
   private int partitionId = NOT_SPECIFIED_PARTITION;
   private final VALUE value;
   private DirectBuffer authorizationMetadata;
+  private LanguageType language = LanguageType.UNSET;
 
   protected BrokerRequest(
       final int requestType, final int valueType, final int lifeCycle, final VALUE value) {
@@ -60,6 +62,16 @@ public abstract class BrokerRequest<VALUE extends RequestRecordValue> {
 
   public DirectBuffer authorizationMetadata() {
     return authorizationMetadata;
+  }
+
+  /** 请求语言：随传输帧信封携带（网关从 x-kunpeng-language 头转写）；{@link LanguageType#UNSET} 表示未携带 */
+  public BrokerRequest<VALUE> setLanguage(final LanguageType language) {
+    this.language = language == null ? LanguageType.UNSET : language;
+    return this;
+  }
+
+  public LanguageType language() {
+    return language;
   }
 
   public void setKey(final long key) {

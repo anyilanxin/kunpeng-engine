@@ -21,6 +21,7 @@ import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.bufferAsString;
 import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.ValueType;
 import com.anyilanxin.kunpeng.protocol.business.record.*;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.protocol.common.VersionInfo;
 import com.anyilanxin.kunpeng.structpack.buffer.BufferReader;
 import com.anyilanxin.kunpeng.structpack.buffer.BufferWriter;
@@ -68,6 +69,7 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
   private int recordVersion = DEFAULT_RECORD_VERSION;
   private long operationReference;
   private long batchOperationReference;
+  private LanguageType language = LanguageType.UNSET;
 
   public RecordMetadata() {
     reset();
@@ -92,6 +94,12 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
     valueState = ValueLifeCycle.fromProtocolValue(valueType, decoder.valueState());
     operationReference = decoder.operationReference();
     batchOperationReference = decoder.batchOperationReference();
+    // 语言字段仅存在于协议版本 8+ 的帧（生成 codec 按 actingVersion 门控，旧段返回 uint8 nullValue=255 → UNSET）
+    final short languageCode = decoder.language();
+    language =
+        languageCode == RecordMetadataDecoder.languageNullValue()
+            ? LanguageType.UNSET
+            : LanguageType.fromWireCode(languageCode);
 
     brokerVersion =
         Optional.ofNullable(decoder.brokerVersion())
@@ -175,7 +183,8 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
         .valueFollowState(valueFollowState.value())
         .recordVersion(recordVersion)
         .operationReference(operationReference)
-        .batchOperationReference(batchOperationReference);
+        .batchOperationReference(batchOperationReference)
+        .language(language.wireCode());
 
     encoder
         .brokerVersion()
@@ -363,6 +372,16 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
     return batchOperationReference;
   }
 
+  /** 设置请求语言（未携带为 {@link LanguageType#UNSET}，消费端走集群兜底语言） */
+  public RecordMetadata language(final LanguageType language) {
+    this.language = language == null ? LanguageType.UNSET : language;
+    return this;
+  }
+
+  public LanguageType getLanguage() {
+    return language;
+  }
+
   public RecordMetadata reset() {
     recordType = RecordType.NULL_VAL;
     requestId = RecordMetadataEncoder.requestIdNullValue();
@@ -379,6 +398,7 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
     recordVersion = DEFAULT_RECORD_VERSION;
     operationReference = RecordMetadataEncoder.operationReferenceNullValue();
     batchOperationReference = RecordMetadataEncoder.batchOperationReferenceNullValue();
+    language = LanguageType.UNSET;
     return this;
   }
 
@@ -424,7 +444,8 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
         && brokerVersion.equals(that.brokerVersion)
         && recordVersion == that.recordVersion
         && operationReference == that.operationReference
-        && batchOperationReference == that.batchOperationReference;
+        && batchOperationReference == that.batchOperationReference
+        && language == that.language;
   }
 
   @Override
@@ -457,6 +478,9 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
     if (batchOperationReference != RecordMetadataEncoder.batchOperationReferenceNullValue()) {
       builder.append(", batchOperationReference=").append(batchOperationReference);
     }
+    if (language != LanguageType.UNSET) {
+      builder.append(", language=").append(language);
+    }
 
     builder.append('}');
     return builder.toString();
@@ -480,6 +504,7 @@ public final class RecordMetadata implements BufferWriter, BufferReader {
     if (authorizationMetadata.capacity() > 0) {
       metadata.authorizationMetadata(getAuthorizationMetadata());
     }
+    metadata.language = language;
     return metadata;
   }
 }

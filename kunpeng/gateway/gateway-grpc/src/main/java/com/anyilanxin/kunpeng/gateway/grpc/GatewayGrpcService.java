@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.gateway.grpc;
 import com.anyilanxin.kunpeng.broker.client.business.client.BusinessCommandClient;
 import com.anyilanxin.kunpeng.broker.client.business.client.impl.DefaultBusinessCommandClient;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerClient;
+import com.anyilanxin.kunpeng.broker.client.core.LanguageAwareBrokerClient;
 import com.anyilanxin.kunpeng.cluster.cluster.AtomixCluster;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationService;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
@@ -132,8 +133,10 @@ public class GatewayGrpcService extends Actor {
 
   private List<GrpcService> createGrpcServices() {
     final GrpcErrorHandle errorHandle = new GrpcErrorHandle();
-    // 业务命令统一走泛型完全确定的命令面客户端（按域拆分）
-    final BusinessCommandClient commands = new DefaultBusinessCommandClient(brokerClient);
+    // 业务命令统一走泛型完全确定的命令面客户端（按域拆分）；包一层语言盖章装饰器，当前调用语言随传输帧信封携带
+    final BusinessCommandClient commands =
+        new DefaultBusinessCommandClient(
+            new LanguageAwareBrokerClient(brokerClient, LanguageContext::current));
     return List.of(
         new GrpcDeploymentServiceImpl(commands.deployment(), errorHandle),
         new GrpcIncidentServiceImpl(commands.incident(), errorHandle),
@@ -161,6 +164,7 @@ public class GatewayGrpcService extends Actor {
         new AuthorizationMetadataInterceptor(
             mountCustomInterceptor(gatewayCfg.getAuthorization()),
             OidcTokenResolver.of(gatewayCfg.getAuthorization())));
+    builder.intercept(new LanguageServerInterceptor());
     for (final GrpcService service : grpcServices) {
       builder.addService(service);
     }

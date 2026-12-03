@@ -25,6 +25,8 @@ configure(jarInfo) {
 dependencies {
     implementation project(':kunpeng:utils')
     implementation project(':kunpeng:cluster:cluster')
+    // 请求语言枚举与头契约单一事实源（builder.language(...) 对外暴露，须 api 传递给 SDK 消费方）
+    api project(':kunpeng:protocol:protocol-common')
     implementation 'org.apache.fory:fory-core'
     implementation project(':kunpeng:bpm-model:bpmn-model')
     implementation project(':kunpeng:gateway:gateway-protocol')

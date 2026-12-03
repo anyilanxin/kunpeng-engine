@@ -20,6 +20,7 @@ import com.anyilanxin.kunpeng.broker.client.core.protocol.ApiRequestDecoder;
 import com.anyilanxin.kunpeng.broker.client.core.protocol.ApiRequestEncoder;
 import com.anyilanxin.kunpeng.broker.client.core.protocol.BooleanType;
 import com.anyilanxin.kunpeng.broker.client.core.protocol.MessageHeaderDecoder;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import org.agrona.DirectBuffer;
 import org.agrona.concurrent.UnsafeBuffer;
 
@@ -41,6 +42,7 @@ public class ApiRequestReaderImpl implements ApiRequestReader {
   private boolean hasData;
   private DirectBuffer data;
   private DirectBuffer authorizationMetadata;
+  private LanguageType language = LanguageType.UNSET;
 
   @Override
   public void reset() {
@@ -52,6 +54,7 @@ public class ApiRequestReaderImpl implements ApiRequestReader {
     hasData = false;
     data = null;
     authorizationMetadata = null;
+    language = LanguageType.UNSET;
   }
 
   @Override
@@ -95,6 +98,11 @@ public class ApiRequestReaderImpl implements ApiRequestReader {
   }
 
   @Override
+  public LanguageType language() {
+    return language;
+  }
+
+  @Override
   public void wrap(final DirectBuffer buffer, final int offset, final int length) {
     decoder.wrapAndApplyHeader(buffer, offset, header);
     key = decoder.key();
@@ -104,6 +112,12 @@ public class ApiRequestReaderImpl implements ApiRequestReader {
     resourceId = decoder.resourceId();
     requestTime = decoder.requestTime();
     hasData = to(decoder.hasData());
+    // 旧协议版本帧（actingVersion < 3）读取回 uint8 nullValue=255 → UNSET
+    final short languageCode = decoder.language();
+    language =
+        languageCode == ApiRequestDecoder.languageNullValue()
+            ? LanguageType.UNSET
+            : LanguageType.fromWireCode(languageCode);
     if (!hasData) {
       decoder.skipData();
       data = null;

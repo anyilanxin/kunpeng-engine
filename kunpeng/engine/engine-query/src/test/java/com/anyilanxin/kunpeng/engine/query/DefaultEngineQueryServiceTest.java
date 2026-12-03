@@ -45,7 +45,7 @@ class DefaultEngineQueryServiceTest {
 
     final var response =
         service
-            .handle(new EngineQueryRequest(QueryTypes.PROCESS_DEFINITION_PAGE, 1, null))
+            .handle(new EngineQueryRequest(QueryTypes.PROCESS_DEFINITION_PAGE, 1, null, null))
             .join();
 
     assertTrue(response.success(), "成功信封");
@@ -60,7 +60,7 @@ class DefaultEngineQueryServiceTest {
     final DefaultEngineQueryService service =
         new DefaultEngineQueryService(List.of(), new StubExecutor());
 
-    final var response = service.handle(new EngineQueryRequest("no-such-type", 1, null)).join();
+    final var response = service.handle(new EngineQueryRequest("no-such-type", 1, null, null)).join();
 
     assertFalse(response.success(), "失败信封");
     assertEquals(404, response.code(), "未注册类型 404");
@@ -75,7 +75,7 @@ class DefaultEngineQueryServiceTest {
             new StubExecutor());
 
     final var response =
-        service.handle(new EngineQueryRequest(QueryTypes.PROCESS_DEFINITION_PAGE, 1, null)).join();
+        service.handle(new EngineQueryRequest(QueryTypes.PROCESS_DEFINITION_PAGE, 1, null, null)).join();
 
     assertFalse(response.success(), "失败信封");
     assertEquals(400, response.code(), "请求非法 400");
@@ -90,7 +90,7 @@ class DefaultEngineQueryServiceTest {
             new StubExecutor());
 
     final var response =
-        service.handle(new EngineQueryRequest(QueryTypes.PROCESS_DEFINITION_PAGE, 1, null)).join();
+        service.handle(new EngineQueryRequest(QueryTypes.PROCESS_DEFINITION_PAGE, 1, null, null)).join();
 
     assertFalse(response.success(), "失败信封");
     assertEquals(500, response.code(), "处理失败 500");
@@ -129,6 +129,7 @@ class DefaultEngineQueryServiceTest {
                 new EngineQueryRequest(
                     QueryTypes.PROCESS_DEFINITION_PAGE,
                     1,
+                    null,
                     Map.of(
                         "partitionId", 1,
                         "afterDefinitionId", 20L,

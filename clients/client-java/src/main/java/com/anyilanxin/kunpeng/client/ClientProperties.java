@@ -48,6 +48,11 @@ public final class ClientProperties {
   public static final String DEFAULT_TENANT_ID = "kunpeng.client.tenantId";
 
   /**
+   * @see KunpengClientBuilder#language(com.anyilanxin.kunpeng.protocol.common.LanguageType)
+   */
+  public static final String LANGUAGE = "kunpeng.client.language";
+
+  /**
    * @see KunpengClientBuilder#defaultJobWorkerTenantIds(List)
    */
   public static final String DEFAULT_JOB_WORKER_TENANT_IDS = "kunpeng.client.worker.tenantIds";

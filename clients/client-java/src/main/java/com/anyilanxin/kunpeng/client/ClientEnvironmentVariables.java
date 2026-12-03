@@ -29,6 +29,7 @@ public final class ClientEnvironmentVariables {
   public static final String GRPC_ADDRESS_VAR = "KUNPENG_GRPC_ADDRESS";
   public static final String PREFER_REST_VAR = "KUNPENG_PREFER_REST";
   public static final String DEFAULT_TENANT_ID_VAR = "KUNPENG_DEFAULT_TENANT_ID";
+  public static final String LANGUAGE_VAR = "KUNPENG_CLIENT_LANGUAGE";
   public static final String DEFAULT_JOB_WORKER_TENANT_IDS_VAR =
       "KUNPENG_DEFAULT_JOB_WORKER_TENANT_IDS";
   public static final String USE_DEFAULT_RETRY_POLICY_VAR =
