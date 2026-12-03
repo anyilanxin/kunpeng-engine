@@ -155,8 +155,10 @@ jib {
     }
     containerizingMode = 'packaged'
     container {
-        ports = ['8080', '9600', '2024', '2025', '2026']
-        jvmFlags = ['-Xms1025m', '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
+        // 暴露端口=引擎实际默认端口：HTTP 2024 / actuator 9600 / gRPC 24108 / membership 24109 / 业务 raft 24110
+        // （gRPC 与业务端口由 start-port 24109 ± port-offset 1 推导，见 ClusterCfg 与 GatewayGrpcNetworkCfg/BrokerNetworkCfg 的 init）
+        ports = ['2024', '9600', '24108', '24109', '24110']
+        jvmFlags = ['-Xms1024m', '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
         environment = ["TZ": 'Asia/Shanghai']
         volumes = ["/kunpeng/data", "/kunpeng/logs"]
         mainClass = 'com.anyilanxin.kunpeng.Application'
