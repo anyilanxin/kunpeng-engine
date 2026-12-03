@@ -77,10 +77,10 @@
 .health-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .health-donut circle { fill: none; stroke-width: 9; }
 .health-donut__track { stroke: var(--line-soft); }
-.health-donut__value { stroke: url(#none); stroke: #36b995; stroke-linecap: round; animation: donut-enter 1.1s ease both; filter: drop-shadow(0 3px 4px rgba(34,181,136,.15)); }
+.health-donut__value { stroke: url(#none); stroke: #4a83ef; stroke-linecap: round; animation: donut-enter 1.1s ease both; filter: drop-shadow(0 3px 4px rgba(74,131,239,.15)); }
 .health-donut > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .health-donut strong { color: var(--text); font-size: 27px; line-height: 1; }
-.health-donut strong small { color: #64a895; font-size: 12px; }
+.health-donut strong small { color: #7fa4ec; font-size: 12px; }
 .health-donut span { margin-top: 7px; color: var(--muted-2); font-size: 8px; }
 .health-score__legend { display: flex; flex: 1; flex-direction: column; gap: 13px; }
 .health-score__legend > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -98,7 +98,7 @@
 .broker-overview-item:first-child { border-top: 0; }
 .broker-overview-item:hover { padding-inline: 9px; background: var(--surface-soft); border-radius: 8px; }
 .broker-overview-item__icon { position: relative; display: grid; place-items: center; width: 35px; height: 35px; flex: 0 0 35px; color: var(--accent-mid); font-size: 17px; background: var(--accent-soft); border-radius: 8px; }
-.broker-overview-item__icon i { position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; background: #22b588; border: 2px solid var(--surface); border-radius: 50%; }
+.broker-overview-item__icon i { position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; background: #4a83ef; border: 2px solid var(--surface); border-radius: 50%; }
 .broker-overview-item__identity { flex: 1; min-width: 110px; }
 .broker-overview-item__identity strong { display: block; color: var(--text-2); font-size: 11px; }
 .broker-overview-item__identity small { display: block; margin-top: 4px; color: var(--muted-2); font-size: 8px; }

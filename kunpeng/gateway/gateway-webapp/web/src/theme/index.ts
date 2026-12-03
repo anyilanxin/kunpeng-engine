@@ -22,7 +22,8 @@ import type { ThemeMode } from './ThemeModeContext';
 const sharedToken = {
   colorPrimary: '#246bfd',
   colorInfo: '#246bfd',
-  colorSuccess: '#13a57a',
+  // success 一并走蓝（2026-12-03 用户定案：#13a57a 绿不好看，健康/在线/SUCCEED 等状态统一蓝）
+  colorSuccess: '#246bfd',
   colorWarning: '#ee9b32',
   colorError: '#ef6461',
   borderRadius: 8,
@@ -120,7 +121,7 @@ const darkTheme: ThemeConfig = {
     ...sharedToken,
     colorPrimary: vueDark.primary,
     colorInfo: vueDark.primary,
-    colorSuccess: vueDark.success,
+    colorSuccess: vueDark.primary,
     colorWarning: vueDark.warning,
     colorError: vueDark.error,
     colorText: vueDark.text,

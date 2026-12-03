@@ -15,7 +15,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Descriptions, Drawer, Empty, Input, Segmented, Select, Table, Tag } from 'antd';
+import { Badge, Button, Descriptions, Drawer, Empty, Input, Segmented, Select, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
   CloudServerOutlined,
@@ -89,6 +89,10 @@ export default function NodesPage() {
   const stateLabel = (state: string | undefined) =>
     state === 'OFFLINE' ? t('app.common.offline') : state === 'UNREGISTERED' ? t('app.common.unregistered') : t('app.common.online');
 
+  /** 状态点用原生 Badge status="processing"（2026-12-03 用户定案）：在线缺省蓝，离线红/未注册橙传自定义色（光环随色） */
+  const stateDotColor = (state: string | undefined) =>
+    state === 'OFFLINE' ? '#d8404a' : state === 'UNREGISTERED' ? '#c07b16' : undefined;
+
   const columns: ColumnsType<Broker> = [
     {
       title: t('app.nodes.colBroker'),
@@ -109,7 +113,7 @@ export default function NodesPage() {
       width: 96,
       render: (_, broker) => (
         <span className={`node-state-tag node-state-tag--${(broker.state ?? 'ONLINE').toLowerCase()}`}>
-          <i />{stateLabel(broker.state)}
+          <Badge status="processing" color={stateDotColor(broker.state)} />{stateLabel(broker.state)}
         </span>
       ),
     },
@@ -158,7 +162,7 @@ export default function NodesPage() {
         <MetricCard title={t('app.common.metricOnlineBrokers')} value={<>{brokers.filter((broker) => broker.state === 'ONLINE').length}<small> / {brokers.length}</small></>} icon={<CloudServerOutlined />} tone="blue" footer={t('app.common.metricOnlineFooter', { online: brokers.filter((broker) => broker.state === 'ONLINE').length, total: brokers.length })} />
         <MetricCard title={t('app.nodes.metricBrokerNodes')} value={brokers.length} icon={<CloudServerOutlined />} tone="cyan" footer={t('app.nodes.metricBrokerFooter')} />
         <MetricCard title={t('app.nodes.metricGateways')} value={gateways.length} icon={<GatewayOutlined />} tone="violet" footer={t('app.nodes.metricGatewayFooter')} />
-        <MetricCard title={t('app.nodes.metricUnhealthy')} value={allPartitions.filter((item) => item.health !== 'HEALTHY').length} icon={<SafetyCertificateOutlined />} tone="green" footer={t('app.nodes.metricUnhealthyFooter')} />
+        <MetricCard title={t('app.nodes.metricUnhealthy')} value={allPartitions.filter((item) => item.health !== 'HEALTHY').length} icon={<SafetyCertificateOutlined />} tone="blue" footer={t('app.nodes.metricUnhealthyFooter')} />
       </section>
 
       <section className="panel table-panel">

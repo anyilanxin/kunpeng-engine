@@ -109,7 +109,7 @@ export default function DashboardPage() {
                   <span className="broker-overview-item__icon"><CloudServerOutlined /><i /></span>
                   <span className="broker-overview-item__identity"><strong>{shortNodeName(broker.memberId)}</strong><small>{broker.address}</small></span>
                   <span className="broker-overview-item__roles"><b>{leaderCount}</b> Leaders<small>{broker.partitions.length - leaderCount} Followers</small></span>
-                  <span className="broker-overview-item__health"><span>{t('app.common.replicaHealth')} <b>{healthPercent}%</b></span><Progress percent={healthPercent} showInfo={false} strokeColor={healthPercent === 100 ? '#20b486' : '#f0a43b'} size="small" /></span>
+                  <span className="broker-overview-item__health"><span>{t('app.common.replicaHealth')} <b>{healthPercent}%</b></span><Progress percent={healthPercent} showInfo={false} strokeColor={healthPercent === 100 ? '#4a83ef' : '#f0a43b'} size="small" /></span>
                   <ArrowRightOutlined className="broker-overview-item__arrow" />
                 </button>
               );

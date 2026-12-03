@@ -277,8 +277,8 @@ a { color: inherit; }
 .section-header__extra { display: flex; align-items: center; flex-shrink: 0; }
 .section-header__extra .ant-btn { padding-inline: 0; font-size: 11px; }
 .live-label, .snapshot-label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; letter-spacing: .6px; }
-.live-dot { position: relative; display: inline-block; width: 6px; height: 6px; flex: 0 0 6px; background: #22b588; border-radius: 50%; box-shadow: 0 0 0 3px rgba(34,181,136,.1); }
-.live-dot::after { content: ""; position: absolute; inset: -3px; border: 1px solid rgba(34,181,136,.35); border-radius: 50%; animation: live-pulse 2s ease-out infinite; }
+.live-dot { position: relative; display: inline-block; width: 6px; height: 6px; flex: 0 0 6px; background: #246bfd; border-radius: 50%; box-shadow: 0 0 0 3px rgba(36,107,253,.1); }
+.live-dot::after { content: ""; position: absolute; inset: -3px; border: 1px solid rgba(36,107,253,.35); border-radius: 50%; animation: live-pulse 2s ease-out infinite; }
 .soft-tag { margin-inline-end: 0; font-size: 9px; border: 0; border-radius: 6px; }
 .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; }
 .dot--blue { background: #4a83ef; }
@@ -297,7 +297,7 @@ a { color: inherit; }
 .role-badge--passive { color: #6d8ba6; background: var(--surface-soft); border-color: var(--line-2); }
 .role-badge--inactive { color: var(--muted); background: var(--surface-soft); border-color: var(--line-2); border-style: dashed; }
 .health-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; white-space: nowrap; }
-.health-badge--healthy { color: #1b9f78; }
+.health-badge--healthy { color: #246bfd; }
 .health-badge--unhealthy { color: #e49233; }
 .health-badge--unknown { color: #929dac; }
 

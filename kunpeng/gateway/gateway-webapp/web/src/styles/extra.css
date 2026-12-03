@@ -181,7 +181,8 @@
   white-space: nowrap;
 }
 
-/* 节点实时状态徽章（注册表 × membership 可达性） */
+/* 节点实时状态徽章（注册表 × membership 可达性）；在线色 2026-12-03 用户定案由绿 #14936c 改蓝（只改色，结构保持自绘徽章）。
+   状态点用原生 <Badge status="processing">（组件内引入），闪烁光环由 AntD 主题样式提供，这里不再手绘 */
 .node-state-tag {
   display: inline-flex;
   flex-shrink: 0;
@@ -193,17 +194,10 @@
   white-space: nowrap;
 }
 
-.node-state-tag i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
 .node-state-tag--online {
-  color: #14936c;
-  background: var(--green-soft);
-  border: 1px solid #bfe9d8;
+  color: var(--primary);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
 }
 
 .node-state-tag--offline {
@@ -212,19 +206,10 @@
   border: 1px solid #f4c9cb;
 }
 
-.node-state-tag--offline i {
-  animation: node-state-pulse 1.5s ease-in-out infinite;
-}
-
 .node-state-tag--unregistered {
   color: #c07b16;
   background: var(--orange-soft);
   border: 1px solid #f3ddba;
-}
-
-@keyframes node-state-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .35; }
 }
 
 /* 分区 chips 区（2026-11-22 用户定案两行式）：固定 4 列网格，单元上行=分区序号、下行=角色状态，
@@ -764,11 +749,8 @@ html[data-theme='dark'] .subscription-card:hover {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
 }
 
-/* 节点状态徽章（在线/离线/未注册）暗色描边降亮度（2026-11-22 反馈轮：浅色实边框在暗色下读成纯白） */
-html[data-theme='dark'] .node-state-tag--online {
-  border-color: rgba(35, 197, 143, 0.4);
-}
-
+/* 节点状态徽章（离线/未注册）暗色描边降亮度（2026-11-22 反馈轮：浅色实边框在暗色下读成纯白）；
+   在线走 --primary/--accent-* 变量，明暗自适应无需定点覆盖 */
 html[data-theme='dark'] .node-state-tag--offline {
   border-color: rgba(235, 90, 90, 0.4);
 }
@@ -845,7 +827,7 @@ html[data-theme='dark'] .sider-cluster-card {
 }
 
 /* 语义色文字在暗色下提亮（verbatim 保留的饱和原值在暗底上偏暗） */
-html[data-theme='dark'] .health-badge--healthy { color: #35c194; }
+html[data-theme='dark'] .health-badge--healthy { color: #4b9df7; }
 html[data-theme='dark'] .health-badge--unhealthy { color: #eda95c; }
 html[data-theme='dark'] .health-warning { color: #e2b06a; border-color: rgba(240, 164, 59, 0.3); }
 html[data-theme='dark'] .role-badge--candidate,
@@ -1407,10 +1389,11 @@ html[data-theme='dark'] .djs-element.biz-failed .djs-visual > :nth-child(1) {
   box-shadow: 0 5px 14px rgba(49, 86, 137, 0.08);
 }
 
+/* done pill 蓝系（原绿 #14936c → 蓝，2026-12-03 用户定案对齐 AntD 蓝标签观感） */
 .biz-hv-pill--done {
-  color: #14936c;
-  border-color: rgba(25, 169, 116, 0.45);
-  background: var(--green-soft);
+  color: var(--primary);
+  border-color: rgba(26, 121, 255, 0.45);
+  background: rgba(26, 121, 255, 0.12);
 }
 
 .biz-hv-pill--active {
@@ -1661,7 +1644,7 @@ html[data-theme='dark'] .djs-element.biz-failed .djs-visual > :nth-child(1) {
 
 /* 暗色模式下的业务动画流线与语义提亮 */
 html[data-theme='dark'] .biz-hv-links use { stroke: rgba(140, 165, 200, 0.45); }
-html[data-theme='dark'] .biz-hv-pill--done { color: #35c194; border-color: rgba(53, 193, 148, 0.45); }
+html[data-theme='dark'] .biz-hv-pill--done { color: var(--primary-dark); border-color: rgba(75, 157, 247, 0.45); }
 html[data-theme='dark'] .biz-hv-archive-box__icon { color: #b9a3ef; }
 html[data-theme='dark'] .biz-hv-archive-box { border-color: rgba(185, 163, 239, 0.4); }
 html[data-theme='dark'] .biz-hv-node--gw { stroke: #e2a866; }
@@ -1876,11 +1859,12 @@ html[data-theme='dark'] .monitoring-visual__sweep { fill: rgba(59, 139, 255, 0.1
 .dispatch-cv-chip--tr { right: 6px; top: 8px; }
 .dispatch-cv-chip--br { right: 6px; top: 56px; }
 
+/* ext chip 蓝系（原绿 #14936c → 蓝，2026-12-03 用户定案对齐 AntD 蓝标签观感） */
 .dispatch-cv-chip--ext {
-  color: #14936c;
-  background: var(--green-soft);
+  color: var(--primary);
+  background: rgba(26, 121, 255, 0.12);
   border-style: dashed;
-  border-color: rgba(25, 169, 116, 0.5);
+  border-color: rgba(26, 121, 255, 0.5);
 }
 
 .dispatch-cv-chip__icon {
@@ -1892,7 +1876,7 @@ html[data-theme='dark'] .monitoring-visual__sweep { fill: rgba(59, 139, 255, 0.1
 }
 
 .dispatch-cv-chip--ext .dispatch-cv-chip__icon {
-  color: #14936c;
+  color: var(--primary);
 }
 
 .dispatch-cv-dot {
@@ -1956,5 +1940,5 @@ html[data-theme='dark'] .dispatch-cv-links use { stroke: rgba(140, 165, 200, 0.4
 html[data-theme='dark'] .dispatch-cv-orbit { stroke: rgba(140, 165, 200, 0.4); }
 html[data-theme='dark'] .dispatch-cv-orbit--arc { stroke: #3b8bff; }
 html[data-theme='dark'] .dispatch-cv-pulse { stroke: #3b8bff; }
-html[data-theme='dark'] .dispatch-cv-chip--ext { color: #35c194; border-color: rgba(53, 193, 148, 0.45); }
-html[data-theme='dark'] .dispatch-cv-chip--ext .dispatch-cv-chip__icon { color: #35c194; }
+html[data-theme='dark'] .dispatch-cv-chip--ext { color: var(--primary-dark); border-color: rgba(75, 157, 247, 0.45); }
+html[data-theme='dark'] .dispatch-cv-chip--ext .dispatch-cv-chip__icon { color: var(--primary-dark); }

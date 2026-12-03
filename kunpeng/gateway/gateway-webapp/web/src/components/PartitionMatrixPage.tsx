@@ -16,7 +16,7 @@
  */
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Alert, Descriptions, Drawer, Empty, Input, Select, Tag } from 'antd';
+import { Alert, Badge, Descriptions, Drawer, Empty, Input, Select, Tag } from 'antd';
 import {
   CloudServerOutlined,
   DeploymentUnitOutlined,
@@ -200,6 +200,10 @@ export default function PartitionMatrixPage({ group, eyebrow, titleKey, descript
   const stateLabel = (state: string | undefined) =>
     state === 'OFFLINE' ? t('app.common.offline') : state === 'UNREGISTERED' ? t('app.common.unregistered') : t('app.common.online');
 
+  /** 状态点用原生 Badge status="processing"（2026-12-03 用户定案）：在线缺省蓝，离线红/未注册橙传自定义色（光环随色） */
+  const stateDotColor = (state: string | undefined) =>
+    state === 'OFFLINE' ? '#d8404a' : state === 'UNREGISTERED' ? '#c07b16' : undefined;
+
   return (
     <div className="page">
       <PageHeader
@@ -211,7 +215,7 @@ export default function PartitionMatrixPage({ group, eyebrow, titleKey, descript
       />
 
       <section className="metrics-grid">
-        <MetricCard title={t('app.common.metricOnlineBrokers')} value={brokers.filter((broker) => broker.state !== 'OFFLINE').length} icon={<CloudServerOutlined />} tone="green" footer={t('app.common.metricOnlineFooter', { online: brokers.filter((broker) => broker.state === 'ONLINE').length, total: brokers.length })} />
+        <MetricCard title={t('app.common.metricOnlineBrokers')} value={brokers.filter((broker) => broker.state !== 'OFFLINE').length} icon={<CloudServerOutlined />} tone="blue" footer={t('app.common.metricOnlineFooter', { online: brokers.filter((broker) => broker.state === 'ONLINE').length, total: brokers.length })} />
         <MetricCard title={t('app.common.metricLogical')} value={partitionIds.length} icon={<PartitionOutlined />} tone="blue" footer={t('app.common.partitionGroupCount')} />
         <MetricCard title={t('app.partitions.replicationFactor')} value={replicationFactor} icon={<DeploymentUnitOutlined />} tone="cyan" footer={t('app.partitions.replicationFooter', { count: cells.length })} />
         <MetricCard title={t('app.common.currentChange')} value={t('app.common.none')} icon={<SwapOutlined />} tone="violet" footer={t('app.partitions.footerNote')} />
@@ -248,7 +252,7 @@ export default function PartitionMatrixPage({ group, eyebrow, titleKey, descript
                     <div><strong>{shortNodeName(broker.memberId)}</strong><small>{broker.memberId} · Source #{broker.nodeSourceId}</small></div>
                   </div>
                   <span className={`node-state-tag node-state-tag--${(broker.state ?? 'ONLINE').toLowerCase()}`}>
-                    <i />{stateLabel(broker.state)}
+                    <Badge status="processing" color={stateDotColor(broker.state)} />{stateLabel(broker.state)}
                   </span>
                   <span className="partition-node-card__count">{t('app.common.replicasUnit', { count: partitions.length })}</span>
                 </div>
