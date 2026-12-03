@@ -20,6 +20,7 @@ import com.anyilanxin.kunpeng.broker.client.core.protocol.ApiRequestEncoder;
 import com.anyilanxin.kunpeng.broker.client.core.protocol.BooleanType;
 import com.anyilanxin.kunpeng.broker.client.core.protocol.MessageHeaderEncoder;
 import com.anyilanxin.kunpeng.broker.client.core.protocol.RecordType;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.protocol.common.Protocol;
 import org.agrona.DirectBuffer;
 import org.agrona.MutableDirectBuffer;
@@ -44,6 +45,7 @@ public class ApiRequestWriterImpl implements ApiRequestWriter {
   private DirectBuffer data = null;
   private boolean hasData = false;
   private DirectBuffer authorizationMetadata = null;
+  private LanguageType language = LanguageType.UNSET;
 
   /** 重置瞬态状态，使池化实例可以在多轮写入之间安全复用。 */
   public ApiRequestWriterImpl reset() {
@@ -54,6 +56,7 @@ public class ApiRequestWriterImpl implements ApiRequestWriter {
     data = null;
     hasData = false;
     authorizationMetadata = null;
+    language = LanguageType.UNSET;
     return this;
   }
 
@@ -95,6 +98,12 @@ public class ApiRequestWriterImpl implements ApiRequestWriter {
   }
 
   @Override
+  public ApiRequestWriter language(final LanguageType language) {
+    this.language = language == null ? LanguageType.UNSET : language;
+    return this;
+  }
+
+  @Override
   public int getLength() {
     return MessageHeaderEncoder.ENCODED_LENGTH
         + ApiRequestEncoder.BLOCK_LENGTH
@@ -114,7 +123,8 @@ public class ApiRequestWriterImpl implements ApiRequestWriter {
         .lifeCycle((short) lifeCycle)
         .resourceId(Protocol.decodeResourceId(key))
         .requestTime(System.currentTimeMillis())
-        .hasData(to(hasData));
+        .hasData(to(hasData))
+        .language(language.wireCode());
     if (hasData) {
       encoder.putData(data, 0, data.capacity());
     } else {

@@ -298,6 +298,7 @@ public class BrokerClientImpl extends Actor implements BrokerClient {
     if (request.authorizationMetadata() != null) {
       apiRequestWriter.authorizationMetadata(request.authorizationMetadata());
     }
+    apiRequestWriter.language(request.language());
     // 统一封装格式编码 byte[]
     final MutableDirectBuffer requestDataBuffer =
         new UnsafeBuffer(new byte[apiRequestWriter.getLength()]);

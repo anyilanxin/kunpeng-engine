@@ -267,6 +267,8 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
     if (requestReader.authorizationMetadata() != null) {
       metadata.authorizationMetadata(requestReader.authorizationMetadata());
     }
+    // 传输帧信封 → 日志信封：请求语言转写（UNSET 原样携带，消费端走集群兜底语言）
+    metadata.language(requestReader.language());
     final long key = requestReader.key();
 
     final UnifiedRecordValue recordValue = valueMapper.getValue(metadata.getLifeCycle());

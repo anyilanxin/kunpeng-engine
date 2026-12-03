@@ -17,6 +17,7 @@ package com.anyilanxin.kunpeng.client;
 
 import com.anyilanxin.kunpeng.client.command.CredentialsProvider;
 import com.anyilanxin.kunpeng.client.command.JsonMapper;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import io.grpc.ClientInterceptor;
 import java.net.URI;
 import java.time.Duration;
@@ -57,6 +58,11 @@ public interface KunpengClientConfiguration {
    * @see KunpengClientBuilder#authorizationTokenProvider(AuthorizationTokenProvider)
    */
   AuthorizationTokenProvider getAuthorizationTokenProvider();
+
+  /**
+   * @see KunpengClientBuilder#language(LanguageType)
+   */
+  LanguageType getLanguage();
 
   /**
    * @see KunpengClientBuilder#defaultTenantId(String)

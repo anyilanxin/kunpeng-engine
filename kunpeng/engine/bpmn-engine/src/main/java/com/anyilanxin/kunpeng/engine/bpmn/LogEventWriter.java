@@ -49,6 +49,7 @@ import com.anyilanxin.kunpeng.protocol.business.record.RecordType;
 import com.anyilanxin.kunpeng.protocol.business.record.RecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.business.record.commandapi.CommandApiValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.record.commandapi.record.empty.CommandApiEmptyValueLifeCycle;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.protocol.common.Protocol;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.protocol.common.VersionInfo;
@@ -177,6 +178,9 @@ public class LogEventWriter {
   /** 当前命令链授权元数据（信封 JSON，null=未携带）：分发层每条记录边界重置，本链生成记录自动携带 */
   private DirectBuffer currentAuthorizationMetadata;
 
+  /** 当前命令链请求语言（UNSET=未携带）：分发层每条记录边界重置，本链生成记录自动携带（a→b 同步继承） */
+  private LanguageType currentLanguage = LanguageType.UNSET;
+
   /** 分发层注入当前命令链的授权元数据信封；null 清空（跨落库/时间边界的记录链自然丢失，v3 规则） */
   public LogEventWriter authorizationMetadata(final DirectBuffer authorizationMetadata) {
     this.currentAuthorizationMetadata = authorizationMetadata;
@@ -190,11 +194,29 @@ public class LogEventWriter {
     return currentAuthorizationMetadata == null ? "" : bufferAsString(currentAuthorizationMetadata);
   }
 
+  /** 分发层注入当前命令链的请求语言；UNSET=未携带（跨落库/时间边界生成的记录自然丢失，消费端走集群兜底语言） */
+  public LogEventWriter language(final LanguageType language) {
+    this.currentLanguage = language == null ? LanguageType.UNSET : language;
+    return this;
+  }
+
+  /**
+   * @return 当前命令链请求语言；未携带为 {@link LanguageType#UNSET}
+   */
+  public LanguageType currentLanguage() {
+    return currentLanguage;
+  }
+
   /** 生成记录信封携带当前命令链授权元数据（未携带时不写入） */
   private void applyAuthorizationMetadata(final RecordMetadata metadata) {
     if (currentAuthorizationMetadata != null) {
       metadata.authorizationMetadata(currentAuthorizationMetadata);
     }
+  }
+
+  /** 生成记录信封携带当前命令链请求语言（UNSET 原样编码，语义与授权元数据未携带对齐） */
+  private void applyLanguage(final RecordMetadata metadata) {
+    metadata.language(currentLanguage);
   }
 
   public void addCommand(
@@ -218,6 +240,7 @@ public class LogEventWriter {
         .operationReference(-1)
         .requestId(requestId);
     applyAuthorizationMetadata(metadata);
+    applyLanguage(metadata);
     collectSupplier.get().addCommand(key, valueMapper.copyValue(lifeCycle, recordValue), metadata);
   }
 
@@ -242,6 +265,7 @@ public class LogEventWriter {
         .operationReference(-1)
         .requestId(requestId);
     applyAuthorizationMetadata(metadata);
+    applyLanguage(metadata);
     collectSupplier.get().addCommand(key, valueMapper.copyValue(lifeCycle, recordValue), metadata);
   }
 
@@ -263,6 +287,7 @@ public class LogEventWriter {
         .batchOperationReference(batchOperationReference)
         .requestId(requestId);
     applyAuthorizationMetadata(metadata);
+    applyLanguage(metadata);
     collectSupplier.get().addCommand(key, valueMapper.copyValue(lifeCycle, recordValue), metadata);
   }
 
@@ -289,6 +314,7 @@ public class LogEventWriter {
         .operationReference(-1)
         .requestId(requestId);
     applyAuthorizationMetadata(metadata);
+    applyLanguage(metadata);
     final UnifiedRecordValue value = valueMapper.copyValue(lifeCycle, recordValue);
     collectSupplier.get().addEvent(key, value, metadata);
     collectSupplier.get().addState(key, value, metadata);

@@ -59,6 +59,7 @@ import com.anyilanxin.kunpeng.client.loadbalancer.GatewayServiceDiscoverAdapter;
 import com.anyilanxin.kunpeng.client.loadbalancer.GatewayServiceDiscoverAdapterImpl;
 import com.anyilanxin.kunpeng.client.loadbalancer.KunpengLoadBalancerProvider;
 import com.anyilanxin.kunpeng.gateway.grpc.service.*;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
 import io.grpc.*;
 import io.grpc.netty.GrpcSslContexts;
@@ -331,6 +332,10 @@ public class KunpengClientImpl implements KunpengClient {
     channelBuilder.maxInboundMessageSize(config.getMaxMessageSize());
     channelBuilder.maxInboundMetadataSize(config.getMaxMetadataSize());
     channelBuilder.defaultLoadBalancingPolicy(KunpengLoadBalancerProvider.POLICY_NAME);
+    // 客户端全局请求语言：channel 级拦截器，每个 gRPC 调用自动携带 x-kunpeng-language 头
+    if (config.getLanguage() != null && config.getLanguage() != LanguageType.UNSET) {
+      channelBuilder.intercept(new LanguageHeaderInterceptor(config.getLanguage().tag()));
+    }
     if (config.useDefaultRetryPolicy()) {
       final Map<String, Object> serviceConfig = defaultServiceConfig();
       if (!serviceConfig.isEmpty()) {

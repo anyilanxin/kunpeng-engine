@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.configuration.cluster;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
 import com.anyilanxin.kunpeng.configuration.SecurityCfg;
 import com.anyilanxin.kunpeng.configuration.ZoneType;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.EqualsAndHashCode;
@@ -83,6 +84,13 @@ public class ClusterCfg {
    * <p>单进程/单节点形态下收益最大：跨分区命令、job 推送回本机网关等自环流量从内核回环两次网络栈穿越 降为共享内存直拷（µs 级）。默认开启。
    */
   private boolean localIpcEnabled = true;
+
+  /**
+   * 兜底语言：请求未携带语言（缺头/旧协议段帧=UNSET）或跨时间/分区边界生成的记录语言丢失时，消息渲染的默认语言。
+   *
+   * <p>请求携带语言时永远以请求语言为准，本配置只在缺失场景生效（用户显式拍板的兜底语义，非静默降级）。消费点为后续引擎多语言消息目录。
+   */
+  private LanguageType fallbackLanguage = LanguageType.ZH_CN;
 
   public void init(final String base) {
     if (StringUtils.isBlank(advanceHost)) {

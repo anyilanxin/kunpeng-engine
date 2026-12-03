@@ -24,6 +24,7 @@ import com.anyilanxin.kunpeng.client.command.CredentialsProvider;
 import com.anyilanxin.kunpeng.client.command.JsonMapper;
 import com.anyilanxin.kunpeng.client.spring.jobhandling.KunpengClientExecutorService;
 import com.anyilanxin.kunpeng.client.spring.properties.KunpengClientProperties;
+import com.anyilanxin.kunpeng.protocol.common.LanguageType;
 import io.grpc.ClientInterceptor;
 import java.net.URI;
 import java.time.Duration;
@@ -158,6 +159,15 @@ public class SpringKunpengClientConfiguration implements KunpengClientConfigurat
   @Override
   public AuthorizationTokenProvider getAuthorizationTokenProvider() {
     return authorizationTokenProvider;
+  }
+
+  @Override
+  public LanguageType getLanguage() {
+    // 属性值即语言 tag（zh-CN/zh-TW/en），非法值启动即失败（不静默兜底）；未配置为 UNSET（不发头）
+    final String language = kunpengClientProperties.getLanguage();
+    return language == null || language.isBlank()
+        ? LanguageType.UNSET
+        : LanguageType.fromTag(language);
   }
 
   @Override

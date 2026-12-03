@@ -27,6 +27,7 @@ configure(jarInfo) {
 dependencies {
     implementation project(':kunpeng:utils')
     implementation project(':kunpeng:cluster:cluster')
+    implementation project(':kunpeng:protocol:protocol-common')
     implementation 'io.netty:netty-common'
     implementation 'tools.jackson.core:jackson-databind'
     implementation 'tools.jackson.core:jackson-core'
