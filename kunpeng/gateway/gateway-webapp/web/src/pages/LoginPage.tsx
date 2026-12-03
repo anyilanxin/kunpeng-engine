@@ -45,7 +45,9 @@ export default function LoginPage({ onLoggedIn }: { onLoggedIn: (user: MeInfo) =
       const user = await login(username.trim(), password);
       onLoggedIn(user);
       message.success(t('app.common.welcome', { name: user.username }));
-      const from = (location.state as { from?: string } | null)?.from ?? '/';
+      /* 2026-12-03 用户要求：重登后回到退出前页面——登出时带 from state；未登录直接深链/原地渲染登录表单（* 路由）时回当前路径 */
+      const from = (location.state as { from?: string } | null)?.from
+        ?? (location.pathname !== '/login' && location.pathname !== '/' ? location.pathname + location.search : '/');
       navigate(from, { replace: true });
     } catch (e) {
       setError(e instanceof Error ? e.message : t('app.common.loginFailed'));

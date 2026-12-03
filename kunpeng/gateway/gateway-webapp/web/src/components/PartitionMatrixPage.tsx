@@ -30,6 +30,7 @@ import PageHeader from './PageHeader';
 import SectionHeader from './SectionHeader';
 import { HealthBadge, RoleBadge } from './StatusBadges';
 import { useBrokers } from '../data/ClusterDataContext';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { useMockRefresh } from '../hooks/useMockRefresh';
 import type { PartitionCell, PartitionRole } from '../types/cluster';
 import { getPartitionCells, shortNodeName } from '../utils/cluster';
@@ -170,6 +171,8 @@ export default function PartitionMatrixPage({ group, eyebrow, titleKey, descript
   const [role, setRole] = useState<'ALL' | PartitionRole>('ALL');
   const [keyword, setKeyword] = useState('');
   const [selected, setSelected] = useState<PartitionCell | null>(null);
+  /** 整页撑满视口（2026-12-03 用户要求，业务分区/管理分区共用）：卡片网格吃满剩余高度，节点多时区域内滚动 */
+  const { pageRef, fillHeight } = useFillHeight();
   const { refreshing } = useMockRefresh();
   const brokers = useBrokers();
   const cells = useMemo(() => getPartitionCells(brokers, group), [brokers, group]);
@@ -205,7 +208,7 @@ export default function PartitionMatrixPage({ group, eyebrow, titleKey, descript
     state === 'OFFLINE' ? '#d8404a' : state === 'UNREGISTERED' ? '#c07b16' : undefined;
 
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         compact
         eyebrow={eyebrow}

@@ -308,7 +308,8 @@ a { color: inherit; }
 .table-panel .ant-table, .worker-panel .ant-table { font-size: 11px; }
 .table-panel .ant-table-thead > tr > th, .worker-panel .ant-table-thead > tr > th { font-size: 10px; font-weight: 500; }
 .table-panel .ant-table-container, .worker-panel .ant-table-container { border: 1px solid var(--line-soft); border-radius: 8px; }
-.table-panel .ant-table-cell-fix-end, .worker-panel .ant-table-cell-fix-end { background: var(--surface); }
+/* 固定列需实底遮住横向滚过的内容（暗色 Table colorBgContainer 为透明）；fix-start=左固定首列、fix-end=右固定末列 */
+.table-panel .ant-table-cell-fix-start, .worker-panel .ant-table-cell-fix-start, .table-panel .ant-table-cell-fix-end, .worker-panel .ant-table-cell-fix-end { background: var(--surface); }
 .table-panel__footer { display: flex; align-items: center; justify-content: space-between; margin: 14px -22px 0; padding: 12px 22px; color: var(--muted); font-size: 10px; background: var(--surface-soft); border-top: 1px solid var(--line-soft); }
 .table-panel__footer > span { display: flex; align-items: center; gap: 7px; }
 .table-panel__footer small { color: var(--muted-2); font-size: 9px; }

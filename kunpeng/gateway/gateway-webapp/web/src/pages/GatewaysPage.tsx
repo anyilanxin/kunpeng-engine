@@ -143,17 +143,18 @@ export default function GatewaysPage() {
 
       {error && <Alert type="warning" showIcon title={t('app.common.partialError', { error })} style={{ marginBottom: 14 }} />}
 
-      {/* 负载区固定在上（图表定高），网关发现列表吃满剩余高度、表体内部滚动 */}
-      <section className="panel">
+      {/* 负载区固定在上（图表定高），网关发现列表吃满剩余高度、表体内部滚动；2026-12-03 图表 230→180 压矮，把空间让给可能很多行的发现列表；
+          同日标题区间距 18→2（gateway-compact-head），省出的 16px 还给图表 180→196，面板总高不变、图表纵向多显示 */}
+      <section className="panel gateway-compact-head">
         <SectionHeader title={t('app.gateways.loadTitle')} description={t('app.gateways.loadDesc')} />
         {hasKnownLoad ? (
-          <EChart option={loadOption} height={230} />
+          <EChart option={loadOption} height={196} />
         ) : (
-          <Empty description={t('app.gateways.loadEmpty')} style={{ padding: '28px 0' }} />
+          <Empty description={t('app.gateways.loadEmpty')} style={{ padding: '20px 0' }} />
         )}
       </section>
 
-      <section className="panel table-panel">
+      <section className="panel table-panel gateway-compact-head">
         <SectionHeader
           title={t('app.gateways.listTitle')}
           description={t('app.gateways.listDesc', { count: gateways.length })}

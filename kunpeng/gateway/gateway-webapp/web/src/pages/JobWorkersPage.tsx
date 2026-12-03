@@ -14,7 +14,7 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, Descriptions, Drawer, Empty, Input, Select, Table, Tabs, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -31,6 +31,7 @@ import MetricCard from '../components/MetricCard';
 import PageHeader from '../components/PageHeader';
 import WorkerPulseVisual from '../components/WorkerPulseVisual';
 import { useJobWorkers } from '../data/ClusterDataContext';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { useMockRefresh } from '../hooks/useMockRefresh';
 import type { Gateway, WorkerSession } from '../types/cluster';
 import { formatJobType, getWorkerSessions, shortNodeName } from '../utils/cluster';
@@ -56,24 +57,8 @@ export default function JobWorkersPage() {
   const [gatewayId, setGatewayId] = useState('ALL');
   const [selected, setSelected] = useState<SessionRow | null>(null);
   const [selectedSubscription, setSelectedSubscription] = useState<{ jobType: string; sessions: { gateway: string; address: string; sessionId: number; worker: string }[] } | null>(null);
-  /** 整页撑满视口：量出页头以下可用高度，页面自身不滚，滚动只发生在表格体内部 */
-  const pageRef = useRef<HTMLDivElement>(null);
-  const [fillHeight, setFillHeight] = useState<number>();
-  useEffect(() => {
-    const measure = () => {
-      const page = pageRef.current;
-      if (!page) return;
-      const content = document.querySelector('.app-content');
-      const footer = document.querySelector('.app-footer') as HTMLElement | null;
-      const contentPadding = content ? parseFloat(getComputedStyle(content).paddingBottom) : 0;
-      const footerStyle = footer ? getComputedStyle(footer) : null;
-      const footerSpace = footer && footerStyle ? footer.offsetHeight + parseFloat(footerStyle.marginTop) + parseFloat(footerStyle.marginBottom) : 0;
-      setFillHeight(Math.max(420, window.innerHeight - page.getBoundingClientRect().top - contentPadding - footerSpace));
-    };
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
+  /** 整页撑满视口：与用户任务/网关管理同款 useFillHeight 量法（旧内联版把 footer 的 auto marginTop 也算进占位，量出来偏小一截导致表格撑不满） */
+  const { pageRef, fillHeight } = useFillHeight();
   const { refreshing } = useMockRefresh();
   const jobWorkerMocks = useJobWorkers();
   const allSessions = getWorkerSessions(jobWorkerMocks);

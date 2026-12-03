@@ -34,6 +34,7 @@ import PageHeader from '../components/PageHeader';
 import SectionHeader from '../components/SectionHeader';
 import { HealthBadge, RoleBadge } from '../components/StatusBadges';
 import { useBrokers, useJobWorkers } from '../data/ClusterDataContext';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { useMockRefresh } from '../hooks/useMockRefresh';
 import type { Broker } from '../types/cluster';
 import type { GatewayVo } from '../types';
@@ -56,6 +57,8 @@ export default function NodesPage() {
   const [health, setHealth] = useState('ALL');
   const [nodeType, setNodeType] = useState<NodeTypeFilter>('ALL');
   const [selectedNode, setSelectedNode] = useState<Broker | null>(null);
+  /** 整页撑满视口（2026-12-03 用户要求列表拉满屏幕）：同任务监控/网关管理 useFillHeight 量法，数据多时表体内部滚动 */
+  const { pageRef, fillHeight } = useFillHeight();
   const { refreshing } = useMockRefresh();
   const brokers = useBrokers();
   const workers = useJobWorkers();
@@ -98,6 +101,8 @@ export default function NodesPage() {
       title: t('app.nodes.colBroker'),
       dataIndex: 'memberId',
       width: 220,
+      /* 2026-12-03 用户要求：横向滚动时节点名不跟着滚走，首列左固定（表格已有 scroll.x，操作列已右固定） */
+      fixed: 'left',
       render: (memberId: string) => <div className="node-identity"><span className="node-identity__icon"><CloudServerOutlined /><i /></span><div><strong>{shortNodeName(memberId)}</strong><small>{memberId}</small></div></div>,
     },
     {
@@ -149,7 +154,7 @@ export default function NodesPage() {
   ];
 
   return (
-    <div className="page">
+    <div className="page page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         compact
         eyebrow="BROKER TOPOLOGY"
@@ -165,7 +170,7 @@ export default function NodesPage() {
         <MetricCard title={t('app.nodes.metricUnhealthy')} value={allPartitions.filter((item) => item.health !== 'HEALTHY').length} icon={<SafetyCertificateOutlined />} tone="blue" footer={t('app.nodes.metricUnhealthyFooter')} />
       </section>
 
-      <section className="panel table-panel">
+      <section className="panel table-panel nodes-table-panel">
         <SectionHeader
           title={t('app.nodes.listTitle')}
           description={t('app.nodes.listDesc', { count: nodeType === 'GATEWAY' ? gatewayRows.length : nodes.length })}
@@ -190,6 +195,8 @@ export default function NodesPage() {
             dataSource={gatewayRows}
             loading={refreshing}
             pagination={false}
+            /* y=1 仅触发表头/表体分离（表头吸顶），实际体高由 .page--fill flex 链 CSS 决定 */
+            scroll={{ y: 1 }}
             locale={{ emptyText: <Empty description={t('app.common.noMatchingNodes')} /> }}
           />
         ) : (
@@ -199,7 +206,8 @@ export default function NodesPage() {
             dataSource={nodes}
             loading={refreshing}
             pagination={false}
-            scroll={{ x: 1210 }}
+            /* x=1210 供左固定列横向滚动；y=1 触发表头/表体分离，实际体高由 .page--fill flex 链 CSS 决定 */
+            scroll={{ x: 1210, y: 1 }}
             locale={{ emptyText: <Empty description={t('app.common.noMatchingNodes')} /> }}
           />
         )}
@@ -244,7 +252,8 @@ export default function NodesPage() {
               dataSource={selectedNode.partitions}
               size="small"
               pagination={false}
-              scroll={{ y: 360 }}
+              /* 60vh 视口相对（2026-12-03 大屏适配审计）：写死 360px 在大屏抽屉里浪费空间 */
+              scroll={{ y: '60vh' }}
               columns={[
                 { title: t('app.nodes.colGroup'), dataIndex: 'group', render: (group: string) => <span className="partition-group-name">{group}</span> },
                 { title: t('app.nodes.colId'), dataIndex: 'id', width: 56 },

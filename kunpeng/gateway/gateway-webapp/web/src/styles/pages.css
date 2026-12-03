@@ -42,29 +42,37 @@
 .topology-partitions rect { fill: #a9cbf5; }
 .topology-partitions .topology-partition-chip--leader { fill: #2f6ff4; }
 
-.dashboard-primary-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr); gap: 18px; }
-.dashboard-secondary-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .75fr); gap: 18px; }
-.partition-overview-panel, .cluster-health-panel { min-height: 354px; }
-.partition-group-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.partition-group-card { display: flex; align-items: center; gap: 11px; min-width: 0; padding: 16px 14px; text-align: left; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
+/* 2026-12-03 用户要求：行内卡片不再互相拉伸等高（集群健康曾被拉到与邻卡等高，底部空白最多），各自随内容收边；
+   删掉写死的 354px min-height，行高由内容决定，省出的纵向空间给 Broker 节点/集群动态两卡 */
+.dashboard-primary-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr); gap: 18px; align-items: start; }
+/* 2026-12-03 用户要求与行 1 同列模板：Broker 节点卡与分区运行概览卡同宽、上下两列对齐 */
+.dashboard-secondary-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, .85fr); gap: 18px; align-items: stretch; }
+/* 2026-12-03 用户要求分区运行概览与集群健康两卡等高对齐：收紧本卡内部间距（组卡 gap/padding、leader 图距、卡底距），
+   概览 329→约 281 与健康卡齐平，Broker 节点行随之上移；集群健康卡内容不动 */
+/* 同日再压缩一档（用户要求给 Broker 节点腾更多空间、页面填满无滚动条）：两卡 ~281→约 235 */
+.partition-overview-panel .section-header { margin-bottom: 8px; }
+.partition-overview-panel { padding-bottom: 10px; }
+.partition-group-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* 2026-12-03 用户定案：组卡定高带动整个概览面板高度（内容居中），而非零敲碎打抠内部间距 */
+.partition-group-card { display: flex; align-items: center; gap: 11px; min-width: 0; height: 56px; padding: 0 14px; text-align: left; background: var(--surface-soft); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: transform .2s, border-color .2s, box-shadow .2s; }
 .partition-group-card:hover { transform: translateY(-2px); border-color: #cddffa; box-shadow: 0 8px 22px rgba(47,88,149,.08); }
 .partition-group-card--violet { background: var(--violet-soft); border-color: var(--violet-soft); }
-.partition-group-card__icon { display: grid; place-items: center; width: 39px; height: 43px; flex: 0 0 39px; color: var(--accent-mid); font-size: 19px; background: linear-gradient(145deg, var(--surface), var(--accent-tint)); border: 1px solid var(--accent-line); border-radius: 8px; }
+.partition-group-card__icon { display: grid; place-items: center; width: 32px; height: 36px; flex: 0 0 32px; color: var(--accent-mid); font-size: 17px; background: linear-gradient(145deg, var(--surface), var(--accent-tint)); border: 1px solid var(--accent-line); border-radius: 8px; }
 .partition-group-card--violet .partition-group-card__icon { color: #8568d3; background: linear-gradient(145deg, var(--surface), var(--violet-soft)); border-color: #e6ddf7; }
 .partition-group-card__content { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .partition-group-card__content strong { overflow: hidden; color: var(--text-2); font-size: 11px; text-overflow: ellipsis; }
-.partition-group-card__content small { margin-top: 5px; overflow: hidden; color: var(--muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
-.partition-group-card__track { height: 4px; margin-top: 10px; overflow: hidden; background: #e5ecf5; border-radius: 4px; }
+.partition-group-card__content small { margin-top: 3px; overflow: hidden; color: var(--muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.partition-group-card__track { height: 4px; margin-top: 6px; overflow: hidden; background: #e5ecf5; border-radius: 4px; }
 .partition-group-card__track i { display: block; height: 100%; background: linear-gradient(90deg, #70a3f5, #3476eb); border-radius: inherit; animation: bar-grow .8s ease both; }
 .partition-group-card--violet .partition-group-card__track i { background: linear-gradient(90deg, #b19ce9, #8064d1); }
 .partition-group-card__value { display: flex; flex-direction: column; align-items: flex-end; }
 .partition-group-card__value strong { color: #2b9c7c; font-size: 13px; }
 .partition-group-card__value small { margin-top: 3px; color: var(--muted-2); font-size: 8px; }
-.leader-distribution { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line-soft); }
+.leader-distribution { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .leader-distribution__header { display: flex; align-items: center; justify-content: space-between; }
 .leader-distribution__header span { color: var(--muted); font-size: 10px; }
 .leader-distribution__header small { color: #28a37f; font-size: 8px; }
-.leader-distribution__chart { display: flex; align-items: flex-end; justify-content: space-around; height: 135px; padding-top: 12px; }
+.leader-distribution__chart { display: flex; align-items: flex-end; justify-content: space-around; height: 72px; padding-top: 6px; }
 .leader-column { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
 .leader-column__bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 58px; }
 .leader-column__bars i { display: block; width: 11px; height: 27px; background: linear-gradient(to top, #3474e8, #8bb8ff); border: 1px solid #77a7f5; border-radius: 4px 4px 2px 2px; box-shadow: 0 4px 9px rgba(47,111,232,.14); animation: bar-rise .55s ease both; }
@@ -72,8 +80,11 @@
 .leader-column > strong { margin-top: 4px; color: var(--text-2); font-size: 12px; }
 .leader-column > span { display: flex; align-items: center; gap: 4px; margin-top: 5px; color: var(--muted); font-size: 9px; }
 
-.health-score { display: flex; align-items: center; gap: 20px; }
-.health-donut { position: relative; width: 126px; height: 126px; flex: 0 0 126px; }
+/* 2026-12-03 用户要求同压一档（与分区运行概览一齐 ~235、给 Broker 节点腾空间）：donut 126→106、标题距/角色条距/卡底距收紧 */
+.cluster-health-panel .section-header { margin-bottom: 10px; }
+.cluster-health-panel { padding-bottom: 12px; }
+.health-score { display: flex; align-items: center; gap: 16px; }
+.health-donut { position: relative; width: 106px; height: 106px; flex: 0 0 106px; }
 .health-donut svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .health-donut circle { fill: none; stroke-width: 9; }
 .health-donut__track { stroke: var(--line-soft); }
@@ -86,14 +97,15 @@
 .health-score__legend > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .health-score__legend span { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 9px; }
 .health-score__legend strong { color: var(--text-2); font-size: 12px; }
-.health-role-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.health-role-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
 .health-role-bars > div > span { display: flex; justify-content: space-between; color: var(--muted); font-size: 8px; }
 .health-role-bars b { color: var(--text-2); font-weight: 500; }
 .health-role-bars .ant-progress { margin-top: 3px; }
 .health-warning { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 13px; padding: 9px 10px; color: #b17a33; font-size: 8px; text-align: left; background: var(--orange-soft); border: 1px solid #f8ecd9; border-radius: 6px; cursor: pointer; }
 .health-warning .anticon:last-child { margin-left: auto; }
 
-.broker-overview-list { display: flex; flex-direction: column; }
+/* Broker 节点规模可达几千：列表 60vh 视口相对上限 + 区域内滚动，页面不被海量节点行撑爆（2026-12-03 用户要求为大规模预留） */
+.broker-overview-list { display: flex; flex-direction: column; max-height: 60vh; overflow-y: auto; padding-right: 4px; }
 .broker-overview-item { display: flex; align-items: center; gap: 11px; width: 100%; padding: 13px 3px; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line-soft); cursor: pointer; transition: background .2s, padding .2s; }
 .broker-overview-item:first-child { border-top: 0; }
 .broker-overview-item:hover { padding-inline: 9px; background: var(--surface-soft); border-radius: 8px; }

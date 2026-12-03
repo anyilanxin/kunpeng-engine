@@ -33,11 +33,14 @@ import PageHeader from '../components/PageHeader';
 import SectionHeader from '../components/SectionHeader';
 import PartitionGroupOverview from '../components/PartitionGroupOverview';
 import { useBrokers, useJobWorkers } from '../data/ClusterDataContext';
+import { useFillHeight } from '../hooks/useFillHeight';
 import { getPartitionCells, getWorkerSessions, shortNodeName } from '../utils/cluster';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  /** 整页撑满视口（2026-12-03 用户要求）：Broker 节点卡吃满剩余高度、列表内部滚动，并与集群动态底缘对齐 */
+  const { pageRef, fillHeight } = useFillHeight();
   const brokers = useBrokers();
   const workers = useJobWorkers();
   const partitions = getPartitionCells(brokers);
@@ -50,7 +53,7 @@ export default function DashboardPage() {
   const healthPercent = partitions.length ? Math.round((healthy / partitions.length) * 100) : 100;
 
   return (
-    <div className="page page--dashboard">
+    <div className="page page--dashboard page--fill" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
       <PageHeader
         eyebrow="DISTRIBUTED WORKFLOW ENGINE"
         title={t('app.dashboard.heroTitle')}

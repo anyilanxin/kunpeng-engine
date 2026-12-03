@@ -113,7 +113,7 @@
   color: var(--text-2);
 }
 
-/* 分区归属：节点卡片网格（一节点一卡，固定 3 列 × 2 排可视约 6 节点，超出整体滚动；卡内分区固定 3 排，超出内部滚动） */
+/* 分区归属：节点卡片网格（一节点一卡，固定 3 列；fill 模式下高度由 .page--fill .partition-panel 弹性链决定，节点多时整体滚动；卡内分区固定 3 排，超出内部滚动） */
 .partition-node-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -328,11 +328,20 @@
 }
 
 /* JobWorker 页整页撑满视口：页头/指标卡固定，面板吃满剩余高度，滚动只发生在表格体内部 */
+/* 小屏（矮窗口）退化（2026-12-03 大屏适配审计的反向面）：各数据区 min-height 保底不许塌零（1024×600 实测表格体曾塌到 0px），
+   保底后装不下时 fill 页自身滚动（hero 先滚走，大屏内容装得下时无滚动条、行为不变）；窄屏由各处 media 查询适配。
+   保底落在数据区域而非外层面板——窄屏页签/筛选换行等 chrome 高度是变量，面板级保底兜不住 */
+.page--fill {
+  overflow-y: auto;
+}
+
 .page--fill .worker-panel {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
+  /* 保底用 min-content 跟随实际 chrome 高度（窄屏页签+筛选换行会更高），配合 region 的 360px 数据区保底：
+     装得下时 flex 拉伸撑满、装不下时页面自身滚动 */
+  min-height: min-content;
 }
 
 .page--fill .worker-panel__top {
@@ -343,7 +352,8 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
+  /* 数据区保底：表体至少约 200px（摘要+页脚约 150px chrome），装不下时由面板 min-content 传导撑开页面滚动 */
+  min-height: 360px;
 }
 
 .worker-table-region .worker-table-summary,
@@ -393,9 +403,9 @@
   margin-bottom: 10px;
 }
 
-/* 抽屉内订阅会话列表：数量不限，区域内部滚动 */
+/* 抽屉内订阅会话列表：数量不限，区域内部滚动（60vh 视口相对——2026-12-03 大屏适配审计，写死 460px 在大屏抽屉里浪费空间） */
 .subscription-sessions-scroll {
-  max-height: 460px;
+  max-height: 60vh;
   padding: 2px 0;
   overflow: auto;
 }
@@ -432,6 +442,7 @@
   }
 }
 
+
 .dispatch-panel .ant-descriptions {
   margin-bottom: 4px;
 }
@@ -445,7 +456,9 @@
 }
 
 .dispatch-executions-wrap {
-  max-height: 360px;
+  /* 40vh 视口相对（2026-12-03 大屏适配审计改，同日回撤 fill 方案——2×2 网格剩余行高装不下面板内容时时间线会画出卡片边界）：
+     900px 视口=原 360px，大屏更大、小屏更小；面板随内容自然高度，页面滚动兜底 */
+  max-height: 40vh;
   overflow: auto;
   /* 左侧留出时间线圆点光环（box-shadow 4px 外扩）不被滚动容器裁剪 */
   padding: 0 4px 0 8px;
@@ -628,8 +641,10 @@
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   max-width: none;
-  /* 负横向 margin 逃出 app-content 左右 padding：左缘接菜单分隔竖线、右缘贴窗口边 */
-  margin: auto -20px 0;
+  /* 2026-12-03 footer 移为 main-layout 直接子级：顶 margin:auto 贴底在此安全（main-layout 高度仅由 min-height 决定，
+     不参与 flex:1 拉伸循环——在旧位置 app-content 里 auto 会与视口缩小形成连续解空间，壳高钉旧值不回收、出现整页多余滚动条）；
+     横向不再需要负 margin 逃逸（app-content 的 20px padding 已不包裹 footer），左缘接菜单分隔竖线、右缘贴窗口边 */
+  margin: auto 0 0;
   padding: 10px 20px;
   background: var(--panel);
   border-top: 1px solid var(--line);
@@ -900,7 +915,7 @@ html[data-theme='dark'] .metric-card--green .metric-card__icon { color: #35c194;
 /* ===== 集群大屏（首页）：页头与 stat 行固定，三段图表网格为唯一滚动区（单渲染模式两列网格固定） ===== */
 .page--fill .monitoring-scroll {
   flex: 1;
-  min-height: 0;
+  min-height: 360px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -1053,7 +1068,7 @@ html[data-theme='dark'] .rf-links use { stroke: rgba(126, 166, 224, 0.4); }
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
+  min-height: 300px;
 }
 
 .page--fill .biz-table-region .ant-table-wrapper,
@@ -1079,13 +1094,80 @@ html[data-theme='dark'] .biz-table-region .ant-table-footer {
   background: #26292e;
 }
 
-/* 网关管理发现列表整页撑满（同 workers/biz 模式）：负载区固定在上，列表区吃满剩余高度，滚动只发生在表格体内部
-   （.table-panel 另被节点管理使用——该页非 page--fill，不受影响） */
+/* fill 页表格面板撑满（网关管理发现列表 / 节点管理列表共用）：非表格的固定件（标题区/页签/页脚通栏）不参与弹性压缩，滚动只发生在表格体内部 */
+/* 2026-12-03 用户要求：网关管理两面板标题区与内容间距压到 2px（全局 .section-header 为 18px，不圈类会波及所有页） */
+.gateway-compact-head .section-header {
+  margin-bottom: 2px;
+}
+
+.page--fill .table-panel .section-header,
+.page--fill .table-panel .node-type-tabs,
+.page--fill .table-panel .table-panel__footer {
+  flex: none;
+}
+
+/* 集群信息行 2 撑满（2026-12-03 用户要求）：Broker 节点卡吃满页面剩余高度、列表内部滚动，并与集群动态底缘对齐。
+   行 2 恢复等高拉伸（行 1 的 align-items:start 内容收边不受影响——那是 primary-grid 自己的规则）；
+   列表 60vh 上限在 fill 下解除（改由面板弹性决定，超 60vh 的超高分屏也能吃满） */
+.page--fill .dashboard-secondary-grid {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.page--fill .dashboard-secondary-grid .broker-overview-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.page--fill .dashboard-secondary-grid .broker-overview-panel .section-header,
+.page--fill .dashboard-secondary-grid .broker-overview-panel .ant-empty {
+  flex: none;
+}
+
+.page--fill .dashboard-secondary-grid .broker-overview-panel .broker-overview-list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
+/* 节点管理列表（2026-12-03 进 fill 模式）：页脚通栏按原设计贴底，不吃网关页的 4px 底距呼吸 */
+.page--fill .nodes-table-panel {
+  padding-bottom: 0;
+}
+
+/* 业务/管理分区的分区归属面板撑满（同 fill 模式）：标题/工具栏/页脚固定高，节点卡片网格吃满剩余高度、区域内滚动
+   （max-height:none 覆盖 .partition-node-grid 写死的 2 排上限——那是旧的非 fill 可视约 6 节点设计） */
+.page--fill .partition-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  /* 保底跟随实际 chrome 高度（min-content），配合网格 224px（一行卡片）保底传导撑开页面滚动 */
+  min-height: min-content;
+}
+
+.page--fill .partition-panel .section-header,
+.page--fill .partition-panel .partition-toolbar,
+.page--fill .partition-panel .matrix-footer {
+  flex: none;
+}
+
+.page--fill .partition-panel .partition-node-grid {
+  flex: 1;
+  /* 一行 210px 卡片保底：矮窗口至少完整露出第一行，装不下时页面自身滚动 */
+  min-height: 224px;
+  max-height: none;
+}
+
 .page--fill .table-panel {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
+  /* 数据区保底：节点管理页签+页脚 chrome 约 200px，保底后表体至少约 180px；装不下时 fill 页自身滚动 */
+  min-height: 420px;
+  /* 2026-12-03 用户要求表格与卡片底部留边距：全局 .table-panel padding-bottom:0 是给节点管理 footer 通栏用的，fill 页无 footer，恢复 4px 呼吸间隙 */
+  padding-bottom: 4px;
 }
 
 .page--fill .table-panel .ant-table-wrapper,

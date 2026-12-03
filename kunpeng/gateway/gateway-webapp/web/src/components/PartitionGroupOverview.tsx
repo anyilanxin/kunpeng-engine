@@ -52,9 +52,10 @@ export default function PartitionGroupOverview() {
         })}
       </div>
       <div className="leader-distribution">
-        <div className="leader-distribution__header"><span>{t('app.dashboard.leaderDistribution')}</span><small>{t('app.dashboard.bySnapshot')}</small></div>
+        <div className="leader-distribution__header"><span>{t('app.dashboard.leaderDistribution')}</span><small>{t('app.dashboard.bySnapshotCount', { count: brokers.length })}</small></div>
         <div className="leader-distribution__chart">
-          {brokers.map((broker, index) => {
+          {/* 列宽 flex:1 平分，几千节点会把每列挤到亚像素——最多画 12 列，总数在页头（2026-12-03 大规模预留） */}
+          {brokers.slice(0, 12).map((broker, index) => {
             const count = broker.partitions.filter((partition) => partition.role === 'LEADER').length;
             return (
               <div className="leader-column" key={broker.memberId}>

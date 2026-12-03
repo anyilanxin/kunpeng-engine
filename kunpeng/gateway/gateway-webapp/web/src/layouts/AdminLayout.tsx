@@ -168,7 +168,8 @@ export default function AdminLayout({ user, onLoggedOut }: { user: MeInfo; onLog
       await logout();
     } finally {
       onLoggedOut();
-      navigate('/login', { replace: true });
+      /* 2026-12-03 用户要求：重登后回到退出前页面——当前路径（含查询串）放进 state，由 LoginPage 的 from 机制接住 */
+      navigate('/login', { replace: true, state: { from: location.pathname + location.search } });
     }
   };
 
@@ -274,12 +275,14 @@ export default function AdminLayout({ user, onLoggedOut }: { user: MeInfo; onLog
         </Header>
         <Content className="app-content">
           <div className="route-frame" key={location.pathname}><Outlet /></div>
-          <footer className="app-footer">
-            <span>KUNPENG CLUSTER CONSOLE</span>
-            {user.filingInfo && <span>{user.filingInfo}</span>}
-            <span>{t('app.footer.tagline')}</span>
-          </footer>
         </Content>
+        {/* 2026-12-03 footer 移出 app-content（flex:1 拉伸容器）：margin-top:auto 在拉伸容器里与视口缩放形成
+            连续解空间（壳高钉旧值不回收、出现整页多余滚动条）；在 main-layout（高度仅由 min-height 决定）里贴底确定 */}
+        <footer className="app-footer">
+          <span>KUNPENG CLUSTER CONSOLE</span>
+          {user.filingInfo && <span>{user.filingInfo}</span>}
+          <span>{t('app.footer.tagline')}</span>
+        </footer>
       </Layout>
     </Layout>
   );
