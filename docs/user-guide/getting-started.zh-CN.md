@@ -187,7 +187,7 @@ java -Dserver.port=2027 -Dmanagement.server.port=9603 \
 
 ```bash
 docker run -d --name kunpeng \
-  -p 2024:2024 -p 24108:24108 -p 9600:9600 -p 24109-24110:24109-24110 \
+  -p 2024:2024 -p 24108:24108 -p 9600:9600 -p 24109-24110:24109-24110/udp \
   -v $PWD/data:/kunpeng/data -v $PWD/logs:/kunpeng/logs \
   -e TZ=Asia/Shanghai \
   kunpeng:<version>

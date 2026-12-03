@@ -155,9 +155,9 @@ jib {
     }
     containerizingMode = 'packaged'
     container {
-        // 暴露端口=引擎实际默认端口：HTTP 2024 / actuator 9600 / gRPC 24108 / membership 24109 / 业务 raft 24110
+        // 暴露端口=引擎实际默认端口与协议：HTTP 2024 / actuator 9600 / gRPC 24108（tcp），membership 24109 / 业务 raft 24110（udp——Aeron 传输，证据=AtomixCluster#startServices 与 BusinessMessagingServiceStep 的 aeron-udp 启动日志）
         // （gRPC 与业务端口由 start-port 24109 ± port-offset 1 推导，见 ClusterCfg 与 GatewayGrpcNetworkCfg/BrokerNetworkCfg 的 init）
-        ports = ['2024', '9600', '24108', '24109', '24110']
+        ports = ['2024', '9600', '24108', '24109/udp', '24110/udp']
         jvmFlags = ['-Xms1024m', '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
         environment = ["TZ": 'Asia/Shanghai']
         volumes = ["/kunpeng/data", "/kunpeng/logs"]
