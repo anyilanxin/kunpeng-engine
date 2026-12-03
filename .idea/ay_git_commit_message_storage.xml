@@ -12,7 +12,7 @@
             <option name="scope" value="" />
             <option name="skipCi" value="" />
             <option name="subject" value="" />
-            <option name="type" value="feat" />
+            <option name="type" value="docs" />
           </CommitTemplate>
         </option>
       </MessageStorage>
