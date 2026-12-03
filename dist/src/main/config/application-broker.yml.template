@@ -18,11 +18,11 @@ kunpeng:
     cluster-name: kunpeng-cluster
     # 种子节点（host:membership 端口）：指向首个节点 node01；所有节点保持一致即可自动加入集群
     seed-nodes:
-      - 127.0.0.1:2025
+      - 127.0.0.1:24109
     # 对外通告地址：默认自动探测网卡；多网卡/容器环境显式指定，同机多节点部署用 127.0.0.1
     advance-host: 127.0.0.1
-    # 本节点起始端口（同机多节点必须错开！例：node01=2025、node02=2035 → membership 2035、业务 2036）
-    start-port: 2035
+    # 本节点端口锚点（同机多节点必须错开！例：node01=24109、node02=24119 → membership 24119、业务 24120）
+    start-port: 24119
     # 端口偏移量（broker 业务端口 = start-port + port-offset）
     port-offset: 1
     # 自寻址消息（目的地=本节点）走 aeron:ipc 共享内存短路，免 UDP 内核回环（默认开启）
@@ -50,7 +50,7 @@ kunpeng:
     # membership 网络（host/port/security 默认取 advance-host / start-port / 集群 security，无需显式配置）
     network:
       # host: 127.0.0.1               # 绑定地址（默认 advance-host）
-      # port: 2035                    # 绑定端口（默认 start-port）
+      # port: 24119                   # 绑定端口（默认 start-port）
       request-timeout: 15s            # 成员间请求超时
       message-compression: none       # none | gzip
       heartbeat-timeout: 15s          # 消息层心跳判定超时
@@ -72,7 +72,7 @@ kunpeng:
     # 业务（raft）通信网络（host/port/security 默认取 advance-host / start-port+port-offset / 集群 security）
     network:
       # host: 127.0.0.1                # 绑定地址（默认 advance-host）
-      # port: 2036                     # 绑定端口（默认 start-port + port-offset）
+      # port: 24120                    # 绑定端口（默认 start-port + port-offset）
       max-message-size: 4MB            # 单条消息上限
       message-compression: none        # none | gzip
       heartbeat-timeout: 15s           # 心跳判定超时

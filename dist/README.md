@@ -4,7 +4,7 @@
 
 ## 环境要求
 
-- JDK 25
+- JDK 26
 - 构建依赖私仓凭据（环境变量 `ALIYUN_REPO_USERNAME` / `ALIYUN_REPO_PASSWORD` 等，见 `buildSrc/common-config.gradle`）
 
 ## 构建产物
@@ -13,7 +13,7 @@
 # 可执行 fat jar：dist/build/libs/kunpeng-<version>.jar
 ./gradlew :dist:bootJar
 
-# 分发目录/压缩包（bin/kunpeng 启动脚本 + lib + config），当前版本 2026.9.0-alpha1
+# 分发目录/压缩包（bin/kunpeng 启动脚本 + lib + config），当前版本 2026.11.1-alpha1
 ./gradlew :dist:installDist
 ./gradlew :dist:distZip
 
@@ -61,36 +61,35 @@ START_TYPE=gateway java ... -jar kunpeng-<version>.jar     # 环境变量
 ### 1. broker + gateway 一起启动（默认形态）
 
 ```bash
-java --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED -jar kunpeng-2026.9.0-alpha1.jar
+java --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED -jar kunpeng-<version>.jar
 ```
 
-内嵌 gateway 默认开启，gRPC 监听 `kunpeng.broker.gateway.network.port`（默认 2024；内嵌网关整套配置在 `kunpeng.broker.gateway.*`，与独立网关的 `kunpeng.gateway.*` 互不影响）。
+内嵌 gateway 默认开启，gRPC 监听端口随 `start-port − port-offset` 自动推导（默认 24108，显式配置 `kunpeng.broker.gateway.network.port` 优先；内嵌网关整套配置在 `kunpeng.broker.gateway.*`，与独立网关的 `kunpeng.gateway.*` 互不影响）。
 
 ### 2. 单独启动 broker
 
 ```bash
 java -Dstart.type=broker -Dkunpeng.broker.gateway.enable=false \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-2026.9.0-alpha1.jar
+  -jar kunpeng-<version>.jar
 ```
 
-关闭内嵌 gateway 后不再监听 2024 端口，客户端需通过独立 gateway 接入。
+关闭内嵌 gateway 后不再监听 gRPC 端口（默认 24108），客户端需通过独立 gateway 接入。
 
 ### 3. 单独启动 gateway
 
-需要已有 broker 集群；gateway 复用 `kunpeng.cluster.*` 配置（node-id、seed-nodes、start-port）加入集群，gRPC 监听 `kunpeng.gateway.network.port`（默认 2024）：
+需要已有 broker 集群；gateway 复用 `kunpeng.cluster.*` 配置（node-id、seed-nodes、start-port）加入集群。与 broker 同机部署时错开 `start-port` 即可，gRPC 端口随 `start-port − port-offset` 自动推导：
 
 ```bash
 java -Dstart.type=gateway \
-  -Dserver.port=2021 -Dmanagement.server.port=9601 \
+  -Dserver.port=2025 -Dmanagement.server.port=9601 \
   -Dkunpeng.cluster.node-id=gateway01 \
-  -Dkunpeng.cluster.start-port=2085 \
-  -Dkunpeng.gateway.network.port=2084 \
+  -Dkunpeng.cluster.start-port=24219 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-2026.9.0-alpha1.jar
+  -jar kunpeng-<version>.jar
 ```
 
-与 broker 同机部署时注意错开端口：`start-port`（本例 2085，默认 seed `127.0.0.1:2025` 指向 broker node01 的 membership 端口）、gRPC 端口（本例 2084，避开 broker 内嵌 gateway 的 2024）。
+上例 gateway 的 gRPC 端口推导为 24218（24219 − 1），membership 端口 24219；如需固定 gRPC 端口，显式配置 `kunpeng.gateway.network.port`。默认 seed `127.0.0.1:24109` 指向 broker node01 的 membership 端口。
 
 ## 默认端口与运行时目录
 
@@ -98,10 +97,13 @@ java -Dstart.type=gateway \
 
 | 端口 | 用途 | 协议 |
 |------|------|------|
-| 8080 | HTTP（REST / OpenAPI） | HTTP（TCP） |
-| 2024 | gRPC 客户端接入（broker 内嵌 gateway 或独立 gateway） | gRPC（HTTP/2，TCP） |
+| 2024 | HTTP（REST / OpenAPI） | HTTP（TCP） |
 | 9600 | Actuator（健康检查、指标、Prometheus） | HTTP（TCP） |
-| 2025 ~ 2026 | 集群内部端口：membership（`cluster.start-port`=2025）与业务通信（`broker.network`，默认 start-port+偏移=2026） | Aeron（可靠 UDP） |
+| 24108 | gRPC 客户端接入（broker 内嵌 gateway 或独立 gateway） | gRPC（HTTP/2，TCP） |
+| 24109 | 集群 membership（`cluster.start-port` 锚点端口） | Aeron（可靠 UDP） |
+| 24110 | broker 业务（raft）通信（`broker.network`，默认 start-port + port-offset） | Aeron（可靠 UDP） |
+
+引擎端口以 `kunpeng.cluster.start-port`（默认 24109）为锚点、`kunpeng.cluster.port-offset`（默认 1，须 ≥ 1）为偏移量推导：gRPC = start-port − port-offset、membership = start-port、业务 = start-port + port-offset；任一平面显式配置了 `port` 则该平面不再推导。
 
 - 数据目录：基于 `basedir`（默认当前目录）；
 - 日志文件：`kunpeng-<启动类型>.log`；
@@ -109,30 +111,48 @@ java -Dstart.type=gateway \
 
 ## 本机多节点 demo（4 节点）
 
-node01 的 membership 端口为 2025，与默认 seed（`127.0.0.1:2025`）一致，其余节点保持默认 seed 即可加入集群：
+node01 的 membership 端口为 24109，与默认 seed（`127.0.0.1:24109`）一致，其余节点保持默认 seed 即可加入集群。每节点只需设置 `node-id`、`start-port` 与 HTTP/actuator 端口，gRPC 与业务端口自动推导：
+
+| 节点 | node-id | start-port | gRPC（−1） | membership | 业务（+1） | HTTP | actuator |
+|------|---------|-----------|-----------|------------|-----------|------|----------|
+| node01 | node01（默认） | 24109（默认） | 24108 | 24109 | 24110 | 2024（默认） | 9600（默认） |
+| node02 | node02 | 24119 | 24118 | 24119 | 24120 | 2025 | 9601 |
+| node03 | node03 | 24129 | 24128 | 24129 | 24130 | 2026 | 9602 |
+| node04 | node04 | 24139 | 24138 | 24139 | 24140 | 2027 | 9603 |
 
 ```bash
 # node01
-java -Dserver.port=2021 -Dmanagement.server.port=9601 -Dkunpeng.cluster.node-id=node01 -Dkunpeng.cluster.start-port=2025 -Dkunpeng.broker.gateway.network.port=2024 --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED -jar kunpeng-2026.9.0-alpha1.jar
+java -Dkunpeng.cluster.node-id=node01 -Dkunpeng.cluster.start-port=24109 \
+  --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
+  -jar kunpeng-<version>.jar
 
 # node02
-java -Dserver.port=2022 -Dmanagement.server.port=9602 -Dkunpeng.cluster.node-id=node02 -Dkunpeng.cluster.start-port=2035 -Dkunpeng.broker.gateway.network.port=2034 --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED -jar kunpeng-2026.9.0-alpha1.jar
+java -Dserver.port=2025 -Dmanagement.server.port=9601 \
+  -Dkunpeng.cluster.node-id=node02 -Dkunpeng.cluster.start-port=24119 \
+  --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
+  -jar kunpeng-<version>.jar
 
 # node03
-java -Dserver.port=2023 -Dmanagement.server.port=9603 -Dkunpeng.cluster.node-id=node03 -Dkunpeng.cluster.start-port=2045 -Dkunpeng.broker.gateway.network.port=2044 --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED -jar kunpeng-2026.9.0-alpha1.jar
+java -Dserver.port=2026 -Dmanagement.server.port=9602 \
+  -Dkunpeng.cluster.node-id=node03 -Dkunpeng.cluster.start-port=24129 \
+  --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
+  -jar kunpeng-<version>.jar
 
 # node04
-java -Dserver.port=2028 -Dmanagement.server.port=9604 -Dkunpeng.cluster.node-id=node04 -Dkunpeng.cluster.start-port=2055 -Dkunpeng.broker.gateway.network.port=2054 --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED -jar kunpeng-2026.9.0-alpha1.jar
+java -Dserver.port=2027 -Dmanagement.server.port=9603 \
+  -Dkunpeng.cluster.node-id=node04 -Dkunpeng.cluster.start-port=24139 \
+  --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
+  -jar kunpeng-<version>.jar
 ```
 
 ## Docker 启动
 
 ```bash
 docker run -d --name kunpeng \
-  -p 8080:8080 -p 2024:2024 -p 9600:9600 -p 2025-2026:2025-2026 \
+  -p 2024:2024 -p 24108:24108 -p 9600:9600 -p 24109-24110:24109-24110 \
   -v $PWD/data:/kunpeng/data -v $PWD/logs:/kunpeng/logs \
   -e TZ=Asia/Shanghai \
-  kunpeng:2026.9.0-alpha1
+  kunpeng:<version>
 ```
 
 ## 常用配置项
@@ -142,16 +162,17 @@ docker run -d --name kunpeng \
 | 配置项 | 默认值 | 说明 |
 |--------|--------|------|
 | `start.type` | `broker` | 启动类型：`broker` / `gateway` |
-| `server.port` | `8080` | HTTP 端口 |
+| `server.port` | `2024` | HTTP 端口（REST / OpenAPI） |
 | `management.server.port` | `9600` | Actuator 端口 |
 | `kunpeng.cluster.node-id` | `node01` | 节点 ID，集群内唯一 |
-| `kunpeng.cluster.seed-nodes` | `127.0.0.1:2025` | 种子节点地址列表 |
-| `kunpeng.cluster.start-port` | `2025` | 集群起始端口（membership=起始值，偏移默认 1） |
+| `kunpeng.cluster.seed-nodes` | `127.0.0.1:24109` | 种子节点地址列表（host:membership 端口） |
+| `kunpeng.cluster.start-port` | `24109` | 锚点端口：membership = start-port |
+| `kunpeng.cluster.port-offset` | `1`（≥1） | 端口偏移量：业务 +offset、gRPC −offset |
 | `kunpeng.cluster.advance-host` | 自动探测 | 对外通告地址 |
-| `kunpeng.broker.network.host` / `port` | 集群通告地址 / start-port+偏移（`2026`） | broker 业务（raft）通信网络 |
+| `kunpeng.broker.network.host` / `port` | 集群通告地址 / 推导：start-port + offset（`24110`） | broker 业务（raft）通信网络 |
 | `kunpeng.broker.gateway.enable` | `true` | 是否启用 broker 内嵌 gateway（内嵌网关整套配置在 `kunpeng.broker.gateway.*`） |
-| `kunpeng.broker.gateway.network.host` / `port` | 自动探测 / `2024` | 内嵌网关 gRPC 监听 |
-| `kunpeng.gateway.network.host` / `port` | 自动探测 / `2024` | 独立网关 gRPC 监听 |
+| `kunpeng.broker.gateway.network.host` / `port` | 自动探测 / 推导：start-port − offset（`24108`） | 内嵌网关 gRPC 监听 |
+| `kunpeng.gateway.network.host` / `port` | 自动探测 / 推导：start-port − offset（`24108`） | 独立网关 gRPC 监听 |
 | `kunpeng.broker.raft.partitioning.partitions-count` | `1` | 分区数 |
 | `kunpeng.broker.raft.partitioning.replication-factor` | `1` | 副本数 |
 | `kunpeng.broker.threads.cpu-thread-count` / `io-thread-count` | `max(1, CPU 核数 - 2)` / `2` | broker CPU / IO 线程数 |
