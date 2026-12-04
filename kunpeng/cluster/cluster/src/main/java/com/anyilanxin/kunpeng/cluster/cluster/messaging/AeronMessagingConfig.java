@@ -78,6 +78,15 @@ public class AeronMessagingConfig implements Config {
   /** sendAsync 的投递截止（发布通道迟迟未连接或持续背压时按连接失败完成 future）。 */
   private Duration connectTimeout = Duration.ofSeconds(5);
 
+  /**
+   * 停机关闭链的单项等待上限（毫秒）。
+   *
+   * <p>停机（或代理线程异常后的自愈重建）会逐项关闭：代理线程 join、Aeron 客户端、内嵌 Media Driver（含驱动目录删除的磁盘 IO）。
+   * 这些关闭均为无限等待实现（agrona 的 join 环），传输半死态下任一卡死即拖死整个停机链。本值是每个关闭项的有界等待上限：超时记 WARN
+   * 后放弃等待、继续后续清理（被放弃的关闭在后台线程继续进行，字段已先置 null 不与新实例冲突）。默认 5s：参考 Netty 停机超时 1s，再放宽以覆盖驱动目录删除的磁盘 IO。
+   */
+  private long shutdownTimeoutMs = 5_000;
+
   /** 代理线程空闲策略：backoff / sleeping / yielding / busy-spin。 */
   private String idleStrategy = "backoff";
 
@@ -253,6 +262,15 @@ public class AeronMessagingConfig implements Config {
 
   public AeronMessagingConfig setConnectTimeout(final Duration connectTimeout) {
     this.connectTimeout = connectTimeout;
+    return this;
+  }
+
+  public long getShutdownTimeoutMs() {
+    return shutdownTimeoutMs;
+  }
+
+  public AeronMessagingConfig setShutdownTimeoutMs(final long shutdownTimeoutMs) {
+    this.shutdownTimeoutMs = shutdownTimeoutMs;
     return this;
   }
 

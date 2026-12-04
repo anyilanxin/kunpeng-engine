@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.cluster.cluster.messaging.impl;
 
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.AeronMessagingConfig;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingConfig;
+import com.anyilanxin.kunpeng.cluster.utils.concurrent.ProcessExitWatchdog;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
 import io.aeron.Aeron;
 import io.aeron.ExclusivePublication;
@@ -37,7 +38,10 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantLock;
@@ -75,6 +79,9 @@ public final class AeronTransport {
   private static final int FRAGMENT_LIMIT = 10;
   private static final String IPC_CHANNEL = "aeron:ipc";
 
+  /** 传输自愈失败时的进程退出码：与虚拟机错误退出码 156（{@code VirtualMachineErrorHandler}）区分，排障时可直接定位到 Aeron 传输层。 */
+  private static final int TRANSPORT_EXIT_CODE = 157;
+
   /** MDC 广播目的地空闲淘汰阈值：超过该时长未被任何广播指向的目的地自动移除（成员退出后回收）。 */
   private static final long BROADCAST_DESTINATION_TTL_NS = TimeUnit.SECONDS.toNanos(60);
 
@@ -94,6 +101,13 @@ public final class AeronTransport {
   private final AtomicInteger refCount = new AtomicInteger();
 
   private volatile boolean running;
+
+  /** 系统停机中：由 {@link #release()} 在关闭链开始前置位，代理线程此刻的异常终止属正常停机噪音，不触发自愈重建。 {@link #retain()} 成功重启后复位。 */
+  private volatile boolean stopping;
+
+  /** 自愈重建单飞标志：代理线程空转反复抛错会反复回调 {@link #onAgentError}，重建在途时静默丢弃后续触发。 */
+  private final AtomicBoolean recoveryInFlight = new AtomicBoolean();
+
   private AeronFrameCrypto crypto;
   private AeronProcessDriverHolder processDriver;
   private Aeron aeron;
@@ -313,6 +327,7 @@ public final class AeronTransport {
         return CompletableFuture.failedFuture(error);
       }
       running = true;
+      stopping = false;
       refCount.set(1);
       return CompletableFuture.completedFuture(this);
     } finally {
@@ -330,6 +345,8 @@ public final class AeronTransport {
       if (refCount.decrementAndGet() > 0) {
         return CompletableFuture.completedFuture(null);
       }
+      // 停机标记先于关闭链置位：关闭期间代理线程的异常终止属正常噪音，不触发自愈重建
+      stopping = true;
       stopLockedQuietly();
       running = false;
       return CompletableFuture.completedFuture(null);
@@ -376,7 +393,7 @@ public final class AeronTransport {
     }
 
     final TransportAgent agent = new TransportAgent();
-    agentRunner = new AgentRunner(idleStrategy(config), AeronTransport::onAgentError, null, agent);
+    agentRunner = new AgentRunner(idleStrategy(config), this::onAgentError, null, agent);
     AgentRunner.startOnThread(agentRunner);
     LOGGER.info(
         "Aeron transport started: dir={}, bindChannel={}, stream={}/{}, localIpc={}",
@@ -387,36 +404,79 @@ public final class AeronTransport {
         config.isLocalIpcEnabled());
   }
 
+  /**
+   * 关闭链：先摘字段引用再逐项关闭，且每项经 {@link #runBounded(String, Runnable)} 有界等待（详见 {@link
+   * AeronMessagingConfig#getShutdownTimeoutMs()}）。
+   *
+   * <p>顺序约束（单消费者模型）：失败排空入队队列必须在代理线程退出之后执行。正常路径 {@link AgentRunner#close()}
+   * 阻塞等待代理线程退出后返回；极端情况下（关闭超时放弃等待，WARN 留痕）代理线程可能仍存活，排空与消费存在并发
+   * poll——队列本身线程安全，最坏漏掉极少量任务的失败完成（其调用方按投递截止超时兜住），可接受。
+   */
   private void stopLockedQuietly() {
     crypto = null;
-    if (agentRunner != null) {
-      agentRunner.close();
-      agentRunner = null;
+    final AgentRunner runner = agentRunner;
+    agentRunner = null;
+    if (runner != null) {
+      runBounded("传输代理线程", runner::close);
     }
     failPendingSends(new IllegalStateException("Aeron transport closed."));
-    if (messagingSubscription != null) {
-      messagingSubscription.close();
-      messagingSubscription = null;
+    final Subscription messaging = messagingSubscription;
+    messagingSubscription = null;
+    if (messaging != null) {
+      runBounded("消息流订阅", messaging::close);
     }
-    if (unicastSubscription != null) {
-      unicastSubscription.close();
-      unicastSubscription = null;
+    final Subscription unicast = unicastSubscription;
+    unicastSubscription = null;
+    if (unicast != null) {
+      runBounded("单播流订阅", unicast::close);
     }
-    if (ipcMessagingSubscription != null) {
-      ipcMessagingSubscription.close();
-      ipcMessagingSubscription = null;
+    final Subscription ipcMessaging = ipcMessagingSubscription;
+    ipcMessagingSubscription = null;
+    if (ipcMessaging != null) {
+      runBounded("IPC 消息流订阅", ipcMessaging::close);
     }
-    if (ipcUnicastSubscription != null) {
-      ipcUnicastSubscription.close();
-      ipcUnicastSubscription = null;
+    final Subscription ipcUnicast = ipcUnicastSubscription;
+    ipcUnicastSubscription = null;
+    if (ipcUnicast != null) {
+      runBounded("IPC 单播流订阅", ipcUnicast::close);
     }
-    if (aeron != null) {
-      aeron.close();
-      aeron = null;
+    final Aeron client = aeron;
+    aeron = null;
+    if (client != null) {
+      runBounded("Aeron 客户端", client::close);
     }
-    if (processDriver != null) {
-      processDriver.release();
-      processDriver = null;
+    final AeronProcessDriverHolder driver = processDriver;
+    processDriver = null;
+    if (driver != null) {
+      runBounded("内嵌 Media Driver", driver::release);
+    }
+  }
+
+  /**
+   * 有界执行单个关闭动作：后台线程执行，等待至多 {@link AeronMessagingConfig#getShutdownTimeoutMs()} 毫秒。
+   *
+   * <p>这些关闭动作底层多为无限等待实现（agrona 的线程 join 环、驱动目录删除的磁盘 IO），传输半死态下任一卡死即拖死整条停机链——超时后记 WARN
+   * 放弃等待继续后续清理，被放弃的关闭在后台线程继续进行（动作持有的是局部引用，与重建/重启后的新实例无字段冲突）。
+   */
+  private void runBounded(final String what, final Runnable action) {
+    final CompletableFuture<Void> completion =
+        CompletableFuture.runAsync(
+            () -> {
+              try {
+                action.run();
+              } catch (final Throwable error) {
+                // 关闭动作自身的异常（如 conductor 已死时 subscription.close 抛 AeronException）不阻断关闭链
+                LOGGER.warn("{} 关闭动作异常(忽略, 继续后续清理)", what, error);
+              }
+            });
+    try {
+      completion.get(config.getShutdownTimeoutMs(), TimeUnit.MILLISECONDS);
+    } catch (final TimeoutException error) {
+      LOGGER.warn("{} 关闭超时({}ms), 放弃等待继续清理(后台关闭仍在进行)", what, config.getShutdownTimeoutMs());
+    } catch (final ExecutionException error) {
+      // 关闭动作的异常已在后台任务内记 WARN, 此处不重复
+    } catch (final InterruptedException error) {
+      Thread.currentThread().interrupt();
     }
   }
 
@@ -442,8 +502,8 @@ public final class AeronTransport {
   /**
    * 停机排空入队队列。
    *
-   * <p>单消费者约束：入队队列仅允许代理线程消费，本方法从停机线程 poll 的前提是 {@code agentRunner.close()} 已阻塞等待代理线程退出（见 {@link
-   * #stopLockedQuietly} 的调用顺序），该顺序不可颠倒。
+   * <p>单消费者约束：入队队列仅允许代理线程消费，本方法从停机线程 poll 的前提是 {@code agentRunner.close()} 已（有界）等待代理线程退出（见 {@link
+   * #stopLockedQuietly} 的调用顺序与超时竞态说明），该顺序不可颠倒。
    */
   private void failPendingSends(final Throwable error) {
     SendTask task;
@@ -456,8 +516,66 @@ public final class AeronTransport {
     }
   }
 
-  private static void onAgentError(final Throwable error) {
-    LOGGER.error("Aeron transport agent terminated unexpectedly", error);
+  /**
+   * 代理线程异常汇聚点（{@link AgentRunner} 的异常回调，运行在代理线程上）。
+   *
+   * <p>agrona 对非 Error 异常只回调本方法后继续 doWork 轮询——典型半死形态：驱动判客户端心跳超时（长 GC、宿主机休眠唤醒）杀掉客户端后，代理线程每轮 poll 抛
+   * {@code Aeron client is closed}，进程 gRPC/REST 面活着、集群与业务消息面全瘫。此处触发自愈重建，而非任其空转。
+   *
+   * <p>重建经单飞标志幂等：空转期间的重复回调静默丢弃（重建在途）。重建本身异步提交到独立 daemon 线程——不占用将死的代理线程，也避免与并发 {@link #release()}
+   * 的关闭链在锁上互相等待。重建窗口内的消息语义等同网络分区：membership gossip 周期重发、raft leader 补日志，协议内建自愈。
+   *
+   * <p>包私有：测试以同包直调模拟客户端死亡，驱动真实重建链。
+   */
+  void onAgentError(final Throwable error) {
+    if (stopping || !running) {
+      LOGGER.error("Aeron 传输代理线程异常终止(系统停机中, 不重建)", error);
+      return;
+    }
+    if (!recoveryInFlight.compareAndSet(false, true)) {
+      return;
+    }
+    LOGGER.error("Aeron 传输代理线程异常, 触发自愈重建: bindChannel={}", bindChannel, error);
+    Thread.ofPlatform()
+        .daemon()
+        .name("aeron-transport-recovery-" + bindEndpoint)
+        .start(this::recoverTransport);
+  }
+
+  /**
+   * 自愈重建：生命周期锁内先全量关闭（复用 {@link #stopLockedQuietly()} 的有界关闭链）再全量重启（复用 {@link #startLocked()}）。
+   *
+   * <p>同实例重建保留 {@code messagingListener}/{@code unicastListener}（volatile 实例字段）与 service 层 handler
+   * 注册表，上层无感；驱动、客户端、订阅、代理线程全部换新。 重建失败即看门狗退出进程（禁兜底：不重试第二次——传输已不可信，继续半死运行比停机更糟）。
+   */
+  private void recoverTransport() {
+    lifecycleLock.lock();
+    try {
+      // 重建任务排队期间系统可能已开始停机（release 持锁置 stopping），此刻放弃重建
+      if (stopping || !running) {
+        return;
+      }
+      try {
+        LOGGER.warn("Aeron 传输自愈重建开始: bindChannel={}", bindChannel);
+        stopLockedQuietly();
+        startLocked();
+        LOGGER.info("Aeron 传输自愈重建完成: bindChannel={}", bindChannel);
+      } catch (final Throwable error) {
+        LOGGER.error(
+            "Aeron 传输自愈重建失败, 看门狗退出进程: bindChannel={}, exitCode={}",
+            bindChannel,
+            TRANSPORT_EXIT_CODE,
+            error);
+        ProcessExitWatchdog.DEFAULT.exit(
+            TRANSPORT_EXIT_CODE,
+            "Aeron transport recovery failed: bindChannel=" + bindChannel,
+            TimeUnit.SECONDS.toMillis(15));
+      } finally {
+        recoveryInFlight.set(false);
+      }
+    } finally {
+      lifecycleLock.unlock();
+    }
   }
 
   private static IdleStrategy idleStrategy(final AeronMessagingConfig config) {
