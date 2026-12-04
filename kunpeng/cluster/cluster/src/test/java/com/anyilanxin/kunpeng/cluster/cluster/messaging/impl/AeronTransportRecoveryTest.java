@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.cluster.cluster.messaging.impl;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.AeronMessagingConfig;
@@ -84,13 +85,49 @@ final class AeronTransportRecoveryTest {
 
     // 重建为异步链: 驱动/客户端/订阅/代理线程全部换新 + 对端发布通道自动重连, 以收发恢复为完成判据
     final byte[] afterRecovery = "after-recovery".getBytes();
+    // 重建窗口内任务按关闭语义快速失败(IllegalStateException/AeronException 包成 CompletionException),
+    // untilAsserted 默认只对 AssertionError 重试, 其他异常 fail-fast —— ignoreExceptions 让重试继续
     await()
         .atMost(60, TimeUnit.SECONDS)
+        .ignoreExceptions()
         .untilAsserted(
             () ->
                 assertArrayEquals(
                     afterRecovery,
                     node1.sendAndReceive(NODE2, "echo", afterRecovery).join()));
+  }
+
+  @Test
+  void realClientDeathPropagatesThroughAgentAndRecovers() {
+    // 真实路径复现（区别于直调 onAgentError）: 直接关闭底层 Aeron 客户端模拟驱动杀 client,
+    // 代理线程下一次 conductor 操作(ensureActive)抛 AeronException——修复前被逐任务局部 catch 吞掉
+    // (只失败单帧, AgentRunner 异常处理器收不到, 半死); 修复后升级穿透触发自愈重建, 收发恢复
+    final byte[] payload = "before-real-death".getBytes();
+    assertArrayEquals(payload, node1.sendAndReceive(NODE2, "echo", payload).join());
+
+    transport1.aeron.close();
+
+    final byte[] afterDeath = "after-real-death".getBytes();
+    // 重建窗口内任务按关闭语义快速失败(IllegalStateException/AeronException 包成 CompletionException),
+    // untilAsserted 默认只对 AssertionError 重试, 其他异常 fail-fast —— ignoreExceptions 让重试继续
+    await()
+        .atMost(60, TimeUnit.SECONDS)
+        .ignoreExceptions()
+        .untilAsserted(
+            () ->
+                assertArrayEquals(
+                    afterDeath, node1.sendAndReceive(NODE2, "echo", afterDeath).join()));
+  }
+
+  @Test
+  void clientErrorHandlerIsOverriddenAwayFromAeronDefaultExit() {
+    // Aeron 缺省 errorHandler 对 DriverTimeoutException 执行 Runtime.exit(-1)(容器退出码 255):
+    // 客户端判驱动死亡(驱动线程组被长暂停)本属可自愈事件, 必须由记日志的自定义 handler 拦截,
+    // 进程退出的唯一出口 = 重建失败的 ProcessExitWatchdog(157)
+    assertNotSame(
+        io.aeron.Aeron.Configuration.DEFAULT_ERROR_HANDLER,
+        transport1.aeron.context().errorHandler(),
+        "Aeron 客户端 errorHandler 必须注入自定义实现, 缺省会在 DriverTimeout 时 exit(-1)");
   }
 
   @Test

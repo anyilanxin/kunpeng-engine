@@ -158,7 +158,10 @@ jib {
         // 暴露端口=引擎实际默认端口与协议：HTTP 2024 / actuator 9600 / gRPC 24108（tcp），membership 24109 / 业务 raft 24110（udp——Aeron 传输，证据=AtomixCluster#startServices 与 BusinessMessagingServiceStep 的 aeron-udp 启动日志）
         // （gRPC 与业务端口由 start-port 24109 ± port-offset 1 推导，见 ClusterCfg 与 GatewayGrpcNetworkCfg/BrokerNetworkCfg 的 init）
         ports = ['2024', '9600', '24108', '24109/udp', '24110/udp']
-        jvmFlags = ['-Xms1024m', '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
+        // 不固化堆参数(-Xms/-Xmx)：JVM 的 JAVA_TOOL_OPTIONS 环境变量参数前置解析、镜像 entrypoint 参数后置覆盖——
+        // 此处若固化 -Xms，部署侧经 JAVA_TOOL_OPTIONS 收紧 -Xmx 时会发生 Xms>Xmx 启动失败；堆大小交由部署侧显式配置
+        // (如 docker-compose: JAVA_TOOL_OPTIONS=-Xms512m -Xmx512m)，未配置时走 JVM 容器感知默认(上限=容器内存 25%)
+        jvmFlags = ['--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
         environment = ["TZ": 'Asia/Shanghai']
         volumes = ["/kunpeng/data", "/kunpeng/logs"]
         mainClass = 'com.anyilanxin.kunpeng.Application'

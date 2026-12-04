@@ -25,6 +25,7 @@ import io.aeron.ExclusivePublication;
 import io.aeron.FragmentAssembler;
 import io.aeron.Publication;
 import io.aeron.Subscription;
+import io.aeron.exceptions.AeronException;
 import java.net.ConnectException;
 import java.util.ArrayDeque;
 import java.util.Collection;
@@ -110,7 +111,10 @@ public final class AeronTransport {
 
   private AeronFrameCrypto crypto;
   private AeronProcessDriverHolder processDriver;
-  private Aeron aeron;
+
+  /** 包私有：测试以真实路径关闭客户端（模拟驱动杀 client）复现代理线程异常链。 */
+  Aeron aeron;
+
   private Subscription messagingSubscription;
   private Subscription unicastSubscription;
   private Subscription ipcMessagingSubscription;
@@ -371,6 +375,11 @@ public final class AeronTransport {
     if (config.getDriverTimeoutMs() > 0) {
       clientContext.driverTimeoutMs(config.getDriverTimeoutMs());
     }
+    // 拦截 Aeron 缺省 errorHandler 对 DriverTimeoutException 的 Runtime.exit(-1): 驱动线程组被长暂停
+    // (宿主机休眠唤醒/负载饥饿, 实跑 ~17s)后客户端判驱动死亡, 缺省行为直接杀进程(退出码 -1), 自愈重建
+    // 没有执行机会。客户端死亡属可自愈事件: 传输级感知走代理线程异常链(AeronException 升级),
+    // 进程退出的唯一出口是重建失败的 ProcessExitWatchdog
+    clientContext.errorHandler(error -> LOGGER.error("Aeron 客户端内部异常(conductor 终止或关闭期错误)", error));
     aeron = Aeron.connect(clientContext);
     messagingSubscription = aeron.addSubscription(bindChannel, config.getStreamId());
     unicastSubscription = aeron.addSubscription(bindChannel, config.getUnicastStreamId());
@@ -520,7 +529,9 @@ public final class AeronTransport {
    * 代理线程异常汇聚点（{@link AgentRunner} 的异常回调，运行在代理线程上）。
    *
    * <p>agrona 对非 Error 异常只回调本方法后继续 doWork 轮询——典型半死形态：驱动判客户端心跳超时（长 GC、宿主机休眠唤醒）杀掉客户端后，代理线程每轮 poll 抛
-   * {@code Aeron client is closed}，进程 gRPC/REST 面活着、集群与业务消息面全瘫。此处触发自愈重建，而非任其空转。
+   * {@code Aeron client is closed}，进程 gRPC/REST 面活着、集群与业务消息面全瘫。此处触发自愈重建，而非任其空转。 代理线程内部的逐任务/逐流局部
+   * catch 已将 {@link AeronException} 升级上抛（吞掉 = 本入口收不到、自愈不触发，2026-12-04 实跑踩坑）；非 Aeron
+   * 的单帧/单流异常仍就地降级不杀代理线程。
    *
    * <p>重建经单飞标志幂等：空转期间的重复回调静默丢弃（重建在途）。重建本身异步提交到独立 daemon 线程——不占用将死的代理线程，也避免与并发 {@link #release()}
    * 的关闭链在锁上互相等待。重建窗口内的消息语义等同网络分区：membership gossip 周期重发、raft leader 补日志，协议内建自愈。
@@ -720,7 +731,13 @@ public final class AeronTransport {
       return work;
     }
 
-    /** 单条入流轮询（订阅可为 null=本机 IPC 未启用）；单流异常只损失该轮该流，不允许杀死代理线程。 */
+    /**
+     * 单条入流轮询（订阅可为 null=本机 IPC 未启用）；单流异常只损失该轮该流，不允许杀死代理线程。
+     *
+     * <p>例外：{@link AeronException}（客户端/驱动级死亡，conductor {@code ensureActive}
+     * 抛出）必须上抛——它意味着整个传输不可用而非单流问题， 吞掉会掩盖半死态（AgentRunner 异常处理器收不到、自愈不触发）。上抛后被 {@code onAgentError}
+     * 捕获触发重建。
+     */
     private int pollInbound(
         final Subscription subscription, final FragmentAssembler assembler, final String stream) {
       if (subscription == null) {
@@ -728,6 +745,8 @@ public final class AeronTransport {
       }
       try {
         return subscription.poll(assembler, FRAGMENT_LIMIT);
+      } catch (final AeronException error) {
+        throw error;
       } catch (final Exception error) {
         LOGGER.error("{}接收失败", stream, error);
         return 0;
@@ -772,6 +791,9 @@ public final class AeronTransport {
         final ExclusivePublication publication;
         try {
           publication = publication(current);
+        } catch (final AeronException error) {
+          // 客户端级死亡(ensureActive): 升级为代理线程异常触发自愈重建, 停留在 pending 的任务由 onClose 统一失败
+          throw error;
         } catch (final Exception error) {
           it.remove();
           current.fail(error);
@@ -792,6 +814,9 @@ public final class AeronTransport {
         final long result;
         try {
           result = publication.offer(wire, 0, wire.capacity());
+        } catch (final AeronException error) {
+          // 客户端级死亡(ensureActive): 升级为代理线程异常触发自愈重建, 停留在 pending 的任务由 onClose 统一失败
+          throw error;
         } catch (final Exception error) {
           // 单帧非法(如超长)只失败该帧, 不允许杀死代理线程
           it.remove();
@@ -858,6 +883,9 @@ public final class AeronTransport {
           publication = broadcastPublication(current.streamId);
           ensureBroadcastDestinations(
               publication, current.streamId, current.destinationUris, nowNs);
+        } catch (final AeronException error) {
+          // 客户端级死亡(ensureActive): 升级为代理线程异常触发自愈重建, 停留在 pending 的任务由 onClose 统一失败
+          throw error;
         } catch (final Exception error) {
           it.remove();
           current.fail(error);
@@ -874,6 +902,9 @@ public final class AeronTransport {
         final long result;
         try {
           result = publication.offer(wire, 0, wire.capacity());
+        } catch (final AeronException error) {
+          // 客户端级死亡(ensureActive): 升级为代理线程异常触发自愈重建, 停留在 pending 的任务由 onClose 统一失败
+          throw error;
         } catch (final Exception error) {
           it.remove();
           current.fail(error);
