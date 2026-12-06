@@ -574,6 +574,17 @@ public class RaftPartitionServer implements HealthMonitorable {
     return server.getContext().setLeadershipTransferCoordinatorCheck(check);
   }
 
+  /**
+   * Transfers leadership to the given member (jraft's {@code transferLeadershipTo} equivalent:
+   * admission, write pause, catch-up, TimeoutNow). The future completes once the target has been
+   * observed as leader, and fails if another member is elected instead or the transfer is rejected.
+   * Safe to call from the broker's thread; when the local node is not the leader the initiate
+   * request is forwarded to the known leader.
+   */
+  public CompletableFuture<Void> transferLeadership(final MemberId newLeader) {
+    return server.transferLeadership(newLeader);
+  }
+
   public Role getRole() {
     return server.getRole();
   }

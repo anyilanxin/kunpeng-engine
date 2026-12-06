@@ -27,6 +27,9 @@ import com.anyilanxin.kunpeng.broker.business.raft.BusinessRaftSnapshotProvider;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.BusinessTransitionContent;
 import com.anyilanxin.kunpeng.broker.commandapi.CommandApiServiceImpl;
 import com.anyilanxin.kunpeng.broker.jobstream.JobStreamDispatcher;
+import com.anyilanxin.kunpeng.broker.leaderbalance.LeaderBalanceSubjects;
+import com.anyilanxin.kunpeng.broker.leaderbalance.LeaderBalanceTransferRequest;
+import com.anyilanxin.kunpeng.broker.leaderbalance.LeaderBalanceTransferResponse;
 import com.anyilanxin.kunpeng.broker.topology.TopologyManager;
 import com.anyilanxin.kunpeng.cluster.business.PartitionService;
 import com.anyilanxin.kunpeng.cluster.business.RaftPartitionFactory;
@@ -334,6 +337,13 @@ public class ClusterBusinessService extends Actor
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.FREEZE), this::handleFreeze, actor);
     messagingService.registerHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.RESUME), this::handleResume, actor);
+    // Leader 均衡转移请求（管理分区 leader 上的均衡器发起）：异步应答在转移完成（目标当选）后回送
+    communicationService.replyToAsync(
+        LeaderBalanceSubjects.LEADER_BALANCE_TRANSFER,
+        LeaderBalanceTransferRequest::decode,
+        this::handleLeaderBalanceTransfer,
+        LeaderBalanceTransferResponse::encode,
+        actor);
   }
 
   private void unregister() {
@@ -360,6 +370,38 @@ public class ClusterBusinessService extends Actor
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.FREEZE));
     messagingService.unregisterHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.RESUME));
+    communicationService.unsubscribe(LeaderBalanceSubjects.LEADER_BALANCE_TRANSFER);
+  }
+
+  /**
+   * Leader 均衡转移请求：本地解析分区 RaftServer 发起协调式转移（本地非该分区 leader 时由 Raft 转发链自动转给现任
+   * leader）；目标被观察到当选即成功，准入拒绝或他人当选以失败原因回送。
+   */
+  private CompletableFuture<LeaderBalanceTransferResponse> handleLeaderBalanceTransfer(
+      final LeaderBalanceTransferRequest request) {
+    final var partitionService = raftPartitionMap.get(request.partitionId());
+    if (partitionService == null) {
+      return CompletableFuture.completedFuture(
+          new LeaderBalanceTransferResponse(
+              false, "partition " + request.partitionId() + " is not hosted on this member"));
+    }
+    final RaftPartition raftPartition = partitionService.raftPartition();
+    if (raftPartition == null || raftPartition.getServer() == null) {
+      return CompletableFuture.completedFuture(
+          new LeaderBalanceTransferResponse(
+              false, "partition " + request.partitionId() + " has no running raft server"));
+    }
+    return raftPartition
+        .getServer()
+        .transferLeadership(MemberId.from(request.targetMember()))
+        .thenApply(ignored -> new LeaderBalanceTransferResponse(true, ""))
+        .exceptionally(
+            error ->
+                new LeaderBalanceTransferResponse(
+                    false,
+                    error.getMessage() == null
+                        ? error.getClass().getSimpleName()
+                        : error.getMessage()));
   }
 
   /** 分区引导调度 */

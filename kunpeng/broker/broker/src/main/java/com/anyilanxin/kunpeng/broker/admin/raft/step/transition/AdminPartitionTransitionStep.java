@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.broker.admin.raft.step.transition;
 import com.anyilanxin.kunpeng.broker.admin.raft.AdminPartitionStartupContext;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.apicommand.AdminCommandApiServiceTransitionStep;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.dispatch.DispatchProcessServiceTransitionStep;
+import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.leaderbalance.LeaderBalanceTransitionStep;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.logstorage.AdminLogStoragePartitionTransitionStep;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.logstream.AdminLogStreamPartitionTransitionStep;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.positionsupier.AdminPositionSupplierTransitionStep;
@@ -50,7 +51,8 @@ public final class AdminPartitionTransitionStep
           new RepositoryProcessServiceTransitionStep(),
           new DispatchProcessServiceTransitionStep(),
           new AdminCommandApiServiceTransitionStep(),
-          new AdminPositionSupplierTransitionStep());
+          new AdminPositionSupplierTransitionStep(),
+          new LeaderBalanceTransitionStep());
 
   @Override
   public String getName() {
@@ -82,7 +84,8 @@ public final class AdminPartitionTransitionStep
             messagingService,
             membershipService,
             context.getDispatchClient(),
-            context.getClusterTopologyService());
+            context.getClusterTopologyService(),
+            partitionManagementService.getCommunicationService());
     final PartitionTransition<AdminTransitionContent> transition =
         new PartitionTransition<>(transitionService, context.getRaftPartition(), transitionContent);
     context.getActorSchedulingService().submitActor(transition);

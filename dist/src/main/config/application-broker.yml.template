@@ -136,6 +136,11 @@ kunpeng:
       flush:
         enabled: true
         delay-time: 0s
+      # 业务分区 Leader 动态自平衡（均衡器运行在管理分区 leader 上；成员/副本分布不变，只转移 leader 角色）
+      leader-balance:
+        enabled: false                    # 总开关（默认关）：开启后按周期巡检并自动均衡
+        interval: 30s                     # 巡检周期
+        tolerance: 1                      # 触发容忍差：节点 leader 数超出 ⌈总数/在线节点⌉+tolerance 才触发
     # record 外发公共配置
     sinking:
       skip-records: []                 # 跳过的 record 类型 ID 集合（如 [11, 12]）
