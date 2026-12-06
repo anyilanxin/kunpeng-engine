@@ -17,7 +17,11 @@
 package com.anyilanxin.kunpeng.configuration.broker;
 
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.AccessMetricsConfiguration;
+import com.anyilanxin.kunpeng.configuration.broker.rocksdb.ColumnFamilyCfg;
+import com.anyilanxin.kunpeng.configuration.broker.rocksdb.ColumnFamilyConfiguration;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Properties;
@@ -29,7 +33,7 @@ import lombok.ToString;
 import org.springframework.util.unit.DataSize;
 
 /**
- * Broker 的 RocksDB 存储配置项，聚合列族选项、内存与后台线程等参数。
+ * Broker 的 RocksDB 存储配置项，聚合每列族配置、内存与后台线程等参数。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -40,7 +44,9 @@ import org.springframework.util.unit.DataSize;
 @EqualsAndHashCode
 public final class RocksdbCfg implements ConfigurationEntry {
 
-  private Properties columnFamilyOptions;
+  /** 每物理列族独立配置段（键为 default/local/global/history）。未配置的列族走该列族按用途的代码内默认调优。 */
+  private Map<String, ColumnFamilyCfg> columnFamilies;
+
   private boolean enableStatistics = RocksdbConfiguration.DEFAULT_STATISTICS_ENABLED;
   private AccessMetricsConfiguration.Kind accessMetrics = AccessMetricsConfiguration.Kind.NONE;
   private DataSize memoryLimit = DataSize.ofBytes(RocksdbConfiguration.DEFAULT_MEMORY_LIMIT);
@@ -106,12 +112,19 @@ public final class RocksdbCfg implements ConfigurationEntry {
 
   @Override
   public void init(final BrokerCfg globalConfig, final String brokerBase) {
-    if (columnFamilyOptions == null) {
+    if (columnFamilies == null) {
       // 惰性初始化，避免使用时还要判空
-      columnFamilyOptions = new Properties();
+      columnFamilies = new HashMap<>();
     } else {
-      // columnFamilyOptions 可能（部分）来自环境变量，需要先对其中的条目做转换处理
-      columnFamilyOptions = initColumnFamilyOptions(columnFamilyOptions);
+      for (final Entry<String, ColumnFamilyCfg> entry : columnFamilies.entrySet()) {
+        if (entry.getValue() == null) {
+          // 空段（`column-families.local:` 无内容）等价未配置该列族
+          entry.setValue(new ColumnFamilyCfg());
+        } else if (entry.getValue().getOptions() != null) {
+          // 列族内原生选项可能（部分）来自环境变量，键名归一化与全局键同规则
+          entry.getValue().setOptions(initColumnFamilyOptions(entry.getValue().getOptions()));
+        }
+      }
     }
   }
 
@@ -127,7 +140,7 @@ public final class RocksdbCfg implements ConfigurationEntry {
   /** 基于当前配置构建 rocksdb 模块使用的 {@link RocksdbConfiguration} */
   public RocksdbConfiguration createRocksDbConfiguration() {
     return new RocksdbConfiguration()
-        .setColumnFamilyOptions(columnFamilyOptions)
+        .setColumnFamilies(createColumnFamilies())
         .setMaxOpenFiles(maxOpenFiles)
         .setMaxWriteBufferNumber(maxWriteBufferNumber)
         .setMemoryLimit(memoryLimit.toBytes())
@@ -144,6 +157,13 @@ public final class RocksdbCfg implements ConfigurationEntry {
         .setReadIoExecutorThreads(readIoExecutorThreads)
         .setMinTombstonesForRangeConversion(minTombstonesForRangeConversion)
         .setReadTriggeredCompactionThreshold(readTriggeredCompactionThreshold);
+  }
+
+  /** 逐列族把 Spring 绑定层映射为 rocksdb 模块的 {@link ColumnFamilyConfiguration} */
+  private Map<String, ColumnFamilyConfiguration> createColumnFamilies() {
+    final Map<String, ColumnFamilyConfiguration> result = new HashMap<>();
+    columnFamilies.forEach((name, cfg) -> result.put(name, cfg.createColumnFamilyConfiguration()));
+    return result;
   }
 
   private static final class RocksDBColumnFamilyOption {

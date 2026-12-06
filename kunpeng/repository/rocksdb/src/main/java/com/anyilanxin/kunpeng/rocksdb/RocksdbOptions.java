@@ -26,7 +26,8 @@ import org.rocksdb.WriteOptions;
 /**
  * RocksDB 的数据库选项与 column family 选项是相互独立的，可根据自身配置进行调整。由于各选项 对象都需要单独关闭，该 record 便于在本模块内统一传递这些配置。
  *
- * <p>虽然 RocksDB 中每个 column family 都可以单独配置，但本模块只按实体列族类别使用统一的列族 配置，无需再进一步细分。
+ * <p>每个物理列族（default/local/global/history）的选项独立构建：代码内按列族用途给默认调优（压缩算法、 compaction 形状等），用户可经 {@code
+ * broker.rocksdb.column-families.<name>} 逐列族覆盖。
  *
  * @param dbOptions 打开 RocksDB 数据库所用的数据库选项
  * @param cfOptions 打开 RocksDB 数据库所用的 column family 选项，按 {@link PredefinedColumnFamily#getFamily()}

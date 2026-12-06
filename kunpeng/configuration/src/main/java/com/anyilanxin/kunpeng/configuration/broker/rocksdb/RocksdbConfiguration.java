@@ -16,10 +16,14 @@
  */
 package com.anyilanxin.kunpeng.configuration.broker.rocksdb;
 
-import java.util.Properties;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * RocksDB 运行时配置，供 rocksdb 模块构建 DB/列族 Options 使用。
+ *
+ * <p>两级配置：全局键（内存预算、block cache、后台任务等 DB 级与各列族共享基座）+ 每物理列族独立段 {@link #columnFamilies}（键为
+ * default/local/global/history，值为该列族的压缩算法、compaction 形状等覆盖项）。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -121,7 +125,11 @@ public final class RocksdbConfiguration {
    */
   public static final double DEFAULT_READ_TRIGGERED_COMPACTION_THRESHOLD = 0.01;
 
-  private Properties columnFamilyOptions = new Properties();
+  /**
+   * 每物理列族独立配置段，键为列族名（default/local/global/history，其他名字在 rocksdb 模块开库时校验失败）。 默认空：所有列族走按用途的代码内默认调优。
+   */
+  private Map<String, ColumnFamilyConfiguration> columnFamilies = new HashMap<>();
+
   private boolean statisticsEnabled = DEFAULT_STATISTICS_ENABLED;
   private long memoryLimit = DEFAULT_MEMORY_LIMIT;
   private int maxWriteBufferNumber = DEFAULT_MAX_WRITE_BUFFER_NUMBER;
@@ -164,12 +172,13 @@ public final class RocksdbConfiguration {
 
   public RocksdbConfiguration() {}
 
-  public Properties getColumnFamilyOptions() {
-    return columnFamilyOptions;
+  public Map<String, ColumnFamilyConfiguration> getColumnFamilies() {
+    return columnFamilies;
   }
 
-  public RocksdbConfiguration setColumnFamilyOptions(final Properties columnFamilyOptions) {
-    this.columnFamilyOptions = columnFamilyOptions;
+  public RocksdbConfiguration setColumnFamilies(
+      final Map<String, ColumnFamilyConfiguration> columnFamilies) {
+    this.columnFamilies = columnFamilies;
     return this;
   }
 

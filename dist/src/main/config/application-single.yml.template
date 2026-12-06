@@ -206,8 +206,20 @@ kunpeng:
       consistency-checks:
         enable-preconditions: false          # 前置条件校验
         enable-foreign-key-checks: false     # 外键校验
-      # column-family-options:               # RocksDB 原生列族选项透传（键用下划线形式）
-      #   write_buffer_size: 8388608
+      # 每物理列族独立配置段（键只允许 default/local/global/history；未配置的列族/字段走代码内按用途默认：
+      # 深层压缩 local/default=LZ4、global/history=ZSTD，底层全 ZSTD；min-tombstones/read-triggered 不配=用上方全局键）
+      # column-families:
+      #   local:                              # 本地业务热数据
+      #     compression: LZ4                  # L3+ 深层压缩：NO | SNAPPY | LZ4 | ZSTD
+      #     bottommost-compression: ZSTD      # 底层（数据大头）压缩
+      #     write-buffer-size: 48MB           # memtable 大小（不配=按全局内存预算推导）
+      #     max-bytes-for-level-base: 32MB    # L1 容量基准（L2 起 10 倍率）
+      #     target-file-size-base: 8MB        # compaction 目标文件大小基准
+      #     block-size: 32KB                  # 数据块大小
+      #     # options:                        # 该列族 RocksDB 原生选项透传（下划线键，非空即整替该列族调优）
+      #     #   write_buffer_size: 8388608
+      #   history:                            # 历史归档（写一次读极少）
+      #     compression: ZSTD
     # 流控（请求并发准入 + sink 滞后闸门；未配置即全关，逐项显式开启）
     flow-control:
       # 请求并发限制（入口命令准入）
