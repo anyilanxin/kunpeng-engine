@@ -949,11 +949,35 @@ html[data-theme='dark'] .metric-card--green .metric-card__icon { color: #35c194;
 }
 
 .monitoring-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   padding: 10px 14px 0;
 }
 
 .monitoring-chart-head .section-header h2 {
   font-size: 13px;
+}
+
+/* 脱离跟随时出现的一键回最新（拖拽/缩放回看后恢复自动滚动） */
+.monitoring-follow-btn {
+  flex: none;
+  margin: 0 0 2px;
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 12px;
+  line-height: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.monitoring-follow-btn:hover {
+  border-color: currentColor;
+  opacity: 0.85;
 }
 
 /* 无数据空态：配置门控的数据源（如 RocksDB 统计默认关）给说明文案 */

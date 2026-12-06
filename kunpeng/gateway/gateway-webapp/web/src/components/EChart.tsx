@@ -17,7 +17,7 @@
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart, GaugeChart, LineChart, PieChart } from 'echarts/charts';
-import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
+import { DataZoomComponent, GridComponent, LegendComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import type { EChartsCoreOption } from 'echarts/core';
 import { useThemeMode } from '../theme/ThemeModeContext';
@@ -47,23 +47,35 @@ echarts.use([
   GaugeChart,
   LineChart,
   PieChart,
+  DataZoomComponent,
   GridComponent,
   LegendComponent,
   TooltipComponent,
   CanvasRenderer,
 ]);
 
-/** ECharts 轻封装：默认样式随明暗模式、随容器自适应、option 变更即重绘 */
+/**
+ * ECharts 轻封装：默认样式随明暗模式、随容器自适应、option 变更即重绘。
+ *
+ * <p>option 以 notMerge 全量替换（series 数量会随分区/上下文出现消失变化，merge 会残留旧 series）；
+ * 交互态（如 dataZoom 的用户视图）由业务侧以绝对值（startValue/endValue）显式写入 option 保持，全量替换不丢。
+ *
+ * @param onReady 实例初始化后回调一次（挂事件监听等；实例随组件卸载 dispose，勿存组件外）
+ */
 export default function EChart({
   option,
   height = 260,
+  onReady,
 }: {
   option: EChartsCoreOption;
   height?: number;
+  onReady?: (chart: echarts.ECharts) => void;
 }) {
   const { mode } = useThemeMode();
   const container = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts>();
+  const ready = useRef(onReady);
+  ready.current = onReady;
 
   useEffect(() => {
     if (!container.current) {
@@ -71,6 +83,7 @@ export default function EChart({
     }
     const instance = echarts.init(container.current);
     chart.current = instance;
+    ready.current?.(instance);
     const observer = new ResizeObserver(() => instance.resize());
     observer.observe(container.current);
     return () => {
