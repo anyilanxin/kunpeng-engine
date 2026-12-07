@@ -2156,6 +2156,53 @@
             }
         },
         {
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list"
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "description": "Leader 自动均衡：巡检轮次（planned=产出转移计划 / idle=未触发）与协调式转移结果（succeeded / rejected / failed）",
+            "id": 99,
+            "fieldConfig": {
+                "defaults": {"unit": "ops"},
+                "overrides": []
+            },
+            "title": "Leader 自动均衡",
+            "type": "timeseries",
+            "targets": [
+                {
+                    "datasource": {
+                        "uid": "${DS_PROMETHEUS}",
+                        "type": "prometheus"
+                    },
+                    "legendFormat": "rounds {{outcome}} {{job}}",
+                    "expr": "sum by (job, outcome) (rate(zeebe_cluster_leader_balance_rounds_total{job=~\"$job\"}[15m]))",
+                    "refId": "A"
+                },
+                {
+                    "datasource": {
+                        "uid": "${DS_PROMETHEUS}",
+                        "type": "prometheus"
+                    },
+                    "legendFormat": "transfers {{result}} {{job}}",
+                    "expr": "sum by (job, result) (rate(zeebe_cluster_leader_balance_transfers_total{job=~\"$job\"}[15m]))",
+                    "refId": "B"
+                }
+            ],
+            "gridPos": {
+                "w": 8,
+                "h": 8,
+                "x": 16,
+                "y": 80
+            }
+        },
+        {
             "collapsed": false,
             "panels": [],
             "datasource": {

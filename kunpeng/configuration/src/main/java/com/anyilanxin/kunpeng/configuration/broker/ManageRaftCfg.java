@@ -41,6 +41,9 @@ public class ManageRaftCfg extends RaftCfg {
   /** 初始引导节点 */
   private String initBrokerId;
 
+  /** 业务分区 Leader 动态自平衡（均衡器运行在本管理分区 leader 上） */
+  private LeaderBalanceCfg leaderBalance = new LeaderBalanceCfg();
+
   @Override
   public void init(final BrokerCfg globalConfig, final String brokerBase) {
     super.init(globalConfig, brokerBase);
@@ -52,5 +55,10 @@ public class ManageRaftCfg extends RaftCfg {
     if (StringUtils.isBlank(initBrokerId)) {
       throw new RuntimeException("init broker id is empty");
     }
+    if (leaderBalance == null) {
+      // 空段（`manage.leader-balance:` 无内容）等价默认配置
+      leaderBalance = new LeaderBalanceCfg();
+    }
+    leaderBalance.init();
   }
 }

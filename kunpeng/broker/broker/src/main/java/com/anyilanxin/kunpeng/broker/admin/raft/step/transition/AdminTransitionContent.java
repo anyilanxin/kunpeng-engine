@@ -19,10 +19,12 @@ package com.anyilanxin.kunpeng.broker.admin.raft.step.transition;
 import com.anyilanxin.kunpeng.broker.admin.raft.AdminRaftSnapshotProvider;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.logstorage.AdminRaftEventStore;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiService;
+import com.anyilanxin.kunpeng.broker.leaderbalance.LeaderBalanceService;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionContent;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
+import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationService;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
@@ -61,6 +63,7 @@ public class AdminTransitionContent implements TransitionContent {
   private final ClusterMembershipService membershipService;
   private final ClusterDispatchClient dispatchClient;
   private final ClusterTopologyService clusterTopologyService;
+  private final ClusterCommunicationService communicationService;
   private final RaftPartitionSource partitionSource;
 
   private long currentTerm;
@@ -71,6 +74,7 @@ public class AdminTransitionContent implements TransitionContent {
   private AdminRaftEventStore logStorage;
   private AdminRepositoryProcessService applierService;
   private DispatchProcessService dispatchProcessService;
+  private LeaderBalanceService leaderBalanceService;
   private ConcurrencyControl concurrencyControl;
 
   public AdminTransitionContent(
@@ -86,12 +90,14 @@ public class AdminTransitionContent implements TransitionContent {
       final MessagingService messagingService,
       final ClusterMembershipService membershipService,
       final ClusterDispatchClient dispatchClient,
-      final ClusterTopologyService clusterTopologyService) {
+      final ClusterTopologyService clusterTopologyService,
+      final ClusterCommunicationService communicationService) {
     this.clock = clock;
     this.partitionSource = partitionSource;
     this.dispatchClient = dispatchClient;
     this.membershipService = membershipService;
     this.clusterTopologyService = clusterTopologyService;
+    this.communicationService = communicationService;
     this.clusterMetaStore = clusterMetaStore;
     this.messagingService = messagingService;
     this.commandApiHandle = commandApiHandle;
@@ -207,6 +213,18 @@ public class AdminTransitionContent implements TransitionContent {
 
   public DispatchProcessService getDispatchProcessService() {
     return dispatchProcessService;
+  }
+
+  public ClusterCommunicationService getCommunicationService() {
+    return communicationService;
+  }
+
+  public LeaderBalanceService getLeaderBalanceService() {
+    return leaderBalanceService;
+  }
+
+  public void setLeaderBalanceService(final LeaderBalanceService leaderBalanceService) {
+    this.leaderBalanceService = leaderBalanceService;
   }
 
   public AdminCommandApiService getCommandApiService() {
