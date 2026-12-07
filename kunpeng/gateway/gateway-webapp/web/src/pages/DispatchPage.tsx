@@ -213,7 +213,14 @@ export default function DispatchPage() {
             title={t('app.dispatch.businessMetaTitle')}
             description={t('app.dispatch.businessMetaDesc')}
             icon={<SwapOutlined />}
-            extra={business?.clusterMeta ? <Tag color="cyan">v{business.clusterMeta.version}</Tag> : undefined}
+            extra={business?.clusterMeta ? (
+              <>
+                <Tag color="cyan">v{business.clusterMeta.version}</Tag>
+                {business.clusterMeta.lastMeta.length > 0 && (
+                  <Tag color="blue">{t('app.dispatch.lastMetaTag', { count: business.clusterMeta.lastMeta.length })}</Tag>
+                )}
+              </>
+            ) : undefined}
           />
           {business?.clusterMeta ? (
             <>
@@ -311,11 +318,11 @@ export default function DispatchPage() {
           <div className="dispatch-meta-drawer">
             <div className="drawer-section-title"><strong>{t('app.dispatch.targetTopology')}</strong><span>{t('app.dispatch.partitionCountUnit', { count: business.clusterMeta.meta.length })}</span></div>
             <PartitionMetaTable rows={business.clusterMeta.meta} />
-            {business.clusterMeta.lastMeta.length > 0 && (
-              <>
-                <div className="drawer-section-title"><strong>{t('app.dispatch.lastTopology')}</strong><span>{t('app.dispatch.partitionCountUnit', { count: business.clusterMeta.lastMeta.length })}</span></div>
-                <PartitionMetaTable rows={business.clusterMeta.lastMeta} />
-              </>
+            <div className="drawer-section-title"><strong>{t('app.dispatch.lastTopology')}</strong><span>{t('app.dispatch.partitionCountUnit', { count: business.clusterMeta.lastMeta.length })}</span></div>
+            {business.clusterMeta.lastMeta.length > 0 ? (
+              <PartitionMetaTable rows={business.clusterMeta.lastMeta} />
+            ) : (
+              <Empty description={t('app.dispatch.emptyLastMeta')} />
             )}
           </div>
         ) : (
