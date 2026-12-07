@@ -851,7 +851,6 @@ html[data-theme='dark'] .node-partition-chip--candidate span { color: #e2a866; }
 html[data-theme='dark'] .role-badge--promotable,
 html[data-theme='dark'] .partition-cell--promotable,
 html[data-theme='dark'] .node-partition-chip--promotable span { color: #b9a3ef; }
-html[data-theme='dark'] .role-badge--passive,
 html[data-theme='dark'] .partition-cell--passive { color: #8fb2cc; }
 html[data-theme='dark'] .node-gateway-summary__jobs .ant-tag { color: #a99cc4; }
 

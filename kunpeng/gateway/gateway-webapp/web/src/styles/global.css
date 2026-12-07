@@ -290,12 +290,13 @@ a { color: inherit; }
 .subtle-spin { color: #91a2b8; font-size: 12px; animation: spin-slow 8s linear infinite; }
 
 .role-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 65px; padding: 3px 8px; font-size: 9px; font-weight: 500; line-height: 1.5; border: 1px solid transparent; border-radius: 4px; }
-.role-badge--leader { color: var(--surface); background: linear-gradient(135deg, #3d80f6, #1e5cde); border-color: #245fda; box-shadow: 0 3px 8px rgba(36,107,253,.18); }
-.role-badge--follower { color: #4772af; background: var(--accent-soft); border-color: var(--accent-line); }
-.role-badge--candidate { color: #b26a2b; background: var(--orange-soft); border-color: #f0d9ae; }
-.role-badge--promotable { color: #7561bd; background: var(--violet-soft); border-color: #e2d9f4; }
-.role-badge--passive { color: #6d8ba6; background: var(--surface-soft); border-color: var(--line-2); }
-.role-badge--inactive { color: var(--muted); background: var(--surface-soft); border-color: var(--line-2); border-style: dashed; }
+/* 角色徽章与节点卡片分区 chip（node-partition-chip--*）同色板：一个角色一个色，过滤行/抽屉/节点页共用 */
+.role-badge--leader { color: var(--primary); background: var(--accent-soft); border-color: var(--accent-line); }
+.role-badge--follower { color: var(--text-2); background: var(--surface-soft); border-color: var(--line-2); }
+.role-badge--candidate { color: #c07b16; background: var(--orange-soft); border-color: #f3ddba; }
+.role-badge--promotable { color: #7a4fd1; background: var(--violet-soft); border-color: var(--line-2); }
+.role-badge--passive { color: var(--muted-2); background: var(--surface-soft); border-color: var(--line-2); }
+.role-badge--inactive { color: var(--muted-2); background: var(--surface-soft); border-color: var(--line-2); border-style: dashed; }
 .health-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; white-space: nowrap; }
 .health-badge--healthy { color: #246bfd; }
 .health-badge--unhealthy { color: #e49233; }
