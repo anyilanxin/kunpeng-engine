@@ -232,6 +232,7 @@
             "bpHint": "Source not enabled: shows once broker sets kunpeng.broker.flow-control.sink.enabled=true",
             "depth": "Pending",
             "noData": "No data yet",
+            "followLatest": "Follow latest",
             "journalSize": "Bytes",
             "bpLag": "Lag",
             "timersQueued": "Queued",

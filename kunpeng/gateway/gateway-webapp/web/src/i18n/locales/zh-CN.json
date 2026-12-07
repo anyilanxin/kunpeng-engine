@@ -232,6 +232,7 @@
             "bpHint": "数据源未开启：broker 配置 kunpeng.broker.flow-control.sink.enabled=true 后显示",
             "depth": "待执行",
             "noData": "暂无数据",
+            "followLatest": "回到最新",
             "journalSize": "占用字节",
             "bpLag": "滞后量",
             "timersQueued": "排队数",
