@@ -16,11 +16,14 @@
  */
 package com.anyilanxin.kunpeng.rocksdb.util;
 
+import com.anyilanxin.kunpeng.configuration.broker.rocksdb.ColumnFamilyConfiguration;
+import com.anyilanxin.kunpeng.configuration.broker.rocksdb.CompressionAlgorithm;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import com.anyilanxin.kunpeng.kvstore.PredefinedColumnFamily;
 import com.anyilanxin.kunpeng.rocksdb.RocksDBMetricsBinder;
 import com.anyilanxin.kunpeng.rocksdb.RocksdbOptions;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -40,6 +43,35 @@ public class RocksdbOptionsUtil {
 
   private RocksdbOptionsUtil() {}
 
+  /** 列族未配置时的空段（全部字段 null）：私有只读常量，字段语义见 {@link ColumnFamilyConfiguration} */
+  private static final ColumnFamilyConfiguration UNCONFIGURED_FAMILY =
+      new ColumnFamilyConfiguration();
+
+  /** 配置面压缩算法映射为 RocksDB 压缩类型 */
+  private static CompressionType mapCompression(final CompressionAlgorithm algorithm) {
+    return switch (algorithm) {
+      case NO -> CompressionType.NO_COMPRESSION;
+      case SNAPPY -> CompressionType.SNAPPY_COMPRESSION;
+      case LZ4 -> CompressionType.LZ4_COMPRESSION;
+      case ZSTD -> CompressionType.ZSTD_COMPRESSION;
+    };
+  }
+
+  /** 按列族名解析预定义列族，未知名字抛 {@link IllegalArgumentException}（开库即失败，不静默忽略） */
+  private static PredefinedColumnFamily resolveConfiguredFamily(final String familyName) {
+    try {
+      return PredefinedColumnFamily.fromColumnFamilyName(
+          familyName.getBytes(StandardCharsets.UTF_8));
+    } catch (final IllegalArgumentException error) {
+      throw new IllegalArgumentException(
+          String.format(
+              "Unknown column family name '%s' in broker.rocksdb.column-families "
+                  + "(allowed: default/local/global/history).",
+              familyName),
+          error);
+    }
+  }
+
   /**
    * 准备打开数据库所需的全部 RocksDB 配置项，并把各配置对象登记到 closeables 以便关闭时释放
    *
@@ -56,6 +88,10 @@ public class RocksdbOptionsUtil {
       final int partitionId,
       final RocksdbConfiguration rocksDbConfiguration,
       final PredefinedColumnFamily[] allFamilies) {
+    // 校验配置的列族名（仅允许 default/local/global/history），未知键直接失败，不静默忽略
+    for (final String familyName : rocksDbConfiguration.getColumnFamilies().keySet()) {
+      resolveConfiguredFamily(familyName);
+    }
     // 所有列族共享同一个 block cache，避免缓存内存随列族数量成倍放大
     final var blockCache = createBlockCache(closeables, rocksDbConfiguration);
     // default 列族是 RocksDB 打开数据库的必需列族，即使上层未声明也始终创建选项
@@ -137,9 +173,9 @@ public class RocksdbOptionsUtil {
   }
 
   /**
-   * 创建列族选项；用户提供了列族选项时优先使用用户选项
+   * 创建列族选项；该列族配置了原生选项透传时整体走用户选项（作用域仅本列族）；否则程序化构建，列族配置段内 显式配置的字段逐项覆盖按用途默认值。
    *
-   * <p>family: global-全局，local-本地，default-本地不可迁移（仅存本分区）
+   * <p>family: global-全局，local-本地，default-本地不可迁移（仅存本分区），history-历史归档（写一次读极少）
    *
    * @return 应用于列族的选项
    */
@@ -148,8 +184,12 @@ public class RocksdbOptionsUtil {
       final List<AutoCloseable> closeables,
       final RocksdbConfiguration rocksDbConfiguration,
       final LRUCache blockCache) {
-    final var userProvidedColumnFamilyOptions = rocksDbConfiguration.getColumnFamilyOptions();
-    if (!userProvidedColumnFamilyOptions.isEmpty()) {
+    final var familyName = new String(family.getColumnFamilyName(), StandardCharsets.UTF_8);
+    // 未配置的列族取全 null 空段，后续统一按"字段 null=用默认"处理
+    final var familyConfiguration =
+        rocksDbConfiguration.getColumnFamilies().getOrDefault(familyName, UNCONFIGURED_FAMILY);
+    final var userProvidedColumnFamilyOptions = familyConfiguration.getOptions();
+    if (userProvidedColumnFamilyOptions != null && !userProvidedColumnFamilyOptions.isEmpty()) {
       return createFromUserOptions(userProvidedColumnFamilyOptions);
     }
 
@@ -173,16 +213,17 @@ public class RocksdbOptionsUtil {
             ((totalMemoryBudget - blockCacheMemory) / (double) maxConcurrentMemtableCount)
                 * (1 - memtablePrefixFilterMemory));
 
-    final var tableConfig = createTableFormatConfig(blockCache, closeables);
+    final var tableConfig =
+        createTableFormatConfig(blockCache, closeables, familyConfiguration.getBlockSize());
 
     if (rocksDbConfiguration.isSstPartitioningEnabled()) {
       columnFamilyOptions.setSstPartitionerFactory(
           new SstPartitionerFixedPrefixFactory(Integer.BYTES));
     }
 
-    // 按列族类别选择深层（L3 及以上）压缩算法与层级容量：
-    // 全局列族数据量大、读取频率相对低，用 ZSTD 换取更高压缩比；本地列族读多，用低 CPU
-    // 开销的 LZ4
+    // 按列族用途选择深层（L3 及以上）压缩算法与层级容量：
+    // 全局/归档列族数据量大、读取频率相对低，用 ZSTD 换取更高压缩比；本地/default 列族读多，用低
+    // CPU 开销的 LZ4
     final CompressionType deepLevelCompression;
     final long maxBytesForLevelBase;
     final long targetFileSizeBase;
@@ -199,6 +240,12 @@ public class RocksdbOptionsUtil {
         maxBytesForLevelBase = 32 * 1024 * 1024L;
         targetFileSizeBase = 8 * 1024 * 1024L;
       }
+      // 归档：写一次读极少的冷数据，压缩比优先，层级容量与全局一致
+      case HISTORY_COLUMN_FAMILY -> {
+        deepLevelCompression = CompressionType.ZSTD_COMPRESSION;
+        maxBytesForLevelBase = 64 * 1024 * 1024L;
+        targetFileSizeBase = 64 * 1024 * 1024L;
+      }
       // default（本地不可迁移）：层级容量与全局一致，压缩用 LZ4
       default -> {
         deepLevelCompression = CompressionType.LZ4_COMPRESSION;
@@ -206,6 +253,25 @@ public class RocksdbOptionsUtil {
         targetFileSizeBase = 64 * 1024 * 1024L;
       }
     }
+
+    // 列族段显式配置优先于按用途默认
+    final var effectiveDeepCompression =
+        familyConfiguration.getCompression() == null
+            ? deepLevelCompression
+            : mapCompression(familyConfiguration.getCompression());
+    final var effectiveMaxBytesForLevelBase =
+        familyConfiguration.getMaxBytesForLevelBase() == null
+            ? maxBytesForLevelBase
+            : familyConfiguration.getMaxBytesForLevelBase();
+    final var effectiveTargetFileSizeBase =
+        familyConfiguration.getTargetFileSizeBase() == null
+            ? targetFileSizeBase
+            : familyConfiguration.getTargetFileSizeBase();
+    // 底层（最后层，数据大头）默认强压缩：几乎只写不重写，压缩 CPU 代价在 compaction 时一次支付
+    final var bottommostCompression =
+        familyConfiguration.getBottommostCompression() == null
+            ? CompressionType.ZSTD_COMPRESSION
+            : mapCompression(familyConfiguration.getBottommostCompression());
 
     return columnFamilyOptions
         // 提取列族类型（用作前缀）以加快 seek
@@ -216,7 +282,11 @@ public class RocksdbOptionsUtil {
         // 这也是调优候选项，当前只是粗略估计
         .setMinWriteBufferNumberToMerge(rocksDbConfiguration.getMinWriteBufferNumberToMerge())
         .setMaxWriteBufferNumber(maxConcurrentMemtableCount)
-        .setWriteBufferSize(memtableMemory)
+        // 列族段未配置 write-buffer-size 时按全局内存预算推导
+        .setWriteBufferSize(
+            familyConfiguration.getWriteBufferSize() == null
+                ? memtableMemory
+                : familyConfiguration.getWriteBufferSize())
         // compaction
         .setLevelCompactionDynamicLevelBytes(true)
         .setCompactionPriority(CompactionPriority.OldestSmallestSeqFirst)
@@ -226,44 +296,50 @@ public class RocksdbOptionsUtil {
         .setLevel0SlowdownWritesTrigger(
             maxConcurrentMemtableCount + (maxConcurrentMemtableCount / 2))
         .setLevel0StopWritesTrigger(maxConcurrentMemtableCount * 2)
-        // 配置 4 层。L1、L2 不压缩，L3 及以上使用低 CPU 开销的压缩算法。压缩块存于 OS 页缓存，
-        // 未压缩块存于共享的 LRUCache。注意 L0 始终不压缩
+        // 配置 4 层。L1、L2 不压缩，L3 及以上使用压缩算法（按列族用途默认，段内可覆盖）。压缩块存于
+        // OS 页缓存，未压缩块存于共享的 LRUCache。注意 L0 始终不压缩
         .setNumLevels(4)
-        .setMaxBytesForLevelBase(maxBytesForLevelBase)
+        .setMaxBytesForLevelBase(effectiveMaxBytesForLevelBase)
         .setMaxBytesForLevelMultiplier(10)
         .setCompressionPerLevel(
             List.of(
                 CompressionType.NO_COMPRESSION,
                 CompressionType.NO_COMPRESSION,
-                deepLevelCompression,
-                deepLevelCompression))
+                effectiveDeepCompression,
+                effectiveDeepCompression))
+        // 底层压缩独立于逐层压缩：最后层按 bottommost 配置生效，不受 compressionPerLevel 约束
+        .setBottommostCompressionType(bottommostCompression)
         // compaction 的目标文件大小。
         // 定义各层的期望 SST 文件大小（不保证，通常会偏小）
         // L0 是被合并与刷盘的部分，例如 3 个 memtable 合并为 X；目标文件大小与倍率针对 L1 及
         // 以上层级，基准值见上方按列族类别的取值。
         // 层级越大，需要在文件数量与单文件大小之间取得良好平衡
         // https://github.com/facebook/rocksdb/blob/fd0d35d390e212b617e90d7567102d3e5fd1c706/include/rocksdb/advanced_options.h#L417-L429
-        .setTargetFileSizeBase(targetFileSizeBase)
+        .setTargetFileSizeBase(effectiveTargetFileSizeBase)
         .setTargetFileSizeMultiplier(2)
-        // 删除密集列族的读放大治理（默认 8/0.01 已启用，可经 broker.rocksdb.* 配置调整）：
+        // 删除密集列族的读放大治理（默认 8/0.01 已启用）：列族段显式配置优先，否则用全局键基座——
         // 连续点墓碑合并为范围墓碑（job/deadline 索引前缀扫描可整段跳过）、热文件读触发 compaction
         .setMinTombstonesForRangeConversion(
-            rocksDbConfiguration.getMinTombstonesForRangeConversion())
+            familyConfiguration.getMinTombstonesForRangeConversion() == null
+                ? rocksDbConfiguration.getMinTombstonesForRangeConversion()
+                : familyConfiguration.getMinTombstonesForRangeConversion())
         .setReadTriggeredCompactionThreshold(
-            rocksDbConfiguration.getReadTriggeredCompactionThreshold())
+            familyConfiguration.getReadTriggeredCompactionThreshold() == null
+                ? rocksDbConfiguration.getReadTriggeredCompactionThreshold()
+                : familyConfiguration.getReadTriggeredCompactionThreshold())
         // 其他
         .setTableFormatConfig(tableConfig);
   }
 
   private static TableFormatConfig createTableFormatConfig(
-      final LRUCache blockCache, final List<AutoCloseable> closeables) {
+      final LRUCache blockCache, final List<AutoCloseable> closeables, final Long blockSize) {
     final var filter = new BloomFilter(10, false);
     closeables.add(filter);
 
     return new BlockBasedTableConfig()
         .setBlockCache(blockCache)
-        // 增大 block 大小可降低内存占用，但会增加读 IOPS
-        .setBlockSize(32 * 1024L)
+        // 增大 block 大小可降低内存占用，但会增加读 IOPS；列族段可覆盖（默认 32KB）
+        .setBlockSize(blockSize == null ? 32 * 1024L : blockSize)
         // full 与 partitioned 过滤器在 format 5 下使用更高效的 bloom filter 实现
         .setFormatVersion(5)
         .setFilterPolicy(filter)
