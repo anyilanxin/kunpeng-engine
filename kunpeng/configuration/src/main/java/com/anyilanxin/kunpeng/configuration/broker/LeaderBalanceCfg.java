@@ -43,7 +43,10 @@ public class LeaderBalanceCfg {
   /** 巡检周期：触发门（全分区选出 leader）+ 偏斜判定按该周期重复 */
   private Duration interval = DEFAULT_INTERVAL;
 
-  /** 超载侧触发容忍差：任一节点 leader 数超过 {@code ⌈总数/在线节点数⌉ + tolerance} 才触发（防抖动）；触发后 也只挪回容忍带内，不做完美均摊。饥饿侧（leader 数低于 {@code ⌊总数/在线节点数⌋}）不受此约束，永远补齐。 */
+  /**
+   * 超载侧触发容忍差：任一节点 leader 数超过 {@code ⌈总数/在线节点数⌉ + tolerance} 才触发（防抖动）；触发后 也只挪回容忍带内，不做完美均摊。饥饿侧（leader
+   * 数低于 {@code ⌊总数/在线节点数⌋}）不受此约束，永远补齐。
+   */
   private int tolerance = DEFAULT_TOLERANCE;
 
   public static final boolean DEFAULT_ENABLED = false;
