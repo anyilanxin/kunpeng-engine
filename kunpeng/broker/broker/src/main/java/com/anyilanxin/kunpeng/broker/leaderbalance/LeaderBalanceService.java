@@ -44,7 +44,8 @@ import org.slf4j.Logger;
 
 /**
  * 业务分区 Leader 动态自平衡均衡器：仅运行在管理分区 leader 上（由 {@code LeaderBalanceTransitionStep}
- * 创建/关闭），周期巡检拓扑视图，分布偏斜超容忍时产出最小转移计划并逐个执行 协调式 leader 转移。
+ * 创建/关闭），周期巡检拓扑视图，分布失衡（超载超容忍 {@code ⌈L/N⌉+tolerance} 或饥饿低于下界 {@code ⌊L/N⌋}） 时产出最小转移计划并逐个执行 协调式
+ * leader 转移。
  *
  * <p>成员集合零变更：转移目标限于分区现有在线成员；转移本体复用既有 rebalance 机器（准入→冻结写入→追平→ TimeoutNow），接收端 handler 见 {@code
  * ClusterBusinessService}。计划不持久化：转移是秒级、可重推导的收敛 操作，管理分区 leader 切换后由新 leader 上的均衡器重新快照重规划。
