@@ -73,6 +73,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.agrona.CloseHelper;
@@ -97,6 +98,9 @@ public class RaftContext implements AutoCloseable, HealthMonitorable {
   private static final long NO_CONFIGURATION_INDEX = -1L;
 
   private static final String RAFT_ROLE_KEY = "raft-role";
+
+  /** 本地发起 leader 转移的 correlationId 序列（结果通知按 id 回配发起方，须逐次唯一） */
+  private final AtomicLong localTransferCorrelationIds = new AtomicLong();
 
   protected final String name;
   protected final ThreadContext threadContext;
@@ -1818,6 +1822,17 @@ public class RaftContext implements AutoCloseable, HealthMonitorable {
 
   private void startLocalLeadershipTransfer(
       final MemberId targetMember, final CompletableFuture<Void> result) {
+    // 构造或派发失败只终结本转移 future，绝不让异常逸出到 raft 线程的未捕获处理器——那会把角色炸成
+    // INACTIVE（生产实测：漏设 correlationId 的校验异常曾把每轮转移变成 leader 死亡+选举风暴）
+    try {
+      dispatchLocalLeadershipTransfer(targetMember, result);
+    } catch (final Exception error) {
+      result.completeExceptionally(error);
+    }
+  }
+
+  private void dispatchLocalLeadershipTransfer(
+      final MemberId targetMember, final CompletableFuture<Void> result) {
     final var localMemberId = getCluster().getLocalMember().memberId();
 
     final Consumer<RaftMember> electionListener =
@@ -1842,6 +1857,7 @@ public class RaftContext implements AutoCloseable, HealthMonitorable {
         LeadershipTransferInitiateRequest.builder()
             .withDesiredLeader(targetMember)
             .withCoordinator(localMemberId)
+            .withCorrelationId(localTransferCorrelationIds.incrementAndGet())
             .withCoordinatorConfigVersion(
                 Optional.ofNullable(getCluster().getConfiguration())
                     .map(Configuration::index)

@@ -47,7 +47,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * 均衡器服务流程测试（真实 ActorScheduler 驱动）：巡检产出转移计划、串行执行、拒绝后本轮继续下一项、
+ * 均衡器服务流程测试（真实 ActorScheduler 驱动）：巡检产出转移计划、串行执行、拒绝后本轮继续下一项、失败退避（同一
+ * (分区,目标) 指数跳过若干轮而非每轮一撞）、
  * 成功收敛后不再触发、关闭后停止巡检。视图经 mock 拓扑返回，转移"成功"由 fake 请求器回写到视图模拟真实
  * leader 切换。
  *
@@ -113,8 +114,8 @@ class LeaderBalanceServiceTest {
   }
 
   @Test
-  void rejectedTransferSkipsToNextCandidateAndRetriesNextRound() {
-    // 首个请求被拒（不回写视图），同轮第二个照常执行；下一轮巡检重试被拒的那一项直至收敛
+  void rejectedTransferSkipsToNextCandidateAndRetriesAfterBackoff() {
+    // 首个请求被拒（不回写视图），同轮第二个照常执行；被拒的 (分区,目标) 指数退避若干轮后重试直至收敛
     final var leaders = new HashMap<PartitionId, MemberId>();
     for (var id = 1; id <= 5; id++) {
       leaders.put(partition(id), NODE_1);
@@ -134,8 +135,37 @@ class LeaderBalanceServiceTest {
     final var service = startService(leaders, requester);
 
     await("收敛到容忍带内", () -> leaderCount(leadersView.get(), NODE_1) <= 3);
-    // 首轮 2 个请求（一拒一成），之后重试被拒项：总计 3 次请求完成收敛
+    // 首轮 2 个请求（一拒一成），退避窗口（跳过 2 轮）过后重试被拒项：总计 3 次请求完成收敛
     assertThat(sentRequests).hasSize(3);
+    closeQuietly(service);
+  }
+
+  @Test
+  void failedTransferIsBackedOffInsteadOfHammeringEveryRound() {
+    // 持续失败的 (分区, 目标)：按 2^min(失败次数,4) 轮指数退避，不能退化成每轮一撞
+    // （75 个巡检轮内对同一对的尝试次数须远小于轮数；无退避时≈每轮一次）
+    final var leaders = new HashMap<PartitionId, MemberId>();
+    for (var id = 1; id <= 3; id++) {
+      leaders.put(partition(id), NODE_1);
+    }
+    for (var id = 4; id <= 5; id++) {
+      leaders.put(partition(id), NODE_2);
+    }
+    final var requester =
+        (LeaderBalanceService.TransferRequester)
+            (currentLeader, request) -> {
+              sentRequests.add(request);
+              return CompletableFuture.completedFuture(
+                  new LeaderBalanceTransferResponse(false, "LAG_TOO_HIGH"));
+            };
+    final var service = startService(leaders, requester);
+
+    awaitQuietly(Duration.ofMillis(1500));
+    final var attempts =
+        sentRequests.stream().filter(request -> request.targetMember().equals("node03")).count();
+    assertThat(attempts)
+        .as("退避把对同一 (分区,目标) 的尝试压缩到个位数（轮次指数间隔）")
+        .isLessThanOrEqualTo(10);
     closeQuietly(service);
   }
 

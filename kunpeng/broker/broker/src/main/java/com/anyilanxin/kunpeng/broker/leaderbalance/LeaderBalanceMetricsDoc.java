@@ -27,10 +27,10 @@ import io.micrometer.core.instrument.Meter.Type;
  * @since 2026.11.0
  */
 public enum LeaderBalanceMetricsDoc implements CustomMeterDocumentation {
-  /** 巡检轮次（按结果打标签：planned=产出转移计划；idle=未触发/等待选举） */
+  /** 巡检轮次（按结果打标签：planned=产出并执行转移计划；suppressed=有计划但全被失败退避拦下；idle=未触发/等待选举） */
   ROUNDS_TOTAL(
       "zeebe_cluster_leader_balance_rounds_total",
-      "Leader balance check rounds, by outcome (planned/idle)",
+      "Leader balance check rounds, by outcome (planned/suppressed/idle)",
       Type.COUNTER),
   /** 单次 leader 转移结果（succeeded=目标当选；rejected=准入拒绝或他人当选；failed=通信失败） */
   TRANSFERS_TOTAL(
