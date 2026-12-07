@@ -52,6 +52,9 @@ import org.slf4j.Logger;
  *
  * <p>执行串行：一轮计划逐个转移，单个转移被拒（追平不达标、转移中、配置变更中等准入规则）只跳过该项不重试， 留待下一轮巡检重评估；超时上界 = 请求-应答超时。
  *
+ * <p>失败退避（2026-12-07 实测补）：同一 (分区, 目标) 转移连续失败按 {@code 2^min(失败次数,4)} 轮指数跳过 （默认 30s 周期 = 1~8
+ * 分钟），成功即复位——防止持续失败的转移被每轮重试，演变成冻结+选举风暴。
+ *
  * @author zxuanhong
  * @since 2026.11.0
  */
@@ -74,12 +77,24 @@ public final class LeaderBalanceService extends Actor {
   private ScheduledTimer tickTimer;
   private boolean closed;
 
+  /** 巡检轮次计数（失败退避的跳过窗口以此计） */
+  private long tickRound;
+
+  /** 转移失败退避记账：键=（分区, 目标成员），值=连续失败次数与恢复轮次 */
+  private final Map<TransferKey, TransferBackoff> transferBackoffs = new HashMap<>();
+
   /** 转移请求发送器：向分区现任 leader 成员发起协调式转移并等待应答 */
   @FunctionalInterface
   interface TransferRequester {
     CompletableFuture<LeaderBalanceTransferResponse> request(
         MemberId currentLeader, LeaderBalanceTransferRequest request);
   }
+
+  /** 退避键：分区 + 目标成员（现任 leader 会随选举漂移，不计入键） */
+  private record TransferKey(int partitionId, MemberId target) {}
+
+  /** 连续失败次数与允许再次尝试的轮次 */
+  private record TransferBackoff(int failures, long resumeRound) {}
 
   public LeaderBalanceService(
       final ClusterCommunicationService communicationService,
@@ -151,9 +166,19 @@ public final class LeaderBalanceService extends Actor {
     if (closed) {
       return;
     }
-    final var plan = LeaderDistributionPlanner.plan(snapshot(), tolerance);
-    if (plan.isEmpty()) {
+    tickRound++;
+    final var planned = LeaderDistributionPlanner.plan(snapshot(), tolerance);
+    if (planned.isEmpty()) {
       incrementRounds("idle");
+      armTick();
+      return;
+    }
+    final var plan = planned.stream().filter(this::backoffAllows).toList();
+    if (plan.isEmpty()) {
+      LOGGER.info(
+          "Leader balance round planned {} transfers, all suppressed by failure backoff",
+          planned.size());
+      incrementRounds("suppressed");
       armTick();
       return;
     }
@@ -189,6 +214,7 @@ public final class LeaderBalanceService extends Actor {
                       if (closed) {
                         return;
                       }
+                      final var key = new TransferKey(transfer.partitionId(), transfer.to());
                       if (error != null) {
                         LOGGER.warn(
                             "Leader transfer of partition {} to {} failed",
@@ -196,19 +222,41 @@ public final class LeaderBalanceService extends Actor {
                             transfer.to().id(),
                             error);
                         incrementTransfers("failed");
+                        recordTransferFailure(key);
                       } else if (!response.success()) {
-                        // 准入拒绝（追平不达标/转移中/配置变更中等）或他人当选：跳过该项，下一轮重评估
+                        // 准入拒绝（追平不达标/转移中/配置变更中等）或他人当选：跳过该项并退避，后续轮次重评估
                         LOGGER.info(
                             "Leader transfer of partition {} to {} was not applied: {}",
                             transfer.partitionId(),
                             transfer.to().id(),
                             response.detail());
                         incrementTransfers("rejected");
+                        recordTransferFailure(key);
                       } else {
                         incrementTransfers("succeeded");
+                        transferBackoffs.remove(key);
                       }
                       executeNext(plan, index + 1);
                     }));
+  }
+
+  /** 退避是否放行：无记账或在恢复轮次及之后 */
+  private boolean backoffAllows(final LeaderDistributionPlanner.PlannedTransfer transfer) {
+    final var backoff =
+        transferBackoffs.get(new TransferKey(transfer.partitionId(), transfer.to()));
+    return backoff == null || tickRound >= backoff.resumeRound();
+  }
+
+  /** 连续失败第 n 次后跳过 2^min(n,4) 轮巡检（默认 30s 周期 = 1~8 分钟），成功即复位；防持续失败变成每轮一撞的风暴 */
+  private void recordTransferFailure(final TransferKey key) {
+    final var previous = transferBackoffs.get(key);
+    final var failures = (previous == null ? 0 : previous.failures()) + 1;
+    transferBackoffs.put(
+        key, new TransferBackoff(failures, tickRound + backoffRounds(failures) + 1));
+  }
+
+  private static long backoffRounds(final int consecutiveFailures) {
+    return 1L << Math.min(consecutiveFailures, 4);
   }
 
   /** 从拓扑视图与在线成员名单装配分布快照（视图外分区=成员全下线，不进快照） */

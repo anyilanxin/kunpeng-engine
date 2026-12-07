@@ -94,6 +94,31 @@ public class RaftCoordinatedLeadershipTransferTest {
   }
 
   @Test
+  public void shouldTransferLeadershipWhenInitiatedLocally() throws Exception {
+    // 本地转移入口（leader-balance 均衡器接线）必须构造合法 initiate 请求并走完协调转移全链。
+    // 回归锚点：曾因漏设 correlationId 在 builder 校验抛 IllegalArgumentException，异常逸出 raft
+    // 线程把 leader 炸成 INACTIVE——转移从未启动，均衡器每轮重试引爆选举风暴
+    // given
+    raftRule.appendEntries(10);
+    final var leader = raftRule.getLeader().orElseThrow();
+    final var target = raftRule.getFollower().orElseThrow();
+    final var targetId = memberId(target);
+
+    // when
+    final var transfer = leader.getContext().transferLeadership(targetId);
+
+    // then
+    transfer.get(5, TimeUnit.SECONDS);
+    Awaitility.await("target becomes leader")
+        .atMost(Duration.ofSeconds(15))
+        .until(() -> target.getRole() == Role.LEADER);
+    Awaitility.await("the previous leader gives up leadership")
+        .atMost(Duration.ofSeconds(15))
+        .until(() -> leader.getRole() != Role.LEADER);
+    assertThat(raftRule.getLeader().orElseThrow()).isSameAs(target);
+  }
+
+  @Test
   public void shouldAcceptInitiateForCaughtUpFollower() throws Exception {
     // given
     raftRule.appendEntries(10);
