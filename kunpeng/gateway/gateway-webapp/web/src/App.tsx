@@ -27,7 +27,7 @@ import NodesPage from './pages/NodesPage';
 import PartitionsPage from './pages/PartitionsPage';
 import AdminPartitionsPage from './pages/AdminPartitionsPage';
 import JobWorkersPage from './pages/JobWorkersPage';
-import DispatchPage from './pages/DispatchPage';
+import DispatchGraphPage from './pages/DispatchGraphPage';
 import GatewaysPage from './pages/GatewaysPage';
 import DefinitionsPage from './pages/DefinitionsPage';
 import ProcessInstancesPage from './pages/ProcessInstancesPage';
@@ -82,7 +82,7 @@ export default function App() {
           <Route path="/partitions" element={<PartitionsPage />} />
           <Route path="/admin-partitions" element={<AdminPartitionsPage />} />
           <Route path="/workers" element={<JobWorkersPage />} />
-          <Route path="/dispatch" element={<DispatchPage />} />
+          <Route path="/dispatch-graph" element={<DispatchGraphPage />} />
           <Route path="/gateways" element={<GatewaysPage />} />
           <Route path="/definitions" element={<DefinitionsPage />} />
           <Route path="/instances" element={<ProcessInstancesPage />} />

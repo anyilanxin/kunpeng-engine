@@ -95,6 +95,8 @@ export interface DispatchExecutionVo {
   dueDate: number;
   remaining: number;
   planType: string;
+  /** 分区执行操作类型（BOOTSTRAP/JOIN/LEAVE/FREEZE…）；旧网关镜像未返回该字段 */
+  executionType?: string | null;
 }
 
 export interface DispatchPlanVo {

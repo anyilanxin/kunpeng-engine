@@ -107,7 +107,8 @@ public final class DispatchProcessServiceTransitionStep
                   context.getMembershipService(),
                   context.getDispatchClient(),
                   context.getBrokerCfg(),
-                  context.getClusterTopologyService());
+                  context.getClusterTopologyService(),
+                  context.getCommunicationService());
           schedulingService
               .submitActor(engineService)
               .onComplete(

@@ -136,6 +136,17 @@ public class WebappConsoleController {
     return Mono.fromSupplier(consoleService::dispatch).map(WebappResult::ok);
   }
 
+  /** 调度事件 SSE 流：管理分区广播的调度状态变化实时推送（15s 心跳保活），前端收到即触发刷新 */
+  @GetMapping(value = "/dispatch/events", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+  public Flux<ServerSentEvent<String>> dispatchEvents() {
+    return Flux.merge(
+        consoleService
+            .dispatchEvents()
+            .map(data -> ServerSentEvent.<String>builder().event("dispatch").data(data).build()),
+        Flux.interval(Duration.ofSeconds(15))
+            .map(tick -> ServerSentEvent.<String>builder().comment("keep-alive").build()));
+  }
+
   /** 业务集群重新负载：apply=false 仅生成调度计划预览 */
   @PostMapping("/dispatch/balance")
   public Mono<WebappResult<WebappConsoleService.DispatchOpVo>> dispatchBalance(

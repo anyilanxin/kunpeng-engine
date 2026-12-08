@@ -52,6 +52,7 @@ public class BusinessDispatchFailProcessor extends AbstractBusinessDispatchProce
       SurgeryCompensator.compensate(writer, dispatchPlan);
     }
     value.setDispatchState(DispatchPlanState.FAILED);
+    writer.announceDispatch(value.getDispatchPlanId(), "FAILED", -1);
     writer.addEvent(
         value.getDispatchPlanId(),
         BusinessDispatchPlanLifeCycle.FAILED,

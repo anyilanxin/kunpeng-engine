@@ -78,6 +78,7 @@ public class BusinessDispatchCompleteProcessor extends AbstractBusinessDispatchP
     }
     writer.addCommand(-1, metaLifeCycle, record.getRequestId(), clusterMeta);
     value.setDispatchState(DispatchPlanState.SUCCEED);
+    writer.announceDispatch(value.getDispatchPlanId(), "COMPLETED", -1);
     writer.addEvent(
         record.getKey(), BusinessDispatchPlanLifeCycle.COMPLETED, record.getRequestId(), value);
   }

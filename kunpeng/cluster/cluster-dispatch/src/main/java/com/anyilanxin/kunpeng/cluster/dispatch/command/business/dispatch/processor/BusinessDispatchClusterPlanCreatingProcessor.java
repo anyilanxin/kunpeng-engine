@@ -94,6 +94,7 @@ public class BusinessDispatchClusterPlanCreatingProcessor
           BusinessDispatchPlanLifeCycle.PLAN_DELAYED,
           record.getRequestId(),
           value);
+      writer.announceDispatch(value.getDispatchPlanId(), "CREATED", -1);
       delayChecker.schedule(delayedRecord.getDueDate());
       writer.adErrorResponse(record.getRequestId(), -1, "集群成员不足，调度进入延迟等待，成员满足后自动生成计划");
       return;
@@ -106,6 +107,7 @@ public class BusinessDispatchClusterPlanCreatingProcessor
         BusinessDispatchPlanLifeCycle.PLAN_CREATED,
         record.getRequestId(),
         value);
+    writer.announceDispatch(value.getDispatchPlanId(), "CREATED", -1);
     // 计划生成即响应：请求方拿到生成的计划与集群元数据，不再挂到客户端超时
     respondPlanCreated(record.getRequestId(), value);
     if (value.isApplyPlan()) {

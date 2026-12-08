@@ -50,6 +50,10 @@ import java.util.List;
  * @since 2026.9.0
  */
 public class LogEventWriter {
+
+  /** 调度事件广播器：计划状态迁移与单步执行变化时通知网关（可空性由装配方保证，恒非空） */
+  private final DispatchEventBroadcaster dispatchEventBroadcaster;
+
   // Broker 版本在启动时就已固定；解析 semver 字符串代价不小（正则 + 3 次 Integer.parseInt + 对象分配），
   // 因此只解析一次并缓存，而不是每次写事件都重新解析。
   public static final VersionInfo BROKER_VERSION = VersionInfo.parse(VersionUtil.getVersion());
@@ -80,7 +84,9 @@ public class LogEventWriter {
       final ClusterMembershipService membershipService,
       final ClusterDispatchClient dispatchClient,
       final BrokerCfg brokerCfg,
-      final ClusterTopologyService clusterTopologyService) {
+      final ClusterTopologyService clusterTopologyService,
+      final DispatchEventBroadcaster dispatchEventBroadcaster) {
+    this.dispatchEventBroadcaster = dispatchEventBroadcaster;
     this.brokerCfg = brokerCfg;
     this.clusterTopologyService = clusterTopologyService;
     this.membershipService = membershipService;
@@ -151,6 +157,11 @@ public class LogEventWriter {
 
   public void addSideEffect(final SideEffectProducer producer) {
     collectSupplier.get().addSideEffect(producer);
+  }
+
+  /** 广播一次调度状态变化（fire-and-forget）：state ∈ EXECUTED / STEP / STEP_FAILED / COMPLETED / FAILED */
+  public void announceDispatch(final long planId, final String state, final long order) {
+    dispatchEventBroadcaster.announce(planId, state, order);
   }
 
   public void addEvent(

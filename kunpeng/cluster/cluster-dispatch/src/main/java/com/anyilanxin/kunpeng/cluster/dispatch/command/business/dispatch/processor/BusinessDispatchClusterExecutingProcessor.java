@@ -120,6 +120,10 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
           BusinessDispatchPlanLifeCycle.EXECUTED,
           record.getRequestId(),
           dispatchPlan);
+      writer.announceDispatch(
+          dispatchPlan.getDispatchPlanId(),
+          "EXECUTED",
+          dispatchPlan.executionPlan().get(0).getExecutionOrder());
       final BusinessDispatchPlanExecutionRecord planExecutionRecord =
           dispatchPlan.executionPlan().get(0);
       writer.addCommand(

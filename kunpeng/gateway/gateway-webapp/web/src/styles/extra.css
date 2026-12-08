@@ -513,10 +513,186 @@
   box-shadow: 0 0 0 4px rgba(229, 72, 77, 0.14);
 }
 
+/* 排队待下发：空心点 */
+.dispatch-execution--wait .dispatch-execution__rail i {
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  box-shadow: none;
+  box-sizing: content-box;
+}
+
+/* 执行中：蓝系 + 脉冲（2026-12-07 与状态蓝系定案对齐，弃绿） */
 .dispatch-execution--executed .dispatch-execution__rail i,
 .dispatch-execution--executing .dispatch-execution__rail i {
-  background: #14a074;
-  box-shadow: 0 0 0 4px rgba(20, 160, 116, 0.14);
+  background: var(--primary);
+  box-shadow: 0 0 0 4px rgba(36, 107, 253, 0.16);
+  animation: dispatch-rail-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes dispatch-rail-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 4px rgba(36, 107, 253, 0.16);
+  }
+  50% {
+    transform: scale(1.3);
+    box-shadow: 0 0 0 7px rgba(36, 107, 253, 0.05);
+  }
+}
+
+/* 执行操作类型徽章：扩容/解冻蓝、缩减/冻结橙、资源迁移紫、配置青（色族与角色徽章同板） */
+.dispatch-exec-type {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.dispatch-exec-type--grow {
+  color: var(--primary);
+  background: var(--accent-soft);
+  border-color: var(--accent-line);
+}
+
+.dispatch-exec-type--shrink {
+  color: #c07b16;
+  background: var(--orange-soft);
+  border-color: #f3ddba;
+}
+
+.dispatch-exec-type--move {
+  color: #7a4fd1;
+  background: var(--violet-soft);
+  border-color: #e2d9f4;
+}
+
+.dispatch-exec-type--config {
+  color: var(--text-2);
+  background: var(--surface-soft);
+  border-color: var(--line-2);
+}
+
+/* 执行消息种类（事件/命令/调度）回退徽章：弱化描边样式 */
+.dispatch-exec-type--kind {
+  color: var(--muted);
+  background: transparent;
+  border-color: var(--line-2);
+}
+
+/* 「正在调度」节点条：执行中成员脉冲点 */
+.dispatch-inflight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  background: var(--accent-soft);
+  border: 1px dashed var(--accent-line);
+  border-radius: 6px;
+}
+
+.dispatch-inflight__label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.dispatch-inflight__node {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.dispatch-inflight__node i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  animation: dispatch-node-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes dispatch-node-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(36, 107, 253, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(36, 107, 253, 0);
+  }
+}
+
+/* 执行成员短名 */
+.dispatch-execution__node {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* 计划头：编号 + 类型 + 变更摘要 */
+.dispatch-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 2px 0 10px;
+  padding: 7px 10px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+}
+
+.dispatch-plan-head__changes {
+  display: inline-flex;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+/* 上一次调度：基准拓扑 chips + 对比入口 */
+.dispatch-last {
+  margin-top: 14px;
+}
+
+.dispatch-last__chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 0 10px;
+}
+
+.dispatch-last__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+}
+
+.dispatch-last__chip b {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.dispatch-last__chip span {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.dispatch-last__empty {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
 }
 
 .dispatch-execution__body {
@@ -852,6 +1028,8 @@ html[data-theme='dark'] .role-badge--promotable,
 html[data-theme='dark'] .partition-cell--promotable,
 html[data-theme='dark'] .node-partition-chip--promotable span { color: #b9a3ef; }
 html[data-theme='dark'] .partition-cell--passive { color: #8fb2cc; }
+html[data-theme='dark'] .dispatch-exec-type--shrink { color: #e2a866; }
+html[data-theme='dark'] .dispatch-exec-type--move { color: #b9a3ef; }
 html[data-theme='dark'] .node-gateway-summary__jobs .ant-tag { color: #a99cc4; }
 
 /* 拓扑角标浅绿透明底换暗色（verbatim rgba(231,248,241,.7) 字面量） */
@@ -1829,221 +2007,531 @@ html[data-theme='dark'] .monitoring-visual__wave { stroke: rgba(140, 165, 200, 0
 html[data-theme='dark'] .monitoring-visual__ring { stroke: rgba(140, 165, 200, 0.42); }
 html[data-theme='dark'] .monitoring-visual__sweep { fill: rgba(59, 139, 255, 0.14); stroke: rgba(59, 139, 255, 0.38); }
 
-/* ===== 调度中心 hero 视觉（DispatchCenterVisual）：星型控制中枢 × 双向指令/ACK 闭环，108px 原生紧凑尺寸 ===== */
-.page-hero__visual .dispatch-center-visual {
-  flex: none;
+/* ══════════ 调度图表页（/dispatch-graph）：左右布局调度网络 + 右轨 ══════════
+   左 = 调度核心（管理分区主成员视角）+ 分支；右 = 被调度节点虚拟滚动列表（三态卡）；
+   分支起点 = 核心圆右缘水平交点（思维导图形态）；dg- 前缀独立命名空间，
+   颜色一律走主题令牌（--primary/--accent-soft/--line-2…）双主题自适应 */
+.dg-page {
+  --dg-cyan: #1d9fb5;
+  --dg-amber: #9a6b26;
+  --dg-amber-soft: rgba(184, 122, 47, 0.12);
+  --dg-amber-line: rgba(184, 122, 47, 0.5);
 }
 
-.dispatch-center-visual {
+html[data-theme='dark'] .dg-page {
+  --dg-cyan: #53c2e8;
+  --dg-amber: #e8c39a;
+  --dg-amber-soft: rgba(226, 168, 102, 0.12);
+  --dg-amber-line: rgba(226, 168, 102, 0.5);
+}
+
+/* 首帧骨架：同构占位块（微光扫过） */
+.dg-skel {
   position: relative;
-  width: 360px;
-  height: 108px;
-  margin: 0 auto;
+  overflow: hidden;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
 }
-
-.dispatch-center-visual > svg {
+.dg-skel::after {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
+  background: linear-gradient(90deg, transparent, rgba(150, 165, 190, 0.12), transparent);
+  animation: dg-skel-sweep 1.4s ease-in-out infinite;
 }
-
-.dispatch-center-visual .anticon svg {
-  position: static;
-  width: 1em;
-  height: 1em;
+@keyframes dg-skel-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }
+.dg-skel--bar { height: 64px; margin-bottom: 8px; }
+.dg-skel--stage { min-height: 420px; }
+.dg-skel--card { height: 140px; border-radius: 10px; }
+.dg-skel--tall { height: 260px; }
 
-.dispatch-cv-links use {
-  fill: none;
-  stroke: #d3e3f6;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.dispatch-cv-flows use {
-  fill: none;
-  stroke: #3f7cf0;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-dasharray: 3 11;
-  animation: nc-dash 2.2s linear infinite;
-}
-
-.dispatch-cv-orbit {
-  fill: none;
-  stroke: #c6dcf7;
-  stroke-width: 1.2;
-  stroke-dasharray: 4 5;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dispatch-cv-spin 18s linear infinite;
-}
-
-.dispatch-cv-orbit--arc {
-  fill: none;
-  stroke: #3979ed;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 22 140;
-  opacity: 0.72;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dispatch-cv-spin-rev 9s linear infinite;
-}
-
-.dispatch-cv-pulse {
-  fill: none;
-  stroke: #3979ed;
-  stroke-width: 1.2;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dispatch-cv-ripple 2.8s ease-out infinite;
-}
-
-.dispatch-cv-particle {
-  fill: #3f7cf0;
-  filter: drop-shadow(0 0 4px rgba(47, 111, 244, 0.55));
-}
-
-.dispatch-cv-particle--cyan {
-  fill: #35b6c6;
-  filter: drop-shadow(0 0 4px rgba(53, 182, 198, 0.55));
-}
-
-.dispatch-cv-particle--violet {
-  fill: #8a76df;
-  filter: drop-shadow(0 0 4px rgba(138, 118, 223, 0.55));
-}
-
-.dispatch-cv-particle--green {
-  fill: #19a974;
-  filter: drop-shadow(0 0 4px rgba(25, 169, 116, 0.55));
-}
-
-.dispatch-cv-core {
-  position: absolute;
-  z-index: 3;
-  left: 160px;
-  top: 25px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  color: #ffffff;
-  font-size: 18px;
-  background: linear-gradient(145deg, #64a2ff, #246bfd);
-  border: 2px solid var(--surface);
-  border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(36, 107, 253, 0.34);
-}
-
-.dispatch-cv-chip {
-  position: absolute;
-  z-index: 3;
+/* 顶部一行式 topbar（替代 hero 卡）：brand + 计划/元数据 chips + 创建按钮 */
+.dg-topbar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 102px;
-  height: 28px;
-  padding: 0 9px;
-  color: var(--text);
-  font-size: 10.5px;
-  font-weight: 500;
-  font-family: "SFMono-Regular", Consolas, monospace;
-  background: var(--surface);
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  margin-bottom: 8px;
   border: 1px solid var(--line);
-  border-radius: 7px;
-  box-shadow: 0 5px 14px rgba(49, 86, 137, 0.09);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--panel), var(--surface-soft));
 }
 
-.dispatch-cv-chip--tl { left: 6px; top: 8px; }
-.dispatch-cv-chip--bl { left: 6px; top: 56px; }
-.dispatch-cv-chip--tr { right: 6px; top: 8px; }
-.dispatch-cv-chip--br { right: 6px; top: 56px; }
+.dg-topbar__brand { display: flex; flex-direction: column; gap: 2px; }
+.dg-topbar__eyebrow { font-size: 9px; font-weight: 600; letter-spacing: 1.6px; color: var(--faint); }
+.dg-topbar__title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.dg-topbar__title h1 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: 0.3px; color: var(--text); }
+.dg-topbar__title small { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+.dg-topbar__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* 创建按钮固定第二行左侧：整行换行，不随第一行内容宽度漂移 */
+.dg-topbar__actions { flex-basis: 100%; display: flex; justify-content: flex-start; margin-top: 4px; }
 
-/* ext chip 蓝系（原绿 #14936c → 蓝，2026-12-03 用户定案对齐 AntD 蓝标签观感） */
-.dispatch-cv-chip--ext {
-  color: var(--primary);
-  background: rgba(26, 121, 255, 0.12);
-  border-style: dashed;
-  border-color: rgba(26, 121, 255, 0.5);
+.dg-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 420px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  overflow: hidden;
 }
 
-.dispatch-cv-chip__icon {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.dispatch-cv-chip--ext .dispatch-cv-chip__icon {
-  color: var(--primary);
-}
-
-.dispatch-cv-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex: none;
-}
-
-.dispatch-cv-dot--blue { background: #3f7cf0; box-shadow: 0 0 0 3px rgba(63, 124, 240, 0.18); }
-.dispatch-cv-dot--cyan { background: #35b6c6; box-shadow: 0 0 0 3px rgba(53, 182, 198, 0.18); }
-.dispatch-cv-dot--violet { background: #8a76df; box-shadow: 0 0 0 3px rgba(138, 118, 223, 0.18); }
-.dispatch-cv-dot--green { background: #19a974; box-shadow: 0 0 0 3px rgba(25, 169, 116, 0.18); }
-
-.dispatch-cv-badge {
+.dg-stage__head {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  z-index: 4;
+  top: 14px;
+  left: 18px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+}
+
+.dg-stage__title { font-size: 12px; font-weight: 650; letter-spacing: 0.4px; color: var(--text); }
+.dg-stage__sub { font-size: 10px; color: var(--muted); }
+
+.dg-meta-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  color: var(--text);
-  font-size: 9.5px;
-  font-weight: 500;
-  line-height: 1.25;
-  white-space: nowrap;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text-2);
+  background: var(--panel);
+  border: 1px solid var(--line-2);
   border-radius: 6px;
-  box-shadow: 0 6px 14px rgba(49, 86, 137, 0.1);
-  transform: translateX(-50%);
-  animation: dispatch-cv-float 4s ease-in-out infinite;
 }
 
-@keyframes dispatch-cv-spin {
-  to { transform: rotate(360deg); }
+.dg-meta-chip i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 0 6px var(--primary);
 }
 
-@keyframes dispatch-cv-spin-rev {
-  to { transform: rotate(-360deg); }
+.dg-meta-chip--empty { color: var(--muted); }
+.dg-meta-chip--empty i { background: var(--faint); box-shadow: none; }
+
+/* 网络层：左核心面板 + 右节点列（分支 SVG 铺满） */
+.dg-net { position: relative; flex: 1; min-height: 0; }
+
+/* 左下控制行：实时徽章 + 跟随 + 最近 */
+.dg-live-row {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-@keyframes dispatch-cv-ripple {
-  0% { transform: scale(1); opacity: 0.72; }
-  100% { transform: scale(1.62); opacity: 0; }
+.dg-live-badge {
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--primary);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  animation: dg-breathe 1.6s ease-in-out infinite;
 }
 
-@keyframes dispatch-cv-float {
-  0%, 100% { transform: translate(-50%, 0); }
-  50% { transform: translate(-50%, -2.5px); }
+.dg-live-badge--idle { color: var(--muted); background: var(--panel); border-color: var(--line-2); animation: none; }
+
+@keyframes dg-breathe { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+
+@keyframes dg-live-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+.dg-follow-toggle, .dg-recent-btn {
+  padding: 3px 10px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--primary);
+  background: var(--panel);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  cursor: pointer;
 }
+
+.dg-follow-toggle:hover, .dg-recent-btn:hover { filter: brightness(1.08); }
+
+.dg-follow-toggle--off { color: var(--muted); border-color: var(--line-2); }
+
+/* 分支层：核心圆右缘 → 节点卡左缘 */
+.dg-links {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dg-branch { fill: none; stroke-width: 1.6; }
+.dg-branch--gray { stroke: var(--line-2); stroke-dasharray: 4 6; }
+.dg-branch--done { stroke: var(--primary); opacity: 0.5; }
+.dg-branch--live { stroke: var(--primary); stroke-width: 2.2; stroke-dasharray: 8 7; animation: dg-flow 1s linear infinite; }
+
+@keyframes dg-flow { to { stroke-dashoffset: -30; } }
+
+/* 当前调度粒子（小光点，分区号悬于上方随行） */
+.dg-particle__glow { fill: var(--primary); opacity: 0.22; animation: dg-particle-pulse 0.9s ease-in-out infinite; }
+.dg-particle__core { fill: var(--primary); }
+.dg-particle__text {
+  fill: #fff;
+  font: 700 7px ui-monospace, Menlo, monospace;
+  paint-order: stroke;
+  stroke: rgba(13, 22, 36, 0.6);
+  stroke-width: 2.5px;
+}
+
+@keyframes dg-particle-pulse { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.32; } }
+
+/* 左侧核心面板 */
+.dg-core-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 340px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 0 48px;
+  background: linear-gradient(90deg, var(--accent-soft), transparent);
+  pointer-events: none;
+}
+
+.dg-core-panel > * { pointer-events: auto; }
+
+.dg-core-svg { width: 210px; height: 210px; }
+.dg-core-glow { fill: none; stroke: var(--primary); stroke-width: 20; opacity: 0.14; animation: dg-breathe 3.2s ease-in-out infinite; }
+.dg-core-ring { fill: none; stroke: var(--primary); stroke-width: 1; stroke-dasharray: 4 6; opacity: 0.5; }
+.dg-core-body { fill: var(--accent-soft); stroke: var(--primary); stroke-width: 1.2; }
+.dg-core-title { fill: var(--text); font: 700 13px ui-monospace, Menlo, monospace; }
+.dg-core-sub { fill: var(--muted); font: 400 8.5px ui-monospace, Menlo, monospace; letter-spacing: 0.6px; }
+.dg-core-state { fill: var(--primary); font: 700 10px ui-monospace, Menlo, monospace; }
+.dg-core-ring-track { fill: none; stroke: var(--line-2); stroke-width: 5; }
+.dg-core-ring-bar { fill: none; stroke: var(--primary); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.3s; }
+
+.dg-core-stats { display: flex; flex-direction: column; gap: 4px; align-items: center; }
+.dg-core-stat { font-size: 11px; color: var(--text-2); }
+.dg-core-stat b { font-family: ui-monospace, Menlo, monospace; color: var(--primary); font-weight: 700; }
+
+.dg-core-host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+}
+
+.dg-core-host__label { font-size: 9px; letter-spacing: 1px; color: var(--muted); }
+.dg-core-host__value { font: 700 12px ui-monospace, Menlo, monospace; color: var(--primary); }
+
+/* 右侧节点列（固定区域滚动 + minimap） */
+.dg-node-col {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 3;
+}
+
+.dg-node-list {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 5px 18px 5px 5px;
+}
+
+.dg-node-list::-webkit-scrollbar { width: 4px; }
+.dg-node-list::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
+.dg-node-list::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+
+.dg-spacer { position: relative; }
+
+/* 节点卡：调度中 > 已调度 > 未调度 三态底色 */
+.dg-nrow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.dg-nrow__rail { position: absolute; left: -1px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: transparent; }
+
+.dg-nrow__name {
+  font-family: ui-monospace, Menlo, monospace;
+  font-weight: 650;
+  font-size: 11.5px;
+  color: var(--text);
+  min-width: 92px;
+}
+
+.dg-nrow__badge { font: 700 9.5px ui-monospace, Menlo, monospace; margin-left: auto; color: var(--primary); white-space: nowrap; }
+
+.dg-nrow__chips { display: flex; gap: 5px; flex-wrap: nowrap; overflow: hidden; }
+
+.dg-nrow--gray { background: var(--surface-soft); }
+.dg-nrow--gray .dg-nrow__name { color: var(--muted); }
+.dg-nrow--gray .dg-nrow__badge { color: var(--faint); }
+
+.dg-nrow--done .dg-nrow__rail { background: var(--primary); opacity: 0.75; }
+.dg-nrow--done { border-color: var(--accent-line); background: var(--accent-soft); }
+
+.dg-nrow--live .dg-nrow__rail { background: var(--primary); animation: dg-breathe 1.1s ease-in-out infinite; }
+.dg-nrow--live { border-color: var(--primary); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--primary), 0 0 14px var(--accent-line); }
+
+.dg-nrow--sel { outline: 2px solid var(--primary); outline-offset: 1px; }
+.dg-nrow:hover { border-color: var(--primary); }
+
+/* 副本角标 chips：色族按分区操作类型（新增=蓝/迁移重排=紫/保持=灰，与执行明细 ExecTypeBadge 同源）；待落位=虚线；主副本=粗边强调 */
+.dg-chip {
+  padding: 1px 7px;
+  font: 700 9.5px ui-monospace, Menlo, monospace;
+  border-radius: 5px;
+}
+
+.dg-chip--grow { background: var(--accent-soft); border: 1px solid var(--accent-line); color: var(--primary-dark); }
+.dg-chip--move { background: var(--violet-soft); border: 1px solid #e2d9f4; color: #7a4fd1; }
+html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185, 163, 239, 0.4); }
+.dg-chip--config { background: var(--surface-soft); border: 1px solid var(--line-2); color: var(--text-2); }
+.dg-chip--primary { border-width: 2px; }
+.dg-chip--wait { background: transparent; border-style: dashed; opacity: 0.75; }
+
+/* minimap：调度进度全景 + 视口指示（6px 裸条） */
+.dg-minimap-wrap {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  width: 6px;
+  z-index: 6;
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.dg-minimap-wrap canvas { display: block; width: 100%; height: 100%; }
+
+/* 图例（舞台内左下，浮动小面板，位于 live 控制行上方） */
+.dg-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.dg-legend--stage {
+  position: absolute;
+  left: 16px;
+  bottom: 44px;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: 5px 14px;
+  padding: 6px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+}
+.dg-legend__item { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-2); }
+.dg-legend__item i { width: 8px; height: 8px; border-radius: 3px; flex: 0 0 8px; }
+.dg-legend__done { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 3px; }
+.dg-legend__pending { background: transparent; border: 1px dashed var(--primary); border-radius: 3px; }
+.dg-legend__pulse { border-radius: 50%; background: var(--primary); animation: dg-live-pulse 1.1s ease-in-out infinite; }
+.dg-legend__gray { background: var(--surface-soft); border: 1px dashed var(--line-2); }
+.dg-legend__grow { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: 3px; }
+.dg-legend__move { background: var(--violet-soft); border: 1px solid #e2d9f4; border-radius: 3px; }
+.dg-legend__config { background: var(--surface-soft); border: 1px solid var(--line-2); border-radius: 3px; }
+
+/* 明细聚焦 chip（点击节点行联动） */
+.dg-focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 9px;
+  font-size: 10px;
+  font-family: ui-monospace, Menlo, monospace;
+  color: var(--primary);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+}
+
+.dg-focus-chip a { color: var(--muted); text-decoration: underline; cursor: pointer; }
+.dg-focus-chip a:hover { color: var(--primary); }
+
+/* 创建调度计划弹框表单 */
+.dg-plan-form { display: flex; flex-direction: column; gap: 14px; padding-top: 2px; }
+.dg-plan-form__desc { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--muted); }
+.dg-plan-form__field { display: flex; flex-direction: column; gap: 6px; }
+.dg-plan-form__field > span { font-size: 11px; color: var(--text-2); font-weight: 600; }
+.dg-plan-form__foot { display: flex; justify-content: flex-end; gap: 10px; padding-top: 2px; }
+
+/* 布局：主区（舞台 + 右轨）/ 底部两卡 */
+/* fill 布局：页面自身不滚，topbar 固定在上，主区吃满剩余高度（右轨内部滚动） */
+.page--fill.dg-page { display: flex; flex-direction: column; overflow: hidden; }
+.dg-main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 14px; align-items: stretch; flex: 1; min-height: 0; }
+.dg-rail { display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-y: auto; padding-right: 2px; }
+/* 右轨卡片内容自然撑高；仅明细列表内部滚动（条目多时），其余卡完整展示 */
+.dg-rail::-webkit-scrollbar { width: 4px; }
+.dg-rail::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
+@media (max-width: 1280px) {
+  .page--fill.dg-page { overflow: auto; height: auto !important; }
+  .dg-main { grid-template-columns: 1fr; }
+  .dg-rail { overflow: visible; }
+  .dg-stage { min-height: 420px; }
+}
+
+/* 右轨卡片 */
+.dg-card { background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; }
+.dg-card__head { display: flex; align-items: center; gap: 8px; padding: 10px 14px 8px; }
+.dg-card__head strong { font-size: 12px; font-weight: 650; }
+.dg-card__head > span { margin-left: auto; font-size: 10px; color: var(--muted); }
+.dg-card__tag { font-family: ui-monospace, Menlo, monospace; }
+.dg-card__body { padding: 0 14px 12px; }
+
+/* 计划卡 pills */
+.dg-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+.dg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  font-size: 10.5px;
+  border-radius: 6px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-2);
+  color: var(--text-2);
+}
+.dg-pill b { font-family: ui-monospace, Menlo, monospace; font-weight: 600; }
+.dg-pill--type { color: var(--primary); background: var(--accent-soft); border-color: var(--accent-line); font-weight: 600; }
+.dg-pill--source { color: var(--dg-cyan); background: var(--surface-soft); border-color: var(--line-2); }
+.dg-note-inline { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
+
+/* 分区动态 chips：色族与执行明细 ExecTypeBadge 同源；在途分区闪点（复刻 Badge processing 光环） */
+.dg-pdelta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 120px; overflow-y: auto; }
+.dg-pdelta::-webkit-scrollbar { width: 4px; }
+.dg-pdelta::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
+.dg-pdelta__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  font: 650 10px ui-monospace, Menlo, monospace;
+  border-radius: 5px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+.dg-pdelta__chip--grow { color: var(--primary); background: var(--accent-soft); border-color: var(--accent-line); }
+.dg-pdelta__chip--shrink { color: #c07b16; background: var(--orange-soft); border-color: #f3ddba; }
+.dg-pdelta__chip--move { color: #7a4fd1; background: var(--violet-soft); border-color: #e2d9f4; }
+.dg-pdelta__chip--config { color: var(--text-2); background: var(--surface-soft); border-color: var(--line-2); }
+html[data-theme='dark'] .dg-pdelta__chip--shrink { color: #e2a866; }
+html[data-theme='dark'] .dg-pdelta__chip--move { color: #b9a3ef; }
+
+.dg-pdelta__dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: dg-dot-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes dg-dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  50% { box-shadow: 0 0 0 4px transparent; opacity: 0.75; }
+}
+
+/* 步骤列表（实时状态） */
+.dg-steps { max-height: 280px; overflow: auto; padding: 2px 6px 6px; margin: 0 -6px; }
+.dg-steps::-webkit-scrollbar { width: 4px; }
+.dg-steps::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
+.dg-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+.dg-step--now { background: var(--accent-soft); border-color: var(--accent-line); }
+.dg-step__dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  border: 2px solid var(--primary);
+  background: transparent;
+}
+.dg-step--done .dg-step__dot { background: var(--primary); box-shadow: 0 0 7px var(--accent-line); }
+.dg-step--now .dg-step__dot { background: var(--panel); animation: dg-step-pulse 1s ease-in-out infinite; }
+@keyframes dg-step-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-line); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+.dg-step__order { font-family: ui-monospace, Menlo, monospace; font-size: 10.5px; color: var(--muted); min-width: 22px; }
+.dg-step__member { font-size: 11px; font-weight: 600; color: var(--text-2); }
+.dg-step__part { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 10px; color: var(--dg-cyan); }
+.dg-step__state { margin-left: auto; font-size: 10px; color: var(--muted); }
+.dg-step--done .dg-step__state { color: var(--primary); }
+.dg-step__part + .dg-step__state { margin-left: 0; }
+
+/* 检视器：固定高度，内容超出滚动 */
+.dg-inspect { font-size: 11.5px; }
+.dg-inspect__empty { margin: 2px 0 4px; font-size: 11px; color: var(--muted); }
+.dg-kv { display: flex; gap: 10px; padding: 3px 0; }
+.dg-kv b { flex: 0 0 88px; color: var(--muted); font-weight: 500; }
+.dg-kv span { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: var(--text-2); word-break: break-all; }
+.dg-kv__hl { color: var(--primary); }
+
+/* 上一次调度 chips */
+.dg-last__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.dg-last__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-2);
+}
+.dg-last__chip b { font-family: ui-monospace, Menlo, monospace; color: var(--primary); }
+.dg-last__empty { margin: 0; font-size: 11px; color: var(--muted); }
+
 
 @media (prefers-reduced-motion: reduce) {
-  .dispatch-cv-particle { display: none; }
+  .dg-live-badge, .dg-legend__pulse, .dg-pdelta__dot, .dg-step--now .dg-step__dot,
+  .dg-branch--live, .dg-particle__glow, .dg-chip--landing,
+  .dg-nrow--live .dg-nrow__rail, .dg-core-glow { animation: none; }
 }
-
-/* 调度中心视觉暗色：流线/轨道浅色字面值提亮，扩展槽绿色随语义提亮体系走 */
-html[data-theme='dark'] .dispatch-cv-links use { stroke: rgba(140, 165, 200, 0.45); }
-html[data-theme='dark'] .dispatch-cv-orbit { stroke: rgba(140, 165, 200, 0.4); }
-html[data-theme='dark'] .dispatch-cv-orbit--arc { stroke: #3b8bff; }
-html[data-theme='dark'] .dispatch-cv-pulse { stroke: #3b8bff; }
-html[data-theme='dark'] .dispatch-cv-chip--ext { color: var(--primary-dark); border-color: rgba(75, 157, 247, 0.45); }
-html[data-theme='dark'] .dispatch-cv-chip--ext .dispatch-cv-chip__icon { color: var(--primary-dark); }
