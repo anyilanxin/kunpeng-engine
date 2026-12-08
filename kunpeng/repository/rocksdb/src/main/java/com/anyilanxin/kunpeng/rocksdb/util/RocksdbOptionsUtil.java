@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.rocksdb.util;
 
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.ColumnFamilyConfiguration;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.CompressionAlgorithm;
+import com.anyilanxin.kunpeng.configuration.broker.rocksdb.KeyCommonPrefixOptimization;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import com.anyilanxin.kunpeng.kvstore.PredefinedColumnFamily;
 import com.anyilanxin.kunpeng.rocksdb.RocksDBMetricsBinder;
@@ -54,6 +55,16 @@ public class RocksdbOptionsUtil {
       case SNAPPY -> CompressionType.SNAPPY_COMPRESSION;
       case LZ4 -> CompressionType.LZ4_COMPRESSION;
       case ZSTD -> CompressionType.ZSTD_COMPRESSION;
+    };
+  }
+
+  /** 配置面公共 key 前缀存储档位映射为 RocksDB 枚举 */
+  private static org.rocksdb.OptimizeKeyCommonPrefix mapKeyCommonPrefix(
+      final KeyCommonPrefixOptimization optimization) {
+    return switch (optimization) {
+      case DISABLED -> org.rocksdb.OptimizeKeyCommonPrefix.kDisabled;
+      case IF_FAST_SEEK -> org.rocksdb.OptimizeKeyCommonPrefix.kIfFastSeek;
+      case ENABLED -> org.rocksdb.OptimizeKeyCommonPrefix.kEnabled;
     };
   }
 
@@ -214,7 +225,8 @@ public class RocksdbOptionsUtil {
                 * (1 - memtablePrefixFilterMemory));
 
     final var tableConfig =
-        createTableFormatConfig(blockCache, closeables, familyConfiguration.getBlockSize());
+        createTableFormatConfig(
+            blockCache, closeables, familyConfiguration.getBlockSize(), rocksDbConfiguration);
 
     if (rocksDbConfiguration.isSstPartitioningEnabled()) {
       columnFamilyOptions.setSstPartitionerFactory(
@@ -332,7 +344,10 @@ public class RocksdbOptionsUtil {
   }
 
   private static TableFormatConfig createTableFormatConfig(
-      final LRUCache blockCache, final List<AutoCloseable> closeables, final Long blockSize) {
+      final LRUCache blockCache,
+      final List<AutoCloseable> closeables,
+      final Long blockSize,
+      final RocksdbConfiguration rocksDbConfiguration) {
     final var filter = new BloomFilter(10, false);
     closeables.add(filter);
 
@@ -340,8 +355,12 @@ public class RocksdbOptionsUtil {
         .setBlockCache(blockCache)
         // 增大 block 大小可降低内存占用，但会增加读 IOPS；列族段可覆盖（默认 32KB）
         .setBlockSize(blockSize == null ? 32 * 1024L : blockSize)
-        // full 与 partitioned 过滤器在 format 5 下使用更高效的 bloom filter 实现
-        .setFormatVersion(5)
+        // fv8：数据/索引块公共用户 key 前缀只存一次（块更小、block cache 更省、Seek 更快；本引擎键高度
+        // 前缀化正中收益区）。注意前向不兼容：fv8 的 SST 仅 RocksDB 11.10+ 可读，回退 rocksdbjni 前需
+        // 降回该值并全量压实
+        .setFormatVersion(rocksDbConfiguration.getFormatVersion())
+        .setOptimizeKeyCommonPrefix(
+            mapKeyCommonPrefix(rocksDbConfiguration.getKeyCommonPrefixOptimization()))
         .setFilterPolicy(filter)
         // 缓存并 pin 索引和过滤器对 memtable 较多时保持读/seek 速度很重要，pin 住可确保它们
         // 不会被从 block cache 中淘汰
@@ -392,6 +411,13 @@ public class RocksdbOptionsUtil {
           "read_io_executor_threads",
           String.valueOf(rocksDbConfiguration.getReadIoExecutorThreads()));
     }
+    if (rocksDbConfiguration.getPeriodicCompactionPhaseRecoveryPercent() > 0) {
+      // 周期 compaction 多库错峰窗口（rocksdbjni >= 11.10 实验选项，无类型化 setter，经属性字符串通道传递）：
+      // 本引擎每 broker 持 N 个分区 DB，错峰摊开恢复期触发时间避免同机 IO 惊群
+      props.put(
+          "periodic_compaction_phase_recovery_percent",
+          String.valueOf(rocksDbConfiguration.getPeriodicCompactionPhaseRecoveryPercent()));
+    }
 
     final var dbOptions =
         DBOptions.getDBOptionsFromProps(props)
@@ -406,6 +432,10 @@ public class RocksdbOptionsUtil {
             // 文件删除后台化（抹平单线程分区 actor 的前台删除卡顿）与 SST 校验挪开库后台
             .setAvoidUnnecessaryBlockingIO(rocksDbConfiguration.isAvoidUnnecessaryBlockingIo())
             .setOpenFilesAsync(rocksDbConfiguration.isOpenFilesAsync())
+            // OPTIONS 提交号入 MANIFEST（rocksdbjni >= 11.13）：列族增删与配置快照单条 MANIFEST 记录提交，
+            // 崩溃后未提交的新 OPTIONS 被忽略，防"崩溃后读到不一致配置"
+            .setTrackOptionsFileNumberInManifest(
+                rocksDbConfiguration.isTrackOptionsFileNumberInManifest())
             // 开库提速：跳过开库时的统计更新。open_files_async 的硬性前置（RocksDB 开库约束
             // "open_files_async requires skip_stats_update_on_db_open = true"），统计开启时也不受影响（随后台收敛）
             .setSkipStatsUpdateOnDbOpen(true)

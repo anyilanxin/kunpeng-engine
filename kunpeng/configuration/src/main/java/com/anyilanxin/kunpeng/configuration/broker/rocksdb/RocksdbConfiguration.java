@@ -126,6 +126,36 @@ public final class RocksdbConfiguration {
   public static final double DEFAULT_READ_TRIGGERED_COMPACTION_THRESHOLD = 0.01;
 
   /**
+   * Block-based table 的 format version（全局键，作用于全部列族新写入的 SST）。默认 8（RocksDB 11.10 新格式）： 数据块与索引块把键的公共用户
+   * key 前缀只存一次，缩小块体积、降低 block cache 占用、加速 Seek——本引擎 key 高度前缀化（虚拟列族号 + correlationId 复合前缀）正中收益区。存量
+   * SST 不重写，只影响新文件。
+   *
+   * <p><b>前向不兼容</b>：format_version=8 的 SST 只能被 RocksDB 11.10+ 读取。回退 rocksdbjni
+   * 版本前，需先把本配置降回并全量压实，否则旧版本读不了升级后写入的文件。
+   */
+  public static final int DEFAULT_FORMAT_VERSION = 8;
+
+  /**
+   * 公共 key 前缀存储档位（全局键，format_version=8 的核心能力）。默认 {@link KeyCommonPrefixOptimization#IF_FAST_SEEK}：
+   * 索引形态支持快速 seek 时启用（本引擎 kHashSearch + kDataBlockBinaryAndHash 满足）。前向不兼容约束同 {@link
+   * #DEFAULT_FORMAT_VERSION}。
+   */
+  public static final KeyCommonPrefixOptimization DEFAULT_KEY_COMMON_PREFIX_OPTIMIZATION =
+      KeyCommonPrefixOptimization.IF_FAST_SEEK;
+
+  /**
+   * 默认开启（引擎最优值，RocksDB 默认 false）。OPTIONS 文件号经 MANIFEST 提交：列族创建/删除把配置快照与成员关系记入同一条 MANIFEST
+   * 记录，崩溃后未提交的新 OPTIONS 文件被忽略，消除"崩溃后读到不一致配置"一类故障（RocksDB 11.13 新增）。 普通开库仍使用调用方传入的 options，不依赖该快照。
+   */
+  public static final boolean DEFAULT_TRACK_OPTIONS_FILE_NUMBER_IN_MANIFEST = true;
+
+  /**
+   * 周期 compaction 触发时间的错峰窗口百分比（0~100，全局键）。默认 0（禁用）。本引擎每 broker 持有 N 个分区 DB 实例，同机多库的周期 compaction
+   * 同时触发会形成 IO 惊群——设置为 10~30 可把恢复期触发时间在库间摊开（RocksDB 11.10 实验选项，无类型化 setter，经属性字符串通道传递）。
+   */
+  public static final int DEFAULT_PERIODIC_COMPACTION_PHASE_RECOVERY_PERCENT = 0;
+
+  /**
    * 每物理列族独立配置段，键为列族名（default/local/global/history，其他名字在 rocksdb 模块开库时校验失败）。 默认空：所有列族走按用途的代码内默认调优。
    */
   private Map<String, ColumnFamilyConfiguration> columnFamilies = new HashMap<>();
@@ -169,6 +199,16 @@ public final class RocksdbConfiguration {
   private int minTombstonesForRangeConversion = DEFAULT_MIN_TOMBSTONES_FOR_RANGE_CONVERSION;
 
   private double readTriggeredCompactionThreshold = DEFAULT_READ_TRIGGERED_COMPACTION_THRESHOLD;
+
+  private int formatVersion = DEFAULT_FORMAT_VERSION;
+
+  private KeyCommonPrefixOptimization keyCommonPrefixOptimization =
+      DEFAULT_KEY_COMMON_PREFIX_OPTIMIZATION;
+
+  private boolean trackOptionsFileNumberInManifest = DEFAULT_TRACK_OPTIONS_FILE_NUMBER_IN_MANIFEST;
+
+  private int periodicCompactionPhaseRecoveryPercent =
+      DEFAULT_PERIODIC_COMPACTION_PHASE_RECOVERY_PERCENT;
 
   public RocksdbConfiguration() {}
 
@@ -335,6 +375,45 @@ public final class RocksdbConfiguration {
   public RocksdbConfiguration setReadTriggeredCompactionThreshold(
       final double readTriggeredCompactionThreshold) {
     this.readTriggeredCompactionThreshold = readTriggeredCompactionThreshold;
+    return this;
+  }
+
+  public int getFormatVersion() {
+    return formatVersion;
+  }
+
+  public RocksdbConfiguration setFormatVersion(final int formatVersion) {
+    this.formatVersion = formatVersion;
+    return this;
+  }
+
+  public KeyCommonPrefixOptimization getKeyCommonPrefixOptimization() {
+    return keyCommonPrefixOptimization;
+  }
+
+  public RocksdbConfiguration setKeyCommonPrefixOptimization(
+      final KeyCommonPrefixOptimization keyCommonPrefixOptimization) {
+    this.keyCommonPrefixOptimization = keyCommonPrefixOptimization;
+    return this;
+  }
+
+  public boolean isTrackOptionsFileNumberInManifest() {
+    return trackOptionsFileNumberInManifest;
+  }
+
+  public RocksdbConfiguration setTrackOptionsFileNumberInManifest(
+      final boolean trackOptionsFileNumberInManifest) {
+    this.trackOptionsFileNumberInManifest = trackOptionsFileNumberInManifest;
+    return this;
+  }
+
+  public int getPeriodicCompactionPhaseRecoveryPercent() {
+    return periodicCompactionPhaseRecoveryPercent;
+  }
+
+  public RocksdbConfiguration setPeriodicCompactionPhaseRecoveryPercent(
+      final int periodicCompactionPhaseRecoveryPercent) {
+    this.periodicCompactionPhaseRecoveryPercent = periodicCompactionPhaseRecoveryPercent;
     return this;
   }
 }

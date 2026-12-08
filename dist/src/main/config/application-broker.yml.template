@@ -176,6 +176,10 @@ kunpeng:
       read-io-executor-threads: 0             # 开库后台读并行度（0=自适应，与后台任务数同量级；正值覆盖，11.8.1+）
       min-tombstones-for-range-conversion: 8  # 连续点墓碑合并为范围墓碑阈值（8=启用；删除密集索引扫描提速）
       read-triggered-compaction-threshold: 0.01  # 热文件读触发 compaction 阈值（官方推荐起点；降热扫描读放大）
+      format-version: 8                      # SST 格式版本（8=公共 key 前缀只存一次：块更小 cache 更省 Seek 更快；SST 仅 11.10+ 可读，回退 jar 前需降回并全量压实）
+      key-common-prefix-optimization: IF_FAST_SEEK  # 前缀存储档位：DISABLED | IF_FAST_SEEK | ENABLED（默认=快速 seek 索引下启用）
+      track-options-file-number-in-manifest: true  # OPTIONS 提交号入 MANIFEST（崩溃后忽略未提交配置，11.13+）
+      periodic-compaction-phase-recovery-percent: 0  # 周期 compaction 多库错峰窗口 %（0=禁用；单机多分区库 IO 惊群时 10~30）
       access-metrics: NONE                   # 访问指标采集：NONE | FINE
       consistency-checks:
         enable-preconditions: false          # 前置条件校验

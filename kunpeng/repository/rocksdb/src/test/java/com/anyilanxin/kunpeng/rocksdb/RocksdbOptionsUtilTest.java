@@ -24,15 +24,21 @@ import com.anyilanxin.kunpeng.configuration.broker.rocksdb.CompressionAlgorithm;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import com.anyilanxin.kunpeng.kvstore.PredefinedColumnFamily;
 import com.anyilanxin.kunpeng.rocksdb.util.RocksdbOptionsUtil;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Properties;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.rocksdb.ColumnFamilyOptions;
 import org.rocksdb.CompressionType;
+import org.rocksdb.DBOptions;
+import org.rocksdb.Options;
 import org.rocksdb.RocksDB;
+import org.rocksdb.RocksDBException;
 
 /**
  * 每物理列族独立配置的 options 构建测试：零配置按用途默认、列族段逐字段覆盖、原生选项透传作用域、未知列族名
@@ -218,5 +224,46 @@ class RocksdbOptionsUtilTest {
     assertThat(cf(options, PredefinedColumnFamily.HISTORY_COLUMN_FAMILY)
             .minTombstonesForRangeConversion())
         .isEqualTo(12);
+  }
+
+  @Test
+  void manifestOptionsTrackingIsAppliedByDefault() {
+    final var options = prepare(new RocksdbConfiguration());
+
+    // OPTIONS 提交号入 MANIFEST 默认开启（引擎最优值）
+    assertThat(options.dbOptions().trackOptionsFileNumberInManifest()).isTrue();
+  }
+
+  @Test
+  void periodicCompactionPhaseRecoveryKeyIsAcceptedByNativeParser() {
+    // props 字符串通道的键兼容性守护：升级 rocksdbjni 后若该键被移除/改名，这里先炸（11.15.1 曾发生
+    // read_io_executor_threads 的同类 OPTIONS 兼容回归），而不是分区开库时炸
+    final var props = new Properties();
+    props.put("periodic_compaction_phase_recovery_percent", "30");
+    assertThat(DBOptions.getDBOptionsFromProps(props)).isNotNull();
+  }
+
+  @Test
+  void formatVersion8PrefixOptimizationOpenReadWriteSmoke(@TempDir final Path dbDir)
+      throws RocksDBException {
+    // 默认配置（format_version=8 + IF_FAST_SEEK 前缀存储 + kHashSearch）真实开库读写迭代，
+    // 守护 SST 格式与索引形态组合的前向变更
+    final var options = prepare(new RocksdbConfiguration());
+    final byte[] key = "prefix-key-1".getBytes(StandardCharsets.UTF_8);
+    final byte[] value = "value-1".getBytes(StandardCharsets.UTF_8);
+    try (var db =
+        RocksDB.open(
+            new Options(
+                options.dbOptions(),
+                cf(options, PredefinedColumnFamily.DEFAULT_COLUMN_FAMILY)),
+            dbDir.toString())) {
+      db.put(key, value);
+      assertThat(db.get(key)).isEqualTo(value);
+      try (var iterator = db.newIterator()) {
+        iterator.seekToFirst();
+        assertThat(iterator.isValid()).isTrue();
+        assertThat(iterator.key()).isEqualTo(key);
+      }
+    }
   }
 }
