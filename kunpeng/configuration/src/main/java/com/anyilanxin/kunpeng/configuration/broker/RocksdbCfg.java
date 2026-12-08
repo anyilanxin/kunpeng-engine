@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.configuration.broker;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.AccessMetricsConfiguration;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.ColumnFamilyCfg;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.ColumnFamilyConfiguration;
+import com.anyilanxin.kunpeng.configuration.broker.rocksdb.KeyCommonPrefixOptimization;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import java.util.HashMap;
 import java.util.Map;
@@ -110,6 +111,24 @@ public final class RocksdbCfg implements ConfigurationEntry {
   private double readTriggeredCompactionThreshold =
       RocksdbConfiguration.DEFAULT_READ_TRIGGERED_COMPACTION_THRESHOLD;
 
+  /**
+   * Block-based table 的 format version（全局键，作用于全部列族新 SST）。默认 8：公共 key 前缀只存一次，块更小、 block cache
+   * 更省、Seek 更快——本引擎键高度前缀化正中收益区。<b>注意</b>：fv8 的 SST 仅 RocksDB 11.10+ 可读，回退 rocksdbjni 前需降回并全量压实。
+   */
+  private int formatVersion = RocksdbConfiguration.DEFAULT_FORMAT_VERSION;
+
+  /** 公共 key 前缀存储档位：DISABLED | IF_FAST_SEEK | ENABLED。默认 IF_FAST_SEEK（kHashSearch 满足快速 seek 条件）。 */
+  private KeyCommonPrefixOptimization keyCommonPrefixOptimization =
+      RocksdbConfiguration.DEFAULT_KEY_COMMON_PREFIX_OPTIMIZATION;
+
+  /** OPTIONS 文件号经 MANIFEST 提交，崩溃后忽略未提交的新 OPTIONS（消除崩溃后配置不一致故障）。默认开启（引擎最优值）。 */
+  private boolean trackOptionsFileNumberInManifest =
+      RocksdbConfiguration.DEFAULT_TRACK_OPTIONS_FILE_NUMBER_IN_MANIFEST;
+
+  /** 周期 compaction 多库错峰窗口百分比（0~100）。默认 0（禁用）。单机多分区库的周期 compaction 同时触发形成 IO 惊群时设 10~30。 */
+  private int periodicCompactionPhaseRecoveryPercent =
+      RocksdbConfiguration.DEFAULT_PERIODIC_COMPACTION_PHASE_RECOVERY_PERCENT;
+
   @Override
   public void init(final BrokerCfg globalConfig, final String brokerBase) {
     if (columnFamilies == null) {
@@ -156,7 +175,11 @@ public final class RocksdbCfg implements ConfigurationEntry {
         .setOpenFilesAsync(openFilesAsync)
         .setReadIoExecutorThreads(readIoExecutorThreads)
         .setMinTombstonesForRangeConversion(minTombstonesForRangeConversion)
-        .setReadTriggeredCompactionThreshold(readTriggeredCompactionThreshold);
+        .setReadTriggeredCompactionThreshold(readTriggeredCompactionThreshold)
+        .setFormatVersion(formatVersion)
+        .setKeyCommonPrefixOptimization(keyCommonPrefixOptimization)
+        .setTrackOptionsFileNumberInManifest(trackOptionsFileNumberInManifest)
+        .setPeriodicCompactionPhaseRecoveryPercent(periodicCompactionPhaseRecoveryPercent);
   }
 
   /** 逐列族把 Spring 绑定层映射为 rocksdb 模块的 {@link ColumnFamilyConfiguration} */

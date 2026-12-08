@@ -119,7 +119,7 @@ public class JobServiceImpl extends ServiceImpl<JobMapper, JobEntity> implements
     }
     final var waitDeleteList = new ArrayList<Long>();
     entities.forEach(v -> waitDeleteList.add(v.getJobId()));
-    final var i = mapper.deleteBatchIds(waitDeleteList);
+    final var i = mapper.deleteByIds(waitDeleteList);
     if (i <= 0) {
       throw new AnYiResponseException(AnYiResultStatus.DATABASE_BASE_ERROR, "批量删除成功");
     }
