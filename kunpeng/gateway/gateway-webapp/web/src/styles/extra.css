@@ -2409,7 +2409,9 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
 /* 布局：主区（舞台 + 右轨）/ 底部两卡 */
 /* fill 布局：页面自身不滚，topbar 固定在上，主区吃满剩余高度（右轨内部滚动） */
 .page--fill.dg-page { display: flex; flex-direction: column; overflow: hidden; }
-.dg-main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; gap: 14px; align-items: stretch; flex: 1; min-height: 0; }
+/* grid 行高显式钉在容器高：右轨内容（检视器等）渲染变高时不得把行撑大——否则舞台 stretch 跟着变高，
+   核心面板/节点行位移（点击节点即触发的"左侧内容移动"根因）；右轨超出走内滚 */
+.dg-main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: minmax(0, 1fr); gap: 14px; align-items: stretch; flex: 1; min-height: 0; }
 .dg-rail { display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-y: auto; padding-right: 2px; }
 /* 右轨卡片内容自然撑高；仅明细列表内部滚动（条目多时），其余卡完整展示 */
 .dg-rail::-webkit-scrollbar { width: 4px; }

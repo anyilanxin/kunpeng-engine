@@ -160,7 +160,7 @@
             "kindPartitions": "調整分區數",
             "focusEmpty": "該節點暫無關聯執行",
             "coreTitle": "調度核心",
-            "stageSubNow": "即時拓撲 · 1 分鐘輪詢刷新",
+            "stageSubNow": "即時拓撲 · 調度事件即時刷新",
             "kindBalance": "再平衡",
             "pendingTag": "待落位",
             "planeBusiness": "業務調度",

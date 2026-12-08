@@ -160,7 +160,7 @@
             "kindPartitions": "Change partition count",
             "focusEmpty": "No executions for this node",
             "coreTitle": "Dispatch Core",
-            "stageSubNow": "Live topology · 60s polling",
+            "stageSubNow": "Live topology · event-driven refresh",
             "kindBalance": "Rebalance",
             "pendingTag": "pending",
             "planeBusiness": "Business",

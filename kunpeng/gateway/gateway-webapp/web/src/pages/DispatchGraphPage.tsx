@@ -216,7 +216,7 @@ interface NetGeo {
 
 export default function DispatchGraphPage() {
   const { t } = useTranslation();
-  const { data, error, refresh } = usePolling<DispatchVo>(() => api<DispatchVo>('/dispatch'), 60_000);
+  const { data, error, refresh } = usePolling<DispatchVo>(() => api<DispatchVo>('/dispatch'), 15_000);
   const { pageRef, fillHeight } = useFillHeight();
   const [plane, setPlane] = useState<DispatchPlane>('business');
   const [metaOpen, setMetaOpen] = useState(false);
@@ -389,10 +389,40 @@ export default function DispatchGraphPage() {
     });
     setViewH(list.clientHeight);
   }, []);
+  /* 舞台几何测量：除窗口 resize 外必须挂 ResizeObserver——fillHeight 是异步 setState，
+   *  首次测量可能落在 fill 生效前的自然文档流（列表在 SVG 下方、geo.listY 虚高几百 px），
+   *  之后 fill 重排若无重测，连线将永久锚在旧世界线（与节点卡脱节的根因）；RO 顺带覆盖
+   *  IAB 面板尺寸变化、侧栏滚动条出现等一切重排。rAF 合并防过渡帧与高频抖动 */
   useLayoutEffect(() => {
+    const net = netRef.current;
     measure();
     window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
+    let roRaf = 0;
+    const ro = new ResizeObserver(() => {
+      if (roRaf) {
+        return;
+      }
+      roRaf = requestAnimationFrame(() => {
+        roRaf = 0;
+        measure();
+      });
+    });
+    if (net) {
+      ro.observe(net);
+      if (coreSvgRef.current) {
+        ro.observe(coreSvgRef.current);
+      }
+      if (listRef.current) {
+        ro.observe(listRef.current);
+      }
+    }
+    return () => {
+      window.removeEventListener('resize', measure);
+      if (roRaf) {
+        cancelAnimationFrame(roRaf);
+      }
+      ro.disconnect();
+    };
   }, [measure, nodeCount > 0]);
 
   const onListScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
