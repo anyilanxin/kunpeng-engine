@@ -98,6 +98,7 @@ public class BusinessDispatchExecutionAcknowledgeProcessor
     if (value.getDispatchExecutionState() == DispatchExecutionState.FAILED) {
       // 成员执行失败不终止计划：注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
       LOGGER.info("\n\n----->收到失败 ack，安排延迟重试<-----\n{}\n", value);
+      writer.announceDispatch(value.getDispatchPlanId(), "STEP_FAILED", value.getExecutionOrder());
       scheduleExecutionRetry(record.getRequestId(), value);
       return;
     }
@@ -107,6 +108,7 @@ public class BusinessDispatchExecutionAcknowledgeProcessor
         BusinessDispatchPlanExecutionLifeCycle.SUCCEED,
         record.getRequestId(),
         value);
+    writer.announceDispatch(value.getDispatchPlanId(), "STEP", value.getExecutionOrder());
     if (value.getExecutionType() == PartitionExecutionType.LEAVE_SOURCE_TRANSFER) {
       // 修改元数据
       final byte[] planData = stored.getPlanData();

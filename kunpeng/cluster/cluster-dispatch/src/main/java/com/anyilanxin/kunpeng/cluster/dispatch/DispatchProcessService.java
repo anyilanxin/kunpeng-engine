@@ -23,6 +23,7 @@ import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiHand
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
+import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationService;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.cluster.config.ClusterAdminConfiguration;
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
@@ -137,6 +138,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   private final ClusterMembershipService membershipService;
   private final BrokerCfg brokerCfg;
   private final ClusterTopologyService clusterTopologyService;
+  private final ClusterCommunicationService communicationService;
 
   /** 注册定时任务健康上报（车道 actor 失败/恢复时回调）；由 broker 接线到分区健康面。 */
   public void setScheduledTasksHealthListener(final ScheduledTasksHealthListener listener) {
@@ -162,7 +164,9 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
       final ClusterMembershipService membershipService,
       final ClusterDispatchClient dispatchClient,
       final BrokerCfg brokerCfg,
-      final ClusterTopologyService clusterTopologyService) {
+      final ClusterTopologyService clusterTopologyService,
+      final ClusterCommunicationService communicationService) {
+    this.communicationService = communicationService;
     this.brokerCfg = brokerCfg;
     this.partitionSource = partitionSource;
     this.partitionId = partitionId;
@@ -268,7 +272,8 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
             membershipService,
             dispatchClient,
             brokerCfg,
-            clusterTopologyService);
+            clusterTopologyService,
+            new DispatchEventBroadcaster(communicationService, membershipService));
 
     bpmnEngine =
         new ClusterDispatchEngine(

@@ -20,6 +20,7 @@ import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.NODE_
 
 import com.anyilanxin.kunpeng.broker.client.admin.ClusterDispatchClient;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerResponse;
+import com.anyilanxin.kunpeng.broker.client.dispatch.DispatchEventSubjects;
 import com.anyilanxin.kunpeng.cluster.cluster.AtomixCluster;
 import com.anyilanxin.kunpeng.cluster.cluster.Member;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
@@ -41,6 +42,7 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceRec
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayConnectorRecord;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayInfo;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -76,6 +78,9 @@ public class WebappConsoleService {
   /** 集群事件流（replay 最新一条，后端 membership 变化实时推送前端刷新） */
   private final Sinks.Many<String> clusterEventSink = Sinks.many().replay().limit(1);
 
+  /** 调度事件流：管理分区广播的调度状态变化（fire-and-forget），前端 SSE 订阅触发准实时刷新 */
+  private final Sinks.Many<String> dispatchEventSink = Sinks.many().replay().limit(1);
+
   public WebappConsoleService(
       final ClusterTopologyService topologyService,
       final GatewayTopologyManager gatewayTopologyManager,
@@ -92,6 +97,18 @@ public class WebappConsoleService {
         .addListener(
             event ->
                 clusterEventSink.tryEmitNext("membership:" + event.type().name().toLowerCase()));
+    atomixCluster
+        .getCommunicationService()
+        .consume(
+            DispatchEventSubjects.EVENT,
+            bytes -> new String(bytes, StandardCharsets.UTF_8),
+            dispatchEventSink::tryEmitNext,
+            Runnable::run);
+  }
+
+  /** 调度事件 SSE 数据流（管理分区广播原样转发，载荷 = {planId,state,order,ts} 轻量 JSON） */
+  public Flux<String> dispatchEvents() {
+    return dispatchEventSink.asFlux();
   }
 
   /** 控制台快照模型：broker 节点权威清单（注册表=管理分区元数据）×实时可达性（membership）×分区归属（管理元数据，在线叠加拓扑 role/health/term） */
@@ -785,7 +802,8 @@ public class WebappConsoleService {
       long endTime,
       long dueDate,
       long remaining,
-      String planType) {
+      String planType,
+      String executionType) {
     static DispatchExecutionVo of(final BusinessDispatchPlanExecutionRecord record) {
       return new DispatchExecutionVo(
           record.getDispatchPlanExecutionId(),
@@ -797,7 +815,8 @@ public class WebappConsoleService {
           record.getDispatchEndTime(),
           record.getDueDate(),
           record.getDispatchRemaining(),
-          enumName(record.getDispatchPlanType()));
+          enumName(record.getDispatchPlanType()),
+          enumName(record.getExecutionType()));
     }
 
     static DispatchExecutionVo ofAdmin(
@@ -814,7 +833,8 @@ public class WebappConsoleService {
           record.getDispatchEndTime(),
           record.getDueDate(),
           -1L,
-          null);
+          null,
+          enumName(record.getExecutionType()));
     }
   }
 
