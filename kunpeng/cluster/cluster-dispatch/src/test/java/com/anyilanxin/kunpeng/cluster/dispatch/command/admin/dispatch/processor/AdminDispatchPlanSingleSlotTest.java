@@ -60,7 +60,7 @@ class AdminDispatchPlanSingleSlotTest {
     when(writer.getRepository()).thenReturn(repository);
     when(repository.adminRepository()).thenReturn(repositoryAdmin);
     when(repository.keyRepository()).thenReturn(mock());
-    when(repository.sourceRepository()).thenReturn(mock());
+    when(repository.resourceRepository()).thenReturn(mock());
     when(writer.getClusterTopologyService()).thenReturn(mock());
     when(writer.getAdminRaft()).thenReturn(mock(ManageRaftCfg.class));
     when(writer.getMembershipService()).thenReturn(mock());

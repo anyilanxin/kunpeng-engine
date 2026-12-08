@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.admin;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
 import com.anyilanxin.kunpeng.kvstore.TransactionContext;
 import com.anyilanxin.kunpeng.repository.admin.modules.admin.AdminRepository;
@@ -29,8 +29,8 @@ import com.anyilanxin.kunpeng.repository.admin.modules.key.KeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.MutableKeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.MutablePositionRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.PositionRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.MutableSourceRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.SourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.resource.MutableResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.resource.ResourceRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 
 /**
@@ -47,30 +47,30 @@ final class RocksdbAdminRepository
   private final MutableKeyRepository repositoryKey;
   private final MutablePositionRepository repositoryPosition;
   private final MutableDelayedRepository repositoryDelayed;
-  private final MutableSourceRepository repositorySource;
+  private final MutableResourceRepository repositoryResource;
   private final AdminRepositoryAppliers appliers;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
 
   public RocksdbAdminRepository(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final KvStore<AdminRepositoryColumnFamilies> db,
       final MeterRegistry meterRegistry) {
-    this(partitionSource, db, db.createTransactionContext(), meterRegistry);
+    this(partitionResources, db, db.createTransactionContext(), meterRegistry);
   }
 
   public RocksdbAdminRepository(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final KvStore<AdminRepositoryColumnFamilies> db,
       final TransactionContext transaction,
       final MeterRegistry meterRegistry) {
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.transaction = transaction;
     repositoryAdmin = new AdminRepository(db, transaction);
     repositoryBusiness = new BusinessRepository(db, transaction);
     repositoryKey = new KeyRepository(db, transaction);
     repositoryPosition = new PositionRepository(db, transaction);
     repositoryDelayed = new DelayedRepository(db, transaction);
-    repositorySource = new SourceRepository(db, transaction);
+    repositoryResource = new ResourceRepository(db, transaction);
     appliers = new RocksdbAdminRepositoryApplierAdmin(this);
   }
 
@@ -110,7 +110,7 @@ final class RocksdbAdminRepository
   }
 
   @Override
-  public MutableSourceRepository sourceRepository() {
-    return repositorySource;
+  public MutableResourceRepository resourceRepository() {
+    return repositoryResource;
   }
 }

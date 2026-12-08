@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.admin;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.eventlog.BatchEntryReader;
 import com.anyilanxin.kunpeng.eventlog.EventLog;
@@ -54,7 +54,7 @@ public class AdminRepositoryProcessService extends Actor implements RecordAvaila
   private MutableKeyRepository repositoryKey;
   private final AdminRecordMetadata metadata = new AdminRecordMetadata();
   private RepositoryTransaction currentTransaction;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final PartitionId partitionId;
   private final AdminRepositoryAppliers applier;
   private final AdminRepository repository;
@@ -66,7 +66,7 @@ public class AdminRepositoryProcessService extends Actor implements RecordAvaila
       final EventLog logStream,
       final AdminRepository repository,
       final PartitionId partitionId,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final MeterRegistry meterRegistry) {
     this.meterRegistry = meterRegistry;
     applier = repository.getAppliers();
@@ -75,7 +75,7 @@ public class AdminRepositoryProcessService extends Actor implements RecordAvaila
     this.repository = repository;
     context = repository.getContext();
     this.partitionId = partitionId;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
   }
 
   @Override

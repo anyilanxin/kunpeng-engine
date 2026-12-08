@@ -83,8 +83,8 @@ public class DistributeParallelBehavior {
     distributeRecord.setDistributeRecordValueType(record.getValueType());
     distributeRecord.setDistributeRecordId(record.getKey());
     distributeRecord.setDistributeId(record.getOperationReferenceKey());
-    // 摘除编号与索引列族的计账体系一致：目标列表存分区 id，ACK 必须回填分区 id（ getSourceId 是
-    // source 编号，两个体系错位会让 ackDistribute 永远摘不掉目标）
+    // 摘除编号与索引列族的计账体系一致：目标列表存分区 id，ACK 必须回填分区 id（ getResourceId 是
+    // resource 编号，两个体系错位会让 ackDistribute 永远摘不掉目标）
     distributeRecord.setCurrentDistributeIndex(writer.getPartitionId());
     commandSender.sendCommand(
         resourceId,
@@ -111,9 +111,9 @@ public class DistributeParallelBehavior {
   }
 
   public void distributeParallel(final DistributeParallelRecord record, final int partitionId) {
-    final int partitionSource = commandSender.getPartitionSource(partitionId);
+    final int partitionResourceId = commandSender.getPartitionResourceId(partitionId);
     commandSender.sendCommand(
-        partitionSource,
+        partitionResourceId,
         record.getDistributeRecordLifeCycle(),
         record.getDistributeRecordId(),
         record.getDistributeId(),
@@ -122,9 +122,9 @@ public class DistributeParallelBehavior {
 
   public void distributeParallelAfter(
       final DistributeParallelRecord record, final int partitionId) {
-    final int partitionSource = commandSender.getPartitionSource(partitionId);
+    final int partitionResourceId = commandSender.getPartitionResourceId(partitionId);
     commandSender.sendCommand(
-        partitionSource,
+        partitionResourceId,
         record.getFollowUpLifeCycle(),
         record.getDistributeRecordId(),
         record.getDistributeId(),

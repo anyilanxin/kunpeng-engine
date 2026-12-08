@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.business;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.BeanFactory;
@@ -29,23 +29,23 @@ import org.springframework.beans.factory.BeanFactory;
  */
 public final class RocksdbBusinessRepositoryFactory implements BusinessRepositoryFactory {
   private final KvStore<BusinessRepositoryColumnFamilies> db;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final BeanFactory beanFactory;
   private final MeterRegistry meterRegistry;
 
   public RocksdbBusinessRepositoryFactory(
       final KvStore<BusinessRepositoryColumnFamilies> db,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final BeanFactory beanFactory,
       final MeterRegistry meterRegistry) {
     this.db = db;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.beanFactory = beanFactory;
     this.meterRegistry = meterRegistry;
   }
 
   @Override
   public BusinessRepository create() {
-    return new RocksdbBusinessRepository(partitionSource, db, beanFactory, meterRegistry);
+    return new RocksdbBusinessRepository(partitionResources, db, beanFactory, meterRegistry);
   }
 }

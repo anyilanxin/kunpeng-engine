@@ -34,9 +34,9 @@ public interface DistributeSerialRecordValue extends RecordValue {
 
   DistributeSerialLifeCycle getLifeCycle();
 
-  List<Integer> getDistributeSourceId();
+  List<Integer> getDistributeResourceId();
 
-  int getCurrentDistributeSourceId();
+  int getCurrentDistributeResourceId();
 
   long getDistributeRecordId();
 

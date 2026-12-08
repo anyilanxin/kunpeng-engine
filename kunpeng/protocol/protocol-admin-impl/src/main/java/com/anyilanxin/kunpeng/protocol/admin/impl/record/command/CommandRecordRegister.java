@@ -23,10 +23,10 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.Busine
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.delayed.DelayedRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.NodeSourceMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.NodeSourceRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.NodeOrdinalMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.NodeOrdinalRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.RecordValueMapperRegister;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminClusterMetaLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchPlanExecutionLifeCycle;
@@ -35,10 +35,10 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessClu
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.delayed.DelayedLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceMetaLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceMetaLifeCycle;
 
 /**
  * 管理协议命令 Record 注册器。
@@ -62,9 +62,9 @@ public class CommandRecordRegister {
             BusinessDispatchPlanExecutionRecord::new)
         .register(BusinessDispatchPlanLifeCycle.NULL_VAL, BusinessDispatchPlanRecord::new)
         .register(DelayedLifeCycle.NULL_VAL, DelayedRecord::new)
-        .register(NodeSourceLifeCycle.NULL_VAL, NodeSourceRecord::new)
-        .register(NodeSourceMetaLifeCycle.NULL_VAL, NodeSourceMetaRecord::new)
-        .register(PartitionSourceLifeCycle.NULL_VAL, PartitionSourceRecord::new)
-        .register(PartitionSourceMetaLifeCycle.NULL_VAL, PartitionSourceMetaRecord::new);
+        .register(NodeOrdinalLifeCycle.NULL_VAL, NodeOrdinalRecord::new)
+        .register(NodeOrdinalMetaLifeCycle.NULL_VAL, NodeOrdinalMetaRecord::new)
+        .register(PartitionResourceLifeCycle.NULL_VAL, PartitionResourceRecord::new)
+        .register(PartitionResourceMetaLifeCycle.NULL_VAL, PartitionResourceMetaRecord::new);
   }
 }

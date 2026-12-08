@@ -115,8 +115,7 @@ public class MultiInstanceElementProcessor
     // 标记激活完成
     final ActivityInstanceRecord newInstanceRecord = activityContext.getValue();
     newInstanceRecord.setState(ActivityInstanceState.ACTIVE);
-    newInstanceRecord.setTaskId(
-        writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    newInstanceRecord.setTaskId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     newInstanceRecord.setLifeCycle(ActivityInstanceLifeCycle.ACTIVATED);
     writer.addEvent(
         newInstanceRecord.getActivityInstanceId(),

@@ -28,7 +28,7 @@ public interface PartitionBootstrapRecordValue extends PartitionExecutionRecordV
   /** 计划制定后该分区的完整最终拓扑元数据（全量成员），执行端据此落地分区元数据 */
   PartitionInfoMetaRecordValue getTargetMeta();
 
-  int getSourceId();
+  int getResourceId();
 
   /** 是否引导镜像：仅分区 1 之外的分区需要置位（从镜像数据引导，分区 1 空引导） */
   boolean isBootstrapSnapshot();

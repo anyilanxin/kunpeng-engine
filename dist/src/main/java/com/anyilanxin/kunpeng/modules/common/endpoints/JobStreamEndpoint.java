@@ -32,7 +32,7 @@ import org.springframework.stereotype.Component;
 /**
  * job 流注册观测 Actuator 端点（/actuator/jobstreams），输出两层订阅视图——
  *
- * <p>{@code connections} 为连接视图：本节点网关的连接明细，携带所属节点标识（memberId / address / nodeSourceId）与按 jobType
+ * <p>{@code connections} 为连接视图：本节点网关的连接明细，携带所属节点标识（memberId / address / nodeOrdinal）与按 jobType
  * 分组的订阅流（含 wire 快照不携带的容量、租户、变量偏好）。
  *
  * <p>{@code subscriptions} 为全量视图：broker 合并派发索引的同构镜像，每个 jobType
@@ -73,11 +73,11 @@ public class JobStreamEndpoint {
   public static GatewayView gatewayOf(final AtomixCluster atomixCluster, final GatewayJobHub hub) {
     final Member member = atomixCluster.getMembershipService().getLocalMember();
     return new GatewayView(
-        member.id().id(), member.address().toString(), nodeSourceId(member), connectionsOf(hub));
+        member.id().id(), member.address().toString(), nodeOrdinal(member), connectionsOf(hub));
   }
 
-  /** 节点 sourceId：读成员广播属性，未初始化或解析失败时返回 0 兜底 */
-  private static int nodeSourceId(final Member member) {
+  /** 节点序号：读成员广播属性，未初始化或解析失败时返回 0 */
+  private static int nodeOrdinal(final Member member) {
     final String value = member.properties().getProperty(NODE_SOURCE_PROPERTY_KEY);
     if (value == null) {
       return INITIAL_NODE_SOURCE;
@@ -113,9 +113,9 @@ public class JobStreamEndpoint {
   @JsonInclude(JsonInclude.Include.NON_NULL)
   public record JobStreamsView(GatewayView gateway, List<SubscriptionType> subscriptions) {}
 
-  /** 本网关连接视图：网关标识（成员 ID + 地址 + sourceId）+ 按 jobType 分组的连接列表 */
+  /** 本网关连接视图：网关标识（成员 ID + 地址 + 节点序号）+ 按 jobType 分组的连接列表 */
   public record GatewayView(
-      String memberId, String address, int nodeSourceId, List<ConnectionType> connections) {}
+      String memberId, String address, int nodeOrdinal, List<ConnectionType> connections) {}
 
   /** 连接视图：本网关该 jobType 下的连接会话列表 */
   public record ConnectionType(String jobType, List<ConnectionSession> sessions) {}

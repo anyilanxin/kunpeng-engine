@@ -39,7 +39,7 @@ public class SignalCorrelationApiProcessor
   final LogEventWriter writer;
   private final BpmnTransformer bpmnTransformer;
   private final ImmutableKeyGeneratorRepository keyGenerator;
-  private final int sourceId;
+  private final int resourceId;
   private final SignalDistributeCorrelateRecord correlateRecord;
   private final SignalCorrelationResponseRecord response = new SignalCorrelationResponseRecord();
 
@@ -49,7 +49,7 @@ public class SignalCorrelationApiProcessor
     final ImmutableBusinessRepository repository = writer.getRepository();
     keyGenerator = writer.getRepository().keyGeneratorRepository();
     bpmnTransformer = writer.getBpmnTransformer();
-    sourceId = writer.getSourceId();
+    resourceId = writer.getResourceId();
     correlateRecord = new SignalDistributeCorrelateRecord();
   }
 
@@ -60,7 +60,7 @@ public class SignalCorrelationApiProcessor
 
     correlateRecord
         .setSignalName(value.getSignalNameBuffer())
-        .setDistributeSignalSubscriptionId(writer.nextCurrentSourceKey())
+        .setDistributeSignalSubscriptionId(writer.nextResourceKey())
         .setVariables(value.getVariablesBuffer())
         .setTenantId(value.getTenantIdBuffer());
 

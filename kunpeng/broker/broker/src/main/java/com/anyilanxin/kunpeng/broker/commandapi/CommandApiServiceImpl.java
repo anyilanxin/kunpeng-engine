@@ -19,7 +19,7 @@ package com.anyilanxin.kunpeng.broker.commandapi;
 import com.anyilanxin.kunpeng.broker.client.business.commandapi.CommandApiHandle;
 import com.anyilanxin.kunpeng.broker.client.business.commandapi.CommandApiService;
 import com.anyilanxin.kunpeng.broker.monitoring.DiskSpaceUsageListener;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.configuration.broker.BrokerCfg;
 import com.anyilanxin.kunpeng.configuration.broker.FlowControlCfg;
@@ -82,13 +82,15 @@ public class CommandApiServiceImpl extends Actor
 
   @Override
   public ActorFuture<Void> registerHandlers(
-      final RaftPartitionSource partitionSource, final EventLog logStream) {
+      final RaftPartitionResources partitionResources, final EventLog logStream) {
     final var future = actor.<Void>createFuture();
     actor.run(
         () -> {
           final var logStreamWriter = logStream.newWriter();
           handle.registerHandlers(
-              partitionSource, logStreamWriter, buildBackpressureGate(partitionSource, logStream));
+              partitionResources,
+              logStreamWriter,
+              buildBackpressureGate(partitionResources, logStream));
           future.complete(null);
         });
     return future;
@@ -117,14 +119,14 @@ public class CommandApiServiceImpl extends Actor
    * transition 步骤晚绑定（commandapi 步骤先于 repository 步骤执行）。
    */
   private SinkBackpressureGate buildBackpressureGate(
-      final RaftPartitionSource partitionSource, final EventLog logStream) {
+      final RaftPartitionResources partitionResources, final EventLog logStream) {
     final FlowControlCfg flowControlCfg = brokerCfg == null ? null : brokerCfg.getFlowControl();
     final SinkBackpressureCfg sinkCfg = flowControlCfg == null ? null : flowControlCfg.getSink();
     if (sinkCfg == null || !sinkCfg.isEnabled()) {
       return null;
     }
     return new SinkBackpressureGate(
-        partitionSource.getPartitionId().id(),
+        partitionResources.getPartitionId().id(),
         logStream.getFlowControl()::lastWrittenPosition,
         sinkCfg.getRejectBacklog(),
         sinkCfg.getResumeBacklog(),
@@ -132,11 +134,11 @@ public class CommandApiServiceImpl extends Actor
   }
 
   @Override
-  public ActorFuture<Void> unregisterHandlers(final RaftPartitionSource partitionSource) {
+  public ActorFuture<Void> unregisterHandlers(final RaftPartitionResources partitionResources) {
     final var future = actor.<Void>createFuture();
     actor.run(
         () -> {
-          handle.unregisterHandlers(partitionSource);
+          handle.unregisterHandlers(partitionResources);
           future.complete(null);
         });
     return future;

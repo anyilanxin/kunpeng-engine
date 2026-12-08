@@ -14,7 +14,7 @@ package com.anyilanxin.kunpeng.protocol.admin.record.commandapi.admin.query;
 
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminClusterMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchPlanRecordValue;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceMetaRecordValue;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.common.RecordValue;
 import com.anyilanxin.kunpeng.protocol.common.api.ResponseRecordValue;
 
@@ -29,6 +29,6 @@ public interface AdminDispatchQueryResponseRecordValue extends RecordValue, Resp
 
   AdminClusterMetaRecordValue getClusterMeta();
 
-  /** 节点 source 注册表（权威节点清单：memberId + sourceId） */
-  NodeSourceMetaRecordValue getNodeSourceMeta();
+  /** 节点序号注册表（权威节点清单：memberId + nodeOrdinal） */
+  NodeOrdinalMetaRecordValue getNodeOrdinalMeta();
 }

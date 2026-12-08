@@ -94,7 +94,7 @@ class BatchTaskCreateExecutorProcessorTest {
     when(behavior.addSignBehavior()).thenReturn(addSignBehavior);
     when(writer.behavior()).thenReturn(behavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.nextCurrentSourceKey(PROCESS_INSTANCE_ID)).thenReturn(11L, 12L);
+    when(writer.nextResourceKey(PROCESS_INSTANCE_ID)).thenReturn(11L, 12L);
 
     final ActivityInstanceRecord originActivity =
         new ActivityInstanceRecord()

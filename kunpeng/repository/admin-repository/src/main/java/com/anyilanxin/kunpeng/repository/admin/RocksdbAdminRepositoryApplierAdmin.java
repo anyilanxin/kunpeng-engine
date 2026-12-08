@@ -23,7 +23,7 @@ import com.anyilanxin.kunpeng.protocol.common.RecordValue;
 import com.anyilanxin.kunpeng.repository.admin.modules.admin.applier.RepositoryAdminApplierRegister;
 import com.anyilanxin.kunpeng.repository.admin.modules.business.applier.RepositoryBusinessApplierRegister;
 import com.anyilanxin.kunpeng.repository.admin.modules.delayed.applier.RepositoryDelayedApplierRegister;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.applier.RepositorySourceApplierRegister;
+import com.anyilanxin.kunpeng.repository.admin.modules.resource.applier.RepositoryResourceApplierRegister;
 
 /**
  * RocksDB 管理面应用器集合实现：按 Record 类型分发应用器。
@@ -46,7 +46,7 @@ final class RocksdbAdminRepositoryApplierAdmin implements AdminRegisterRepositor
     RepositoryAdminApplierRegister.register(this, repository);
     RepositoryBusinessApplierRegister.register(this, repository);
     RepositoryDelayedApplierRegister.register(this, repository);
-    RepositorySourceApplierRegister.register(this, repository);
+    RepositoryResourceApplierRegister.register(this, repository);
   }
 
   @Override

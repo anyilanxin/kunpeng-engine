@@ -154,13 +154,13 @@ public final class ExecutionRecordFactory {
   }
 
   /** 分区数据合并记录（source 分区数据合并至 target 分区） */
-  public static PartitionLeaveSourceDataTransferRecord dataMerge(
+  public static PartitionLeaveResourceDataTransferRecord dataMerge(
       final long dispatchPlanId,
       final long dispatchPlanExecutionId,
       final String executionMemberId,
       final PartitionId source,
       final PartitionId target) {
-    return new PartitionLeaveSourceDataTransferRecord()
+    return new PartitionLeaveResourceDataTransferRecord()
         .fromPartitionId(source)
         .setTargetPartitionGroup(target.group())
         .setTargetPartitionId(target.id())
@@ -172,16 +172,16 @@ public final class ExecutionRecordFactory {
   }
 
   /**
-   * 分区数据源转移记录（source 分区来源标识转移至 target 分区），分区移除时在数据合并明细之后追加， 执行端据此将 source 分区的来源标识（sourceId
-   * 与代理来源集合）转移登记到 target 分区名下。
+   * 分区资源标识转移记录（source 分区资源标识符转移至 target 分区），分区移除时在数据合并明细之后追加， 执行端据此将 source 分区的资源标识符（resourceId
+   * 与代理资源集合）转移登记到 target 分区名下。
    */
-  public static PartitionLeaveSourceTransferRecord sourceTransfer(
+  public static PartitionLeaveResourceTransferRecord resourceTransfer(
       final long dispatchPlanId,
       final long dispatchPlanExecutionId,
       final String executionMemberId,
       final PartitionId target,
       final PartitionId source) {
-    return new PartitionLeaveSourceTransferRecord()
+    return new PartitionLeaveResourceTransferRecord()
         .fromPartitionId(target)
         .setSourceFromPartitionId(source)
         .setExecutionType(PartitionExecutionType.LEAVE_SOURCE_TRANSFER)

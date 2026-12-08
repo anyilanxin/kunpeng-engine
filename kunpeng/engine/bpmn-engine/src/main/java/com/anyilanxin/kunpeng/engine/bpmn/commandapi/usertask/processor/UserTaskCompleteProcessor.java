@@ -51,7 +51,7 @@ public class UserTaskCompleteProcessor
   private final LogEventWriter writer;
   private final BpmnTransformer bpmnTransformer;
   private final ImmutableKeyGeneratorRepository keyGenerator;
-  private final int sourceId;
+  private final int resourceId;
   private final VariableBehavior variableBehavior;
   private final ImmutableActivityInstanceRepository activityInstance;
   private final ImmutableUserTaskRepository userTask;
@@ -65,7 +65,7 @@ public class UserTaskCompleteProcessor
     keyGenerator = writer.getRepository().keyGeneratorRepository();
     userTask = writer.getRepository().userTaskRepository();
     bpmnTransformer = writer.getBpmnTransformer();
-    sourceId = writer.getSourceId();
+    resourceId = writer.getResourceId();
     variableBehavior = writer.behavior().variableBehavior();
     authorization = new AuthorizationHandler(writer);
     addSignBehavior = writer.behavior().addSignBehavior();

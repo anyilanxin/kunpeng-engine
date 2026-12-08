@@ -29,36 +29,36 @@ import java.util.Set;
  */
 public class PartitionInfoMetadata {
   private final PartitionMetadata metadata;
-  private final Set<Integer> agentSourceIds;
-  private final int sourceId;
+  private final Set<Integer> proxiedResourceIds;
+  private final int resourceId;
 
-  public PartitionInfoMetadata(final PartitionMetadata metadata, final int sourceId) {
+  public PartitionInfoMetadata(final PartitionMetadata metadata, final int resourceId) {
     this.metadata = metadata;
-    this.sourceId = sourceId;
-    agentSourceIds = new HashSet<>();
+    this.resourceId = resourceId;
+    proxiedResourceIds = new HashSet<>();
   }
 
   public PartitionMetadata getMetadata() {
     return metadata;
   }
 
-  public Set<Integer> getAgentSourceIds() {
-    return agentSourceIds;
+  public Set<Integer> getProxiedResourceIds() {
+    return proxiedResourceIds;
   }
 
-  public int getSourceId() {
-    return sourceId;
+  public int getResourceId() {
+    return resourceId;
   }
 
-  public PartitionInfoMetadata addAgentSourceId(final int agentSourceId) {
-    agentSourceIds.add(agentSourceId);
+  public PartitionInfoMetadata addProxiedResourceId(final int proxiedResourceId) {
+    proxiedResourceIds.add(proxiedResourceId);
     return this;
   }
 
-  public PartitionInfoMetadata addAgentSourceIds(final Set<Integer> agentSourceIds) {
-    this.agentSourceIds.clear();
-    if (agentSourceIds != null && !agentSourceIds.isEmpty()) {
-      this.agentSourceIds.addAll(agentSourceIds);
+  public PartitionInfoMetadata addProxiedResourceIds(final Set<Integer> proxiedResourceIds) {
+    this.proxiedResourceIds.clear();
+    if (proxiedResourceIds != null && !proxiedResourceIds.isEmpty()) {
+      this.proxiedResourceIds.addAll(proxiedResourceIds);
     }
     return this;
   }

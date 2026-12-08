@@ -64,7 +64,7 @@ public class BatchBehavior {
       final long operationReference,
       final long batchOperationReference) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
-    batchRecord.setBatchId(writer.nextCurrentSourceKey(value.getProcessInstanceId()));
+    batchRecord.setBatchId(writer.nextResourceKey(value.getProcessInstanceId()));
     batchRecord.setRequestId(requestId);
 
     batchRecord.setBatchValueType(ValueType.PROCESS_INSTANCE);
@@ -88,7 +88,7 @@ public class BatchBehavior {
   public void createActivityTerminatedBatch(
       final ActivityContent activityContext, final ActivityInstanceLifeCycle lifeCycle) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
-    batchRecord.setBatchId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    batchRecord.setBatchId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     batchRecord.setRequestId(activityContext.getRequestId());
 
     batchRecord.setBatchValueType(ValueType.ACTIVITY);
@@ -117,7 +117,7 @@ public class BatchBehavior {
       final ValueLifeCycle batchAfterLifeCycle) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
     batchRecord.setBatchId(
-        writer.nextCurrentSourceKey(batchAfterActivityInstanceRecord.getProcessInstanceId()));
+        writer.nextResourceKey(batchAfterActivityInstanceRecord.getProcessInstanceId()));
     batchRecord.setRequestId(requestId);
 
     batchRecord.setBatchValueType(ValueType.ACTIVITY);
@@ -144,7 +144,7 @@ public class BatchBehavior {
    */
   public void createMiCreateBatch(final ActivityContent activityContext) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
-    batchRecord.setBatchId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    batchRecord.setBatchId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     batchRecord.setRequestId(activityContext.getRequestId());
 
     batchRecord.setBatchValueType(ValueType.ACTIVITY);
@@ -166,7 +166,7 @@ public class BatchBehavior {
    */
   public void createAdHocActivateBatch(final ActivityContent activityContext) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
-    batchRecord.setBatchId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    batchRecord.setBatchId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     batchRecord.setRequestId(activityContext.getRequestId());
 
     batchRecord.setBatchValueType(ValueType.ACTIVITY);
@@ -185,7 +185,7 @@ public class BatchBehavior {
   /** 并行加签创建批：前/后加签并行展开挂载（名单载体按相位：BEFORE=父任务行名单、AFTER=活动实例变量）， 执行器每轮创建一个加签任务并自排，无 batchAfter。 */
   public void createTaskCreateBatch(final ActivityContent activityContext) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
-    batchRecord.setBatchId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    batchRecord.setBatchId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     batchRecord.setRequestId(activityContext.getRequestId());
 
     batchRecord.setBatchValueType(ValueType.ACTIVITY);
@@ -207,7 +207,7 @@ public class BatchBehavior {
    */
   public void createTaskTerminateBatch(final ActivityContent activityContext) {
     final ProcessInstanceBatchRecord batchRecord = new ProcessInstanceBatchRecord();
-    batchRecord.setBatchId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    batchRecord.setBatchId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     batchRecord.setRequestId(activityContext.getRequestId());
 
     batchRecord.setBatchValueType(ValueType.USER_TASK);

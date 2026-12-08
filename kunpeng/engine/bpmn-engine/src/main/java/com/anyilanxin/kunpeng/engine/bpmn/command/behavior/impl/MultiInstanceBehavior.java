@@ -160,7 +160,7 @@ public class MultiInstanceBehavior {
       final String elementVariable,
       final String elementVariableValue) {
     final ActivityInstanceRecord copy = parentContent.copy();
-    copy.setActivityInstanceId(writer.nextCurrentSourceKey(parentContent.getProcessInstanceId()));
+    copy.setActivityInstanceId(writer.nextResourceKey(parentContent.getProcessInstanceId()));
     copy.setParentActivityInstanceId(parentContent.getActivityInstanceId());
     copy.setFeedBackParentActivityInstanceId(parentContent.getActivityInstanceId());
     copy.setStartActivityInstanceId(parentContent.getActivityInstanceId());

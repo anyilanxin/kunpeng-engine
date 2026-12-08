@@ -91,8 +91,8 @@ class BpmnUserTaskAddSignCompletedTest {
     when(writer.behavior()).thenReturn(behavior);
     when(behavior.batchBehavior()).thenReturn(batchBehavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.getSourceId()).thenReturn(0);
-    when(writer.nextCurrentSourceKey(PROCESS_INSTANCE_ID)).thenReturn(12L, 13L);
+    when(writer.getResourceId()).thenReturn(0);
+    when(writer.nextResourceKey(PROCESS_INSTANCE_ID)).thenReturn(12L, 13L);
 
     originTask =
         new UserTaskRecord()

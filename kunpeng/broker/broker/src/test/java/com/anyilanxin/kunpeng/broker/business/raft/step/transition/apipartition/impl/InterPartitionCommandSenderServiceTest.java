@@ -71,7 +71,7 @@ import org.mockito.verification.VerificationMode;
 class InterPartitionCommandSenderServiceTest {
   private static final PartitionId PARTITION = PartitionId.from("business", 1);
   private static final String SUBJECT = INNER_PARTITION_TOPIC_PREFIX + PARTITION;
-  private static final int SOURCE_ID = 3;
+  private static final int RESOURCE_ID = 3;
   private static final MemberId LEADER = MemberId.from("leader");
   private static final MemberId FORMER_LEADER = MemberId.from("former-leader");
   private static final MemberId NEW_LEADER = MemberId.from("new-leader");
@@ -94,7 +94,7 @@ class InterPartitionCommandSenderServiceTest {
 
   @BeforeEach
   void setUp() throws Exception {
-    when(topologyService.getPartitionBySourceId(SOURCE_ID)).thenReturn(PARTITION);
+    when(topologyService.getPartitionByResourceId(RESOURCE_ID)).thenReturn(PARTITION);
     when(topologyService.getPartitionLeader(PARTITION)).thenReturn(LEADER);
     scheduler = ActorScheduler.newDefaultActorScheduler();
     scheduler.start();
@@ -115,7 +115,7 @@ class InterPartitionCommandSenderServiceTest {
         .thenReturn(new AppendResult.Appended(1L, 1L));
     final var appendedEntries = ArgumentCaptor.forClass(AppendEntry.class);
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, 7L, -1L, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, 7L, -1L, command());
 
     verify(logStreamWriter, timeout(10_000).atLeastOnce())
         .tryAppend(eq(WriteContext.INTER_PARTITION), appendedEntries.capture());
@@ -134,7 +134,7 @@ class InterPartitionCommandSenderServiceTest {
         .thenReturn(new AppendResult.Appended(2L, 2L));
     final var messages = ArgumentCaptor.forClass(byte[].class);
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
 
     verify(communicationService, timeout(10_000).times(2))
         .send(eq(SUBJECT), messages.capture(), any(), any(), eq(LEADER), any(Duration.class));
@@ -150,7 +150,7 @@ class InterPartitionCommandSenderServiceTest {
     // 等接收器把"无磁盘空间"标记处理完，首次尝试才会因它被拒
     receiver.submit(() -> {}).get(10, TimeUnit.SECONDS);
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
 
     // 没有磁盘空间的接收方不写日志，但明确答复拒收：发送端据此重发
     verifySentTo(LEADER, timeout(10_000).times(2));
@@ -168,7 +168,7 @@ class InterPartitionCommandSenderServiceTest {
     // 首次尝试打给了已退位的旧 leader，重发时拓扑已指向新 leader
     when(topologyService.getPartitionLeader(PARTITION)).thenReturn(FORMER_LEADER, NEW_LEADER);
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
 
     verifySentTo(NEW_LEADER, timeout(10_000).times(1));
     verifySentTo(FORMER_LEADER, times(1));
@@ -181,7 +181,7 @@ class InterPartitionCommandSenderServiceTest {
         .send(anyString(), any(), any(), any(), any(), any());
     when(topologyService.getPartitionLeader(PARTITION)).thenReturn(null).thenReturn(LEADER);
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
 
     verifySentTo(LEADER, timeout(10_000).times(1));
   }
@@ -192,7 +192,7 @@ class InterPartitionCommandSenderServiceTest {
         .when(communicationService)
         .send(anyString(), any(), any(), any(), any(), any());
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
 
     verifySentTo(LEADER, after(NO_RESEND_WINDOW_MILLIS).times(1));
   }
@@ -204,7 +204,7 @@ class InterPartitionCommandSenderServiceTest {
         .when(communicationService)
         .send(anyString(), any(), any(), any(), any(), any());
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
 
     verifySentTo(LEADER, after(NO_RESEND_WINDOW_MILLIS).times(1));
   }
@@ -217,7 +217,7 @@ class InterPartitionCommandSenderServiceTest {
         .send(anyString(), any(), any(), any(), any(), any());
 
     for (int i = 0; i <= MAX_PENDING_COMMANDS; i++) {
-      sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+      sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
     }
     // 等发送器把 MAX_PENDING_COMMANDS + 1 条命令都处理完
     sender.submit(() -> {}).get(10, TimeUnit.SECONDS);
@@ -231,7 +231,7 @@ class InterPartitionCommandSenderServiceTest {
         .when(communicationService)
         .send(anyString(), any(), any(), any(), any(), any());
 
-    sender.sendCommand(SOURCE_ID, LIFE_CYCLE, command());
+    sender.sendCommand(RESOURCE_ID, LIFE_CYCLE, command());
     verifySentTo(LEADER, timeout(10_000).times(1));
 
     sender.closeAsync().get(10, TimeUnit.SECONDS);
@@ -333,6 +333,6 @@ class InterPartitionCommandSenderServiceTest {
     return new DistributeSerialRecord()
         .setDistributeId(42L)
         .setDistributeRecordId(43L)
-        .setCurrentDistributeSourceId(1);
+        .setCurrentDistributeResourceId(1);
   }
 }

@@ -61,13 +61,13 @@ public interface ClusterTopologyService {
   /** 登记拓扑变化监听：视图每次重建（成员增删或元数据变化）后调用一次，运行在拓扑服务自己的线程上，监听方须自行切回自己的线程。 */
   void addTopologyChangeListener(Runnable listener);
 
-  IntHashSet getActivitySourceIds();
+  IntHashSet getActivityResourceIds();
 
   IntHashSet getActivityPartitionIds();
 
-  PartitionId getPartitionBySourceId(final int sourceId);
+  PartitionId getPartitionByResourceId(final int resourceId);
 
-  int getPartitionSource(PartitionId partitionId);
+  int getPartitionResourceId(PartitionId partitionId);
 
   /**
    * 分区冻结通告（建议层）：以分区 Leader 条目的冻结标记为准（FREEZE/RESUME 明细在 Leader 上执行并标记广播）。 仅供路由规避与 fail-fast；正确性由分区

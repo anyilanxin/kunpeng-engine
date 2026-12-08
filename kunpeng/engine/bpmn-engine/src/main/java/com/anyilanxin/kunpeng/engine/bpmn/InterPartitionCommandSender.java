@@ -59,9 +59,9 @@ public interface InterPartitionCommandSender {
       final Long operationReference,
       final UnifiedRecordValue command);
 
-  IntHashSet getActivitySourceIds();
+  IntHashSet getActivityResourceIds();
 
   IntHashSet getActivityPartitionIds();
 
-  int getPartitionSource(final int partitionId);
+  int getPartitionResourceId(final int partitionId);
 }

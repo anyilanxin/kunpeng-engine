@@ -20,7 +20,7 @@ import com.anyilanxin.kunpeng.broker.admin.raft.AdminRaftSnapshotProvider;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.logstorage.AdminRaftEventStore;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiService;
 import com.anyilanxin.kunpeng.broker.leaderbalance.LeaderBalanceService;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionContent;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
@@ -64,7 +64,7 @@ public class AdminTransitionContent implements TransitionContent {
   private final ClusterDispatchClient dispatchClient;
   private final ClusterTopologyService clusterTopologyService;
   private final ClusterCommunicationService communicationService;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
 
   private long currentTerm;
   private RaftServer.Role currentRole;
@@ -78,7 +78,7 @@ public class AdminTransitionContent implements TransitionContent {
   private ConcurrencyControl concurrencyControl;
 
   public AdminTransitionContent(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final ClusterMetaStore clusterMetaStore,
       final AdminRaftSnapshotProvider snapshotProvider,
       final MeterRegistry meterRegistry,
@@ -93,7 +93,7 @@ public class AdminTransitionContent implements TransitionContent {
       final ClusterTopologyService clusterTopologyService,
       final ClusterCommunicationService communicationService) {
     this.clock = clock;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.dispatchClient = dispatchClient;
     this.membershipService = membershipService;
     this.clusterTopologyService = clusterTopologyService;
@@ -251,8 +251,8 @@ public class AdminTransitionContent implements TransitionContent {
     return dispatchClient;
   }
 
-  public RaftPartitionSource getPartitionSource() {
-    return partitionSource;
+  public RaftPartitionResources getPartitionResources() {
+    return partitionResources;
   }
 
   public ClusterTopologyService getClusterTopologyService() {

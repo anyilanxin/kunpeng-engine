@@ -21,10 +21,10 @@ import com.anyilanxin.kunpeng.repository.admin.modules.business.ImmutableBusines
 import com.anyilanxin.kunpeng.repository.admin.modules.delayed.ImmutableDelayedRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.ImmutablePositionRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.ImmutableSourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
 
 /**
- * 管理面只读仓储接口：source 等模块的查询能力聚合。
+ * 管理面只读仓储接口：resource 等模块的查询能力聚合。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -41,5 +41,5 @@ public interface AdminImmutableRepository {
 
   ImmutablePositionRepository positionRepository();
 
-  ImmutableSourceRepository sourceRepository();
+  ImmutableResourceRepository resourceRepository();
 }

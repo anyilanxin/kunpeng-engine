@@ -16,13 +16,13 @@
  */
 package com.anyilanxin.kunpeng.broker.topology;
 
-import static com.anyilanxin.kunpeng.cluster.config.BusinessSourceMetaUtils.getSourceMeta;
+import static com.anyilanxin.kunpeng.cluster.config.BusinessResourceMetaUtils.getResourceMeta;
 
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.Member;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.config.ClusterConfigLoggers;
-import com.anyilanxin.kunpeng.cluster.config.PartitionSourceMeta;
+import com.anyilanxin.kunpeng.cluster.config.PartitionResourceMeta;
 import com.anyilanxin.kunpeng.cluster.config.topology.PartitionHealth;
 import com.anyilanxin.kunpeng.cluster.config.topology.PartitionMemberInfo;
 import com.anyilanxin.kunpeng.cluster.config.topology.PartitionRole;
@@ -40,7 +40,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 
 /**
- * 拓扑管理服务实现：只做本节点侧——监听分区角色/健康/source 变化，把构造注入的进程唯一 {@link BrokerInfo} 实例写入本地成员属性，传播由 SWIM
+ * 拓扑管理服务实现：只做本节点侧——监听分区角色/健康/资源变化，把构造注入的进程唯一 {@link BrokerInfo} 实例写入本地成员属性，传播由 SWIM
  * 底层自行决定。端口等其他子系统数据由其直接 set
  * 该实例（本类是成员属性的唯一写入者）。不做集群收集；集群侧解析汇总由拓扑收集服务（DefaultClusterTopologyService）承担。
  *
@@ -62,8 +62,8 @@ public final class TopologyManagerImpl extends Actor implements TopologyManager 
   /** 本成员的分区拓扑视图模型（本地状态收集的事实源，实体分区条目由其派生） */
   private final SwimPartitionMemberInfo swimPartitionMemberInfo = new SwimPartitionMemberInfo();
 
-  /** 各分区最新 source 元数据（busimeta 安装后写入；写入与读取均经 actor 线程） */
-  private final Map<PartitionId, PartitionSourceMeta> partitionSourceMetas =
+  /** 各分区最新资源元数据（busimeta 安装后写入；写入与读取均经 actor 线程） */
+  private final Map<PartitionId, PartitionResourceMeta> partitionResourceMetas =
       new ConcurrentHashMap<>();
 
   /** 冻结起始时刻（数据手术时长 gauge 的事实源）：标记时写入、恢复时移除；gauge 轮询并发读 */
@@ -178,9 +178,9 @@ public final class TopologyManagerImpl extends Actor implements TopologyManager 
     actor.submit(this::publishBroadcastInternal);
   }
 
-  /** 刷新本成员各分区 source 信息后，把视图重建为实体分区条目并写入 member property（端口等字段留在实例上不动） */
+  /** 刷新本成员各分区资源信息后，把视图重建为实体分区条目并写入 member property（端口等字段留在实例上不动） */
   private void publishBroadcastInternal() {
-    refreshPartitionSourceInfo();
+    refreshPartitionResourceInfo();
     localBroker.getPartitions().clear();
     for (final PartitionMemberInfo info : swimPartitionMemberInfo.getInfos()) {
       localBroker.addPartition(toEntry(info));
@@ -196,10 +196,11 @@ public final class TopologyManagerImpl extends Actor implements TopologyManager 
     entry.role = roleToWire(info.getRole());
     entry.health = healthToWire(info.getHealth());
     entry.term = info.getTerm();
-    entry.sourceId = info.getSourceId();
+    entry.resourceId = info.getResourceId();
     entry.frozen = info.isFrozen();
-    entry.agentSourceIds =
-        List.copyOf(info.getAgentSourceIds() == null ? List.of() : info.getAgentSourceIds());
+    entry.proxiedResourceIds =
+        List.copyOf(
+            info.getProxiedResourceIds() == null ? List.of() : info.getProxiedResourceIds());
     return entry;
   }
 
@@ -215,15 +216,15 @@ public final class TopologyManagerImpl extends Actor implements TopologyManager 
     return com.anyilanxin.kunpeng.protocol.common.member.PartitionHealth.valueOf(health.name());
   }
 
-  /** 从 busimeta 缓存读取本成员各分区的 sourceId 与 agentSourceIds；未安装元数据的分区保留现值 */
-  private void refreshPartitionSourceInfo() {
+  /** 从 busimeta 缓存读取本成员各分区的 resourceId 与 proxiedResourceIds；未安装元数据的分区保留现值 */
+  private void refreshPartitionResourceInfo() {
     for (final PartitionMemberInfo info : swimPartitionMemberInfo.getInfos()) {
-      final PartitionSourceMeta sourceMeta = partitionSourceMetas.get(info.getPartitionId());
-      if (sourceMeta == null) {
+      final PartitionResourceMeta resourceMeta = partitionResourceMetas.get(info.getPartitionId());
+      if (resourceMeta == null) {
         continue;
       }
-      info.setSourceId(sourceMeta.sourceId());
-      info.setAgentSourceIds(Set.copyOf(sourceMeta.agentSourceIds()));
+      info.setResourceId(resourceMeta.resourceId());
+      info.setProxiedResourceIds(Set.copyOf(resourceMeta.proxiedResourceIds()));
     }
   }
 
@@ -235,12 +236,12 @@ public final class TopologyManagerImpl extends Actor implements TopologyManager 
       final RaftServer.Role role) {
     actor.submit(
         () -> {
-          // 旧元数据即将失效：注销该分区在广播中的 source 信息
-          partitionSourceMetas.remove(partitionId);
+          // 旧元数据即将失效：注销该分区在广播中的资源信息
+          partitionResourceMetas.remove(partitionId);
           final PartitionMemberInfo info = swimPartitionMemberInfo.getInfoMap().get(partitionId);
           if (info != null) {
-            info.setSourceId(-1);
-            info.setAgentSourceIds(Set.of());
+            info.setResourceId(-1);
+            info.setProxiedResourceIds(Set.of());
           }
         });
   }
@@ -253,8 +254,8 @@ public final class TopologyManagerImpl extends Actor implements TopologyManager 
       final RaftServer.Role role) {
     actor.submit(
         () -> {
-          // 读取最新 source 元数据并写入实体属性
-          partitionSourceMetas.put(partitionId, getSourceMeta(entries));
+          // 读取最新资源元数据并写入实体属性
+          partitionResourceMetas.put(partitionId, getResourceMeta(entries));
           publishBroadcastInternal();
         });
   }

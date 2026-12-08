@@ -65,7 +65,7 @@ public class JobBehavior {
     }
     final JobProperty jobProperty = jobPropertyResult.get();
     final JobRecord jobRecord = new JobRecord();
-    jobRecord.setJobId(writer.nextCurrentSourceKey(instanceRecord.getProcessInstanceId()));
+    jobRecord.setJobId(writer.nextResourceKey(instanceRecord.getProcessInstanceId()));
     jobRecord.setJobType(jobProperty.jobType);
     jobRecord.setRetries(jobProperty.retries);
     jobRecord.setProcessDefinitionId(instanceRecord.getProcessDefinitionId());
@@ -93,7 +93,7 @@ public class JobBehavior {
     }
     final JobProperty jobProperty = jobPropertyResult.get();
     final JobRecord jobRecord = new JobRecord();
-    jobRecord.setJobId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    jobRecord.setJobId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     jobRecord.setJobType(jobProperty.jobType);
     jobRecord.setRetries(jobProperty.retries);
     jobRecord.setActivityInstanceId(activityContext.getActivityInstanceId());
@@ -119,7 +119,7 @@ public class JobBehavior {
     }
     final JobBehavior.JobProperty jobProperty = jobPropertyResult.get();
     final JobRecord jobRecord = new JobRecord();
-    jobRecord.setJobId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+    jobRecord.setJobId(writer.nextResourceKey(activityContext.getProcessInstanceId()));
     jobRecord.setJobType(jobProperty.jobType);
     jobRecord.setRetries(jobProperty.retries);
     jobRecord.setActivityInstanceId(activityContext.getActivityInstanceId());

@@ -24,7 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.anyilanxin.kunpeng.broker.client.business.commandapi.CommandApiHandle;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerClock;
@@ -145,10 +145,11 @@ class EngineProcessServiceCatchUpYieldTest {
         .when(flowControl)
         .onProcessed(anyLong());
     when(logStream.getFlowControl()).thenReturn(flowControl);
-    final RaftPartitionSource partitionSource = mock(RaftPartitionSource.class);
-    when(partitionSource.getPartitionId()).thenReturn(PartitionId.from("business-raft", 1));
+    final RaftPartitionResources partitionResources = mock(RaftPartitionResources.class);
+    when(partitionResources.getPartitionId()).thenReturn(PartitionId.from("business-raft", 1));
     final var repositoryFactory =
-        new RocksdbBusinessRepositoryFactory(db, partitionSource, null, new SimpleMeterRegistry());
+        new RocksdbBusinessRepositoryFactory(
+            db, partitionResources, null, new SimpleMeterRegistry());
 
     scheduler =
         ActorScheduler.newActorScheduler()
@@ -164,7 +165,7 @@ class EngineProcessServiceCatchUpYieldTest {
             logStream,
             repositoryFactory,
             mock(CommandApiHandle.class),
-            partitionSource,
+            partitionResources,
             mock(InterPartitionCommandSender.class),
             new SimpleMeterRegistry(),
             TimerClock.passthrough(InstantSource.system()),

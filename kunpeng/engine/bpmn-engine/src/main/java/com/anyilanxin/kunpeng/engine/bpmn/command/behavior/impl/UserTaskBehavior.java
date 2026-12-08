@@ -101,7 +101,7 @@ public class UserTaskBehavior {
 
   public UserTaskRecord createUserTask(final ActivityContent activityContext) {
     return new UserTaskRecord()
-        .setTaskId(writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()))
+        .setTaskId(writer.nextResourceKey(activityContext.getProcessInstanceId()))
         .setActivityInstanceId(activityContext.getActivityInstanceId())
         .setProcessInstanceId(activityContext.getProcessInstanceId())
         .setProcessDefinitionId(activityContext.getProcessDefinitionId())

@@ -22,7 +22,7 @@ import com.anyilanxin.kunpeng.broker.jobstream.JobStreamDispatcher;
 import com.anyilanxin.kunpeng.broker.topology.TopologyManager;
 import com.anyilanxin.kunpeng.cluster.business.PartitionStartupContext;
 import com.anyilanxin.kunpeng.cluster.business.RaftPartitionFactory;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.PartitionTransition;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.TimerClock;
@@ -65,7 +65,7 @@ public class BusinessPartitionStartupContext
 
   private PartitionTransition<BusinessTransitionContent> partitionTransition;
   private Path partitionDirectory;
-  private RaftPartitionSource partitionSource;
+  private RaftPartitionResources partitionResources;
   private RaftPartition raftPartition;
   private final TopologyManager brokerTopologyService;
 
@@ -198,12 +198,12 @@ public class BusinessPartitionStartupContext
     return beanFactory;
   }
 
-  public void setPartitionSource(final RaftPartitionSource partitionSource) {
-    this.partitionSource = partitionSource;
+  public void setPartitionResources(final RaftPartitionResources partitionResources) {
+    this.partitionResources = partitionResources;
   }
 
-  public RaftPartitionSource getPartitionSource() {
-    return partitionSource;
+  public RaftPartitionResources getPartitionResources() {
+    return partitionResources;
   }
 
   public ClusterTopologyService getTopologyService() {

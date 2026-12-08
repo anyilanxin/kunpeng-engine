@@ -32,7 +32,7 @@ import com.anyilanxin.kunpeng.broker.client.business.commandapi.processinstance.
 import com.anyilanxin.kunpeng.broker.client.core.ApiRequestWriterImpl;
 import com.anyilanxin.kunpeng.broker.client.core.ApiResponseReaderImpl;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerResponseCodes;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
@@ -66,7 +66,7 @@ class CommandApiHandleImplTest {
 
   private final MessagingService messagingService = mock(MessagingService.class);
   private final EventLogWriter logStreamWriter = mock(EventLogWriter.class);
-  private final RaftPartitionSource partitionSource = mock(RaftPartitionSource.class);
+  private final RaftPartitionResources partitionResources = mock(RaftPartitionResources.class);
   private final ConcurrencyControl actor = mock(ConcurrencyControl.class);
   private final AtomicInteger requestIds = new AtomicInteger();
   @SuppressWarnings("unchecked")
@@ -86,7 +86,7 @@ class CommandApiHandleImplTest {
             })
         .when(actor)
         .run(any(Runnable.class));
-    when(partitionSource.getPartitionId()).thenReturn(PARTITION);
+    when(partitionResources.getPartitionId()).thenReturn(PARTITION);
     when(logStreamWriter.canAppend(any(WriteContext.class), anyInt(), anyInt())).thenReturn(true);
     when(logStreamWriter.tryAppend(any(WriteContext.class), any(AppendEntry.class)))
         .thenReturn(new AppendResult.Appended(1L, 1L));
@@ -99,7 +99,7 @@ class CommandApiHandleImplTest {
         .registerHandler(anyString(), any(BiFunction.class));
 
     handle = new CommandApiHandleImpl(messagingService, requestIds::incrementAndGet, actor);
-    handle.registerHandlers(partitionSource, logStreamWriter, null);
+    handle.registerHandlers(partitionResources, logStreamWriter, null);
   }
 
   @Test
@@ -109,7 +109,7 @@ class CommandApiHandleImplTest {
     assertThat(first.isDone()).isFalse();
     assertThat(second.isDone()).isFalse();
 
-    handle.unregisterHandlers(partitionSource);
+    handle.unregisterHandlers(partitionResources);
 
     assertLeaderSteppedDown(first);
     assertLeaderSteppedDown(second);
@@ -129,14 +129,14 @@ class CommandApiHandleImplTest {
         .when(messagingService)
         .unregisterHandler(TOPIC);
 
-    handle.unregisterHandlers(partitionSource);
+    handle.unregisterHandlers(partitionResources);
 
     assertThat(failedWhenUnregistered).isTrue();
   }
 
   @Test
   void shouldOnlyUnregisterTheHandlerWhenNothingIsPending() {
-    handle.unregisterHandlers(partitionSource);
+    handle.unregisterHandlers(partitionResources);
 
     verify(messagingService).unregisterHandler(TOPIC);
   }
@@ -144,11 +144,11 @@ class CommandApiHandleImplTest {
   @Test
   void shouldDropResponsesArrivingAfterTheRequestWasFailed() {
     final var pending = submitCommand();
-    handle.unregisterHandlers(partitionSource);
+    handle.unregisterHandlers(partitionResources);
 
     // 引擎迟到的应答（另一个错误码）不得覆盖已经送出的 leader 变更失败
     handle.errorResponse(
-        BrokerResponseCodes.APPEND_REJECTED, "late response", partitionSource, 1L);
+        BrokerResponseCodes.APPEND_REJECTED, "late response", partitionResources, 1L);
 
     assertLeaderSteppedDown(pending);
   }
@@ -178,10 +178,10 @@ class CommandApiHandleImplTest {
   @Test
   void shouldClearTheTransferWindowWhenLeadershipIsLost() {
     handle.setLeadershipTransferring(PARTITION_ID, true);
-    handle.unregisterHandlers(partitionSource);
+    handle.unregisterHandlers(partitionResources);
 
     // 下一任期重新登记处理器：转移标记不能留过来
-    handle.registerHandlers(partitionSource, logStreamWriter, null);
+    handle.registerHandlers(partitionResources, logStreamWriter, null);
     final var response = submitCommand();
 
     assertThat(response.isDone()).isFalse();

@@ -60,9 +60,9 @@ public class DistributeSerialRecord extends UnifiedRecordValue<DistributeSerialR
       new ObjectProperty<>(3, "DISTRIBUTE_RECORD", new UnifiedRecordValue(10));
   private final EnumProperty<ValueType> distributeRecordValueTypeProp =
       new EnumProperty<>(4, "DISTRIBUTE_RECORD_VALUE_TYPE", ValueType.class, ValueType.UNKNOW);
-  private final ArrayProperty<IntegerValue> distributeSourceIdProp =
+  private final ArrayProperty<IntegerValue> distributeResourceIdProp =
       new ArrayProperty<>(5, "DISTRIBUTE_SOURCE_ID", IntegerValue::new);
-  private final IntegerProperty currentDistributeSourceIdProp =
+  private final IntegerProperty currentDistributeResourceIdProp =
       new IntegerProperty(6, "CURRENT_DISTRIBUTE_SOURCE_ID", -1);
   private final ShortProperty distributeRecordLifeCycleProp =
       new ShortProperty(7, "DISTRIBUTE_RECORD_LIFE_CYCLE", (short) -1);
@@ -94,8 +94,8 @@ public class DistributeSerialRecord extends UnifiedRecordValue<DistributeSerialR
       .declareProperty(distributeRecordIdProp)
       .declareProperty(distributeRecordProp)
       .declareProperty(distributeRecordValueTypeProp)
-      .declareProperty(distributeSourceIdProp)
-      .declareProperty(currentDistributeSourceIdProp)
+      .declareProperty(distributeResourceIdProp)
+      .declareProperty(currentDistributeResourceIdProp)
       .declareProperty(distributeRecordLifeCycleProp)
       .declareProperty(distributeAckRecordProp)
       .declareProperty(distributeAckSuccessProp)
@@ -218,29 +218,31 @@ public class DistributeSerialRecord extends UnifiedRecordValue<DistributeSerialR
   }
 
   @Override
-  public List<Integer> getDistributeSourceId() {
-    return StreamSupport.stream(distributeSourceIdProp.spliterator(), false)
+  public List<Integer> getDistributeResourceId() {
+    return StreamSupport.stream(distributeResourceIdProp.spliterator(), false)
         .map(IntegerValue::getValue)
         .collect(Collectors.toList());
   }
 
-  public DistributeSerialRecord setDistributeSourceId(final List<Integer> distributeSourceIdSet) {
-    final List<Integer> sourceIdList = new ArrayList<>(distributeSourceIdSet);
-    sourceIdList.sort(Integer::compareTo);
-    distributeSourceIdProp.reset();
-    for (final Integer sourceId : sourceIdList) {
-      distributeSourceIdProp.add().setValue(sourceId);
+  public DistributeSerialRecord setDistributeResourceId(
+      final List<Integer> distributeResourceIdSet) {
+    final List<Integer> resourceIdList = new ArrayList<>(distributeResourceIdSet);
+    resourceIdList.sort(Integer::compareTo);
+    distributeResourceIdProp.reset();
+    for (final Integer resourceId : resourceIdList) {
+      distributeResourceIdProp.add().setValue(resourceId);
     }
     return this;
   }
 
   @Override
-  public int getCurrentDistributeSourceId() {
-    return currentDistributeSourceIdProp.getValue();
+  public int getCurrentDistributeResourceId() {
+    return currentDistributeResourceIdProp.getValue();
   }
 
-  public DistributeSerialRecord setCurrentDistributeSourceId(final int currentDistributeSourceId) {
-    currentDistributeSourceIdProp.setValue(currentDistributeSourceId);
+  public DistributeSerialRecord setCurrentDistributeResourceId(
+      final int currentDistributeResourceId) {
+    currentDistributeResourceIdProp.setValue(currentDistributeResourceId);
     return this;
   }
 

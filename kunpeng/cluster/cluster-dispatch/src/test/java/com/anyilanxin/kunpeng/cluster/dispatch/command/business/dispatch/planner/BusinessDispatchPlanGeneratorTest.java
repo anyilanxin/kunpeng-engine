@@ -27,11 +27,11 @@ import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.planner
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.*;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.ImmutableSourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -45,7 +45,7 @@ import static org.mockito.Mockito.when;
  * 各调度策略 {@code createPlan} 算法测试。
  *
  * <p>只验证单个策略的计划生成逻辑：执行明细 ID 使用本地自增序列生成，分区 Leader 通过 {@link ClusterTopologyService}
- * 桩返回。 拓扑桩约定：分区 Leader 固定为 sortedMembers[(分区 ID - 1) % size]，分区来源默认为空（未分配来源）。
+ * 桩返回。 拓扑桩约定：分区 Leader 固定为 sortedMembers[(分区 ID - 1) % size]，分区资源默认为空（未分配资源）。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -213,9 +213,9 @@ class BusinessDispatchPlanGeneratorTest {
   }
 
   @Test
-  void scaleDownShouldLeaveNonLeadersThenMergeThenStopLeaderThenTransferSource() {
+  void scaleDownShouldLeaveNonLeadersThenMergeThenStopLeaderThenTransferResource() {
     // 缩容序列（03 号文档 §4）：双侧收敛单副本 → 接收侧冻结（drain=false）→ 销毁侧冻结（drain=true）→
-    // 合并 → STOP → 来源转移 → 计划末尾统一 RESUME + re-JOIN 恢复期望副本
+    // 合并 → STOP → 资源转移 → 计划末尾统一 RESUME + re-JOIN 恢复期望副本
     final BusinessDispatchPlanRecord planRecord =
         planRecord(BusinessDispatchType.CHANGE_PARTITION, 30L).setExpectPartitionsCount(2);
     partition(planRecord, 1, "member-0", "member-0", "member-1", "member-2");
@@ -243,8 +243,8 @@ class BusinessDispatchPlanGeneratorTest {
     // 阶段三：p3 Leader 停止分区并销毁（最后一个成员不走 leave 协议，排水已完成删除无损）
     assertStop(plan, 7, 3, "member-2");
 
-    // 阶段四：来源标识转移至保留分区 p1 Leader（源分区销毁后再转移）
-    assertSourceTransfer(plan, 8, 1, 3, "member-0");
+    // 阶段四：资源标识符转移至保留分区 p1 Leader（源分区销毁后再转移）
+    assertResourceTransfer(plan, 8, 1, 3, "member-0");
 
     // 阶段五：计划末尾统一恢复——仅接收分区 p1 RESUME + re-JOIN（保留分区原成员，ID 升序）
     assertResume(plan, 9, 1, "member-0");
@@ -262,7 +262,7 @@ class BusinessDispatchPlanGeneratorTest {
 
   @Test
   void scaleDownShouldRoundRobinTargetsWhenRemovingMultiplePartitions() {
-    // 多分区缩容：多来源逐对交错"冻结→合并"，接收分区只冻结一次；STOP 与来源转移按序批量；末尾统一恢复
+    // 多分区缩容：多来源逐对交错"冻结→合并"，接收分区只冻结一次；STOP 与资源转移按序批量；末尾统一恢复
     final BusinessDispatchPlanRecord planRecord =
         planRecord(BusinessDispatchType.CHANGE_PARTITION, 31L).setExpectPartitionsCount(1);
     partition(planRecord, 1, "member-0", "member-0", "member-1", "member-2");
@@ -294,9 +294,9 @@ class BusinessDispatchPlanGeneratorTest {
     assertStop(plan, 11, 2, "member-1");
     assertStop(plan, 12, 3, "member-2");
 
-    // 阶段四：来源标识依次转移至 p1 Leader
-    assertSourceTransfer(plan, 13, 1, 2, "member-0");
-    assertSourceTransfer(plan, 14, 1, 3, "member-0");
+    // 阶段四：资源标识符依次转移至 p1 Leader
+    assertResourceTransfer(plan, 13, 1, 2, "member-0");
+    assertResourceTransfer(plan, 14, 1, 3, "member-0");
 
     // 阶段五：p1 统一恢复
     assertResume(plan, 15, 1, "member-0");
@@ -310,13 +310,13 @@ class BusinessDispatchPlanGeneratorTest {
   }
 
   @Test
-  void scaleDownShouldCarrySourceIdentityIntoMergeAndTransferRecords() {
-    // 分区已分配来源时，来源标识（sourceId + 代理来源集合）填充到数据转移与标识符转移明细
-    final ImmutableSourceRepository repositorySource = mock(ImmutableSourceRepository.class);
-    final PartitionSourceRecord partitionSource = mock(PartitionSourceRecord.class);
-    when(partitionSource.getSourceId()).thenReturn(7);
-    when(partitionSource.getAgentSourceIds()).thenReturn(Set.of(8, 9));
-    when(repositorySource.getPartitionSource(GROUP, 3)).thenReturn(partitionSource);
+  void scaleDownShouldCarryResourceIdentityIntoMergeAndTransferRecords() {
+    // 分区已分配资源时，资源标识符（resourceId + 代理资源集合）填充到数据转移与标识符转移明细
+    final ImmutableResourceRepository repositoryResource = mock(ImmutableResourceRepository.class);
+    final PartitionResourceRecord partitionResource = mock(PartitionResourceRecord.class);
+    when(partitionResource.getResourceId()).thenReturn(7);
+    when(partitionResource.getProxiedResourceIds()).thenReturn(Set.of(8, 9));
+    when(repositoryResource.getPartitionResource(GROUP, 3)).thenReturn(partitionResource);
 
     final BusinessDispatchPlanRecord planRecord =
         planRecord(BusinessDispatchType.CHANGE_PARTITION, 32L).setExpectPartitionsCount(1);
@@ -324,18 +324,18 @@ class BusinessDispatchPlanGeneratorTest {
     partition(planRecord, 3, "member-2", "member-2", "member-0", "member-1");
 
     final BusinessDispatchPlanRecord plan =
-        changePartitionGenerator(topologyWithLeaders("member-0", "member-1", "member-2"),
-                repositorySource)
+        changePartitionGenerator(
+                topologyWithLeaders("member-0", "member-1", "member-2"), repositoryResource)
             .createPlan(planRecord, Set.of(M0, M1, M2));
 
     // 双侧 LEAVE×4 → FREEZE(p1)→FREEZE(p3)→MERGE(idx6) → STOP(idx7) → TRANSFER(idx8) → RESUME+JOIN×2
     assertOrderAndIds(plan, 12);
-    final PartitionLeaveSourceDataTransferRecord dataMerge =
+    final PartitionLeaveResourceDataTransferRecord dataMerge =
         payload(plan, 6, PartitionExecutionType.LEAVE_SOURCE_DATA_TRANSFER);
-    assertThat(dataMerge.getAgentSourceIds()).containsExactlyInAnyOrder(7, 8, 9);
-    final PartitionLeaveSourceTransferRecord sourceTransfer =
+    assertThat(dataMerge.getProxiedResourceIds()).containsExactlyInAnyOrder(7, 8, 9);
+    final PartitionLeaveResourceTransferRecord resourceTransfer =
         payload(plan, 8, PartitionExecutionType.LEAVE_SOURCE_TRANSFER);
-    assertThat(sourceTransfer.getAgentSourceIds()).containsExactlyInAnyOrder(7, 8, 9);
+    assertThat(resourceTransfer.getProxiedResourceIds()).containsExactlyInAnyOrder(7, 8, 9);
   }
 
   @Test
@@ -550,27 +550,27 @@ class BusinessDispatchPlanGeneratorTest {
       final ClusterTopologyService topologyService) {
     final long[] executionIdSeq = {0};
     return new ClusterBalanceDispatchPlanGenerator(
-        () -> ++executionIdSeq[0], topologyService, mock(ImmutableSourceRepository.class));
+        () -> ++executionIdSeq[0], topologyService, mock(ImmutableResourceRepository.class));
   }
 
   private static ChangePartitionDispatchPlanGenerator changePartitionGenerator(
       final ClusterTopologyService topologyService) {
-    return changePartitionGenerator(topologyService, mock(ImmutableSourceRepository.class));
+    return changePartitionGenerator(topologyService, mock(ImmutableResourceRepository.class));
   }
 
   private static ChangePartitionDispatchPlanGenerator changePartitionGenerator(
       final ClusterTopologyService topologyService,
-      final ImmutableSourceRepository repositorySource) {
+      final ImmutableResourceRepository repositoryResource) {
     final long[] executionIdSeq = {0};
     return new ChangePartitionDispatchPlanGenerator(
-        () -> ++executionIdSeq[0], topologyService, repositorySource);
+        () -> ++executionIdSeq[0], topologyService, repositoryResource);
   }
 
   private static ChangeReplicationDispatchPlanGenerator changeReplicationGenerator(
       final ClusterTopologyService topologyService) {
     final long[] executionIdSeq = {0};
     return new ChangeReplicationDispatchPlanGenerator(
-        () -> ++executionIdSeq[0], topologyService, mock(ImmutableSourceRepository.class));
+        () -> ++executionIdSeq[0], topologyService, mock(ImmutableResourceRepository.class));
   }
 
   private static void assertLeave(
@@ -642,7 +642,7 @@ class BusinessDispatchPlanGeneratorTest {
       final int sourcePartitionId,
       final int targetPartitionId,
       final String executionMemberId) {
-    final PartitionLeaveSourceDataTransferRecord dataTransfer =
+    final PartitionLeaveResourceDataTransferRecord dataTransfer =
         payload(plan, order, PartitionExecutionType.LEAVE_SOURCE_DATA_TRANSFER);
     assertThat(dataTransfer.getPartitionId()).isEqualTo(sourcePartitionId);
     assertThat(dataTransfer.getTargetPartitionGroup()).isEqualTo(GROUP);
@@ -650,17 +650,17 @@ class BusinessDispatchPlanGeneratorTest {
     assertThat(dataTransfer.executionMemberId()).isEqualTo(executionMemberId);
   }
 
-  private static void assertSourceTransfer(
+  private static void assertResourceTransfer(
       final BusinessDispatchPlanRecord plan,
       final int order,
       final int targetPartitionId,
       final int sourcePartitionId,
       final String executionMemberId) {
-    final PartitionLeaveSourceTransferRecord sourceTransfer =
+    final PartitionLeaveResourceTransferRecord resourceTransfer =
         payload(plan, order, PartitionExecutionType.LEAVE_SOURCE_TRANSFER);
-    assertThat(sourceTransfer.getPartitionId()).isEqualTo(targetPartitionId);
-    assertThat(sourceTransfer.getSourcePartitionId()).isEqualTo(sourcePartitionId);
-    assertThat(sourceTransfer.executionMemberId()).isEqualTo(executionMemberId);
+    assertThat(resourceTransfer.getPartitionId()).isEqualTo(targetPartitionId);
+    assertThat(resourceTransfer.getSourcePartitionId()).isEqualTo(sourcePartitionId);
+    assertThat(resourceTransfer.executionMemberId()).isEqualTo(executionMemberId);
     assertThat(executionEntry(plan, order).getDispatchMemberId()).isEqualTo(executionMemberId);
   }
 

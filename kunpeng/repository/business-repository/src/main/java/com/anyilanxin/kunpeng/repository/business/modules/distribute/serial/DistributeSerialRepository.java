@@ -75,7 +75,7 @@ public class DistributeSerialRepository
     distributeIdDbKey.wrapLong(key);
     distributeRecordEntityDbValue.wrap(record);
     distributeColumnFamily.put(distributeIdDbKey, distributeRecordEntityDbValue);
-    distributeIndexRecordEntityDbValue.setDistributeIndex(record.getDistributeSourceId());
+    distributeIndexRecordEntityDbValue.setDistributeIndex(record.getDistributeResourceId());
     distributeIndexRecordEntityDbValue.setDistributeId(key);
     distributeIndexColumnFamily.put(distributeIdDbKey, distributeIndexRecordEntityDbValue);
   }
@@ -165,7 +165,7 @@ public class DistributeSerialRepository
           distributeIdDbKey.wrapLong(distributeIndexRecordEntity.getDistributeId());
           distributeRecordEntityDbValue.reset();
           distributeColumnFamily.get(distributeIdDbKey);
-          distributeRecordEntityDbValue.setCurrentDistributeSourceId(first);
+          distributeRecordEntityDbValue.setCurrentDistributeResourceId(first);
           visitor.visit(
               distributeIndexRecordEntity.getDistributeId(),
               distributeRecordEntityDbValue.unwrap(recordBuffer));

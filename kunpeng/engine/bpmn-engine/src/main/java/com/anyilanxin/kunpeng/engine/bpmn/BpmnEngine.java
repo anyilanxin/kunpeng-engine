@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.engine.bpmn.command.CommandProcessorRegister;
 import com.anyilanxin.kunpeng.engine.bpmn.commandapi.ApiCommandProcessorRegister;
 import com.anyilanxin.kunpeng.protocol.business.impl.RecordMetadata;
@@ -37,7 +37,7 @@ import org.springframework.beans.factory.BeanFactory;
 public class BpmnEngine {
 
   private final LogEventProcessors processors;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final ProcessingCollectSupplier collectSupplier;
   private final LogEventWriter writer;
   private final BeanFactory beanFactory;
@@ -49,7 +49,7 @@ public class BpmnEngine {
   public BpmnEngine(
       final LogEventProcessors processors,
       final BusinessRepository repository,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final BeanFactory beanFactory,
       final InterPartitionCommandSender commandSender,
       final MeterRegistry meterRegistry,
@@ -58,7 +58,7 @@ public class BpmnEngine {
     this.meterRegistry = meterRegistry;
     this.processors = processors;
     this.repository = repository;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.commandSender = commandSender;
     this.beanFactory = beanFactory;
     writer = logEventWriter;

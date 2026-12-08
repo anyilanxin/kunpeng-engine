@@ -21,10 +21,10 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessClu
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.delayed.DelayedLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceMetaLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceMetaLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.commandapi.admin.AdminDispatchApiValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.commandapi.business.BusinessDispatchApiValueLifeCycle;
 import java.util.Arrays;
@@ -48,10 +48,10 @@ public interface AdminValueLifeCycle {
           AdminDispatchApiValueLifeCycle.class,
           BusinessDispatchApiValueLifeCycle.class,
           DelayedLifeCycle.class,
-          NodeSourceLifeCycle.class,
-          NodeSourceMetaLifeCycle.class,
-          PartitionSourceLifeCycle.class,
-          PartitionSourceMetaLifeCycle.class,
+          NodeOrdinalLifeCycle.class,
+          NodeOrdinalMetaLifeCycle.class,
+          PartitionResourceLifeCycle.class,
+          PartitionResourceMetaLifeCycle.class,
           UnknownState.class);
   short NULL_VAL = 255;
   AdminValueLifeCycle UNKNOWN = UnknownState.UNKNOWN;
@@ -83,10 +83,10 @@ public interface AdminValueLifeCycle {
       case BUSINESS_DISPATCH_API -> BusinessDispatchApiValueLifeCycle.from(state);
       case BUSINESS_CLUSTER_META -> BusinessClusterMetaLifeCycle.from(state);
       case DELAYED -> DelayedLifeCycle.from(state);
-      case NODE_SOURCE -> NodeSourceLifeCycle.from(state);
-      case NODE_SOURCE_META -> NodeSourceMetaLifeCycle.from(state);
-      case PARTITION_SOURCE -> PartitionSourceLifeCycle.from(state);
-      case PARTITION_SOURCE_META -> PartitionSourceMetaLifeCycle.from(state);
+      case NODE_ORDINAL -> NodeOrdinalLifeCycle.from(state);
+      case NODE_ORDINAL_META -> NodeOrdinalMetaLifeCycle.from(state);
+      case PARTITION_RESOURCE -> PartitionResourceLifeCycle.from(state);
+      case PARTITION_RESOURCE_META -> PartitionResourceMetaLifeCycle.from(state);
       default -> throw new IllegalStateException("Illegal valueType: " + valueType);
     };
   }

@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
@@ -62,9 +62,10 @@ class VariableCrossWaveVisibilityTest {
                 0,
                 new RocksdbConfiguration(),
                 BusinessRepositoryColumnFamilies.DEFAULT);
-    final RaftPartitionSource partitionSource = mock(RaftPartitionSource.class);
-    when(partitionSource.getPartitionId()).thenReturn(PartitionId.from("business-raft", 1));
-    return new RocksdbBusinessRepositoryFactory(db, partitionSource, null, new SimpleMeterRegistry())
+    final RaftPartitionResources partitionResources = mock(RaftPartitionResources.class);
+    when(partitionResources.getPartitionId()).thenReturn(PartitionId.from("business-raft", 1));
+    return new RocksdbBusinessRepositoryFactory(
+            db, partitionResources, null, new SimpleMeterRegistry())
         .create();
   }
 

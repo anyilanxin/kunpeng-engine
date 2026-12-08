@@ -39,14 +39,14 @@ public class ProcessInstanceActivateAndResultProcessor
   final LogEventWriter writer;
   private final BpmnTransformer bpmnTransformer;
   private final ImmutableKeyGeneratorRepository keyGenerator;
-  private final int sourceId;
+  private final int resourceId;
 
   public ProcessInstanceActivateAndResultProcessor(final LogEventWriter writer) {
     super(writer);
     this.writer = writer;
     keyGenerator = writer.getRepository().keyGeneratorRepository();
     bpmnTransformer = writer.getBpmnTransformer();
-    sourceId = writer.getSourceId();
+    resourceId = writer.getResourceId();
   }
 
   @Override

@@ -22,7 +22,7 @@ import com.anyilanxin.kunpeng.cluster.raft.RaftBusinessMetaListener;
 import com.anyilanxin.kunpeng.protocol.common.encoding.BrokerInfo;
 
 /**
- * 拓扑管理服务：只负责监听本节点数据变化（分区角色/健康/source），随之把本进程唯一的 {@link BrokerInfo} 传播实例写入成员属性——是否传播由 SWIM
+ * 拓扑管理服务：只负责监听本节点数据变化（分区角色/健康/资源），随之把本进程唯一的 {@link BrokerInfo} 传播实例写入成员属性——是否传播由 SWIM
  * 底层自行决定。不进行集群收集；收集汇总由拓扑收集服务（ClusterTopologyService）承担。
  *
  * @author zxuanhong

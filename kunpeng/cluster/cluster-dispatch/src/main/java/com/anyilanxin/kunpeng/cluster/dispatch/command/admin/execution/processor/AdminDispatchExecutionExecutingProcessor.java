@@ -26,7 +26,7 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchP
 import org.slf4j.Logger;
 
 /**
- * 管理面执行明细下发：管理分区不产生引导与 source 治理，负载即编码后的调度动作记录， 按执行类型路由到对应成员处理端（topic 由分区类型 + 执行类型推导）。
+ * 管理面执行明细下发：管理分区不产生引导与资源治理，负载即编码后的调度动作记录， 按执行类型路由到对应成员处理端（topic 由分区类型 + 执行类型推导）。
  *
  * @author zxuanhong
  * @since 2026.9.0

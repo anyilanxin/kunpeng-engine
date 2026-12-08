@@ -24,7 +24,7 @@ import com.anyilanxin.kunpeng.broker.client.core.ApiRequestReaderImpl;
 import com.anyilanxin.kunpeng.broker.client.core.ApiResponseWriterImpl;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerResponseCodes;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerResponseWriter;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.eventlog.AppendEntry;
 import com.anyilanxin.kunpeng.eventlog.AppendResult;
@@ -141,29 +141,30 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
   }
 
   private void addRequestHandlers(
-      final RaftPartitionSource partitionSource, final EventLogWriter logStreamWriter) {
-    final int partitionId = partitionSource.getPartitionId().id();
+      final RaftPartitionResources partitionResources, final EventLogWriter logStreamWriter) {
+    final int partitionId = partitionResources.getPartitionId().id();
     final var topicName =
         TopicUtils.getTopicName(RecordType.COMMAND_API.value(), String.valueOf(partitionId));
     LOG.info("subscribe from topic {}", topicName);
     messagingService.registerHandler(
-        topicName, (sender, request) -> handleRequest(request, partitionSource, logStreamWriter));
+        topicName,
+        (sender, request) -> handleRequest(request, partitionResources, logStreamWriter));
   }
 
   void registerHandlers(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final EventLogWriter logStreamWriter,
       final SinkBackpressureGate backpressureGate) {
     actor.run(
         () -> {
           partitionsRequestMap.computeIfAbsent(
-              partitionSource.getPartitionId().id(), _ -> new Long2ObjectHashMap<>());
+              partitionResources.getPartitionId().id(), _ -> new Long2ObjectHashMap<>());
           if (backpressureGate == null) {
-            backpressureGates.remove(partitionSource.getPartitionId().id());
+            backpressureGates.remove(partitionResources.getPartitionId().id());
           } else {
-            backpressureGates.put(partitionSource.getPartitionId().id(), backpressureGate);
+            backpressureGates.put(partitionResources.getPartitionId().id(), backpressureGate);
           }
-          addRequestHandlers(partitionSource, logStreamWriter);
+          addRequestHandlers(partitionResources, logStreamWriter);
         });
   }
 
@@ -180,7 +181,7 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
 
   private CompletableFuture<byte[]> handleRequest(
       final byte[] requestBytes,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final EventLogWriter logStreamWriter) {
     final var completableFuture = new CompletableFuture<byte[]>();
     actor.run(
@@ -191,11 +192,11 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
             return;
           }
           final long requestId = idGenerator.nextId();
-          final var requestMap = partitionsRequestMap.get(partitionSource.getPartitionId().id());
+          final var requestMap = partitionsRequestMap.get(partitionResources.getPartitionId().id());
           if (requestMap == null) {
             final var errorMsg =
                 String.format(
-                    ERROR_MSG_MISSING_PARTITON_MAP, partitionSource.getPartitionId().id());
+                    ERROR_MSG_MISSING_PARTITON_MAP, partitionResources.getPartitionId().id());
             LOG.trace(errorMsg);
             completableFuture.completeExceptionally(new IllegalStateException(errorMsg));
             return;
@@ -211,13 +212,13 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
               new PartitionRequest(
                   completableFuture, requestReader.requestType(), requestReader.valueType());
           // leader 转移窗口：命令既不进日志也不进请求表，直接回 NOT_LEADER（命令确定没有执行，网关会退避后重新寻址再发）
-          if (leadershipTransferringPartitions.contains(partitionSource.getPartitionId().id())) {
+          if (leadershipTransferringPartitions.contains(partitionResources.getPartitionId().id())) {
             final BrokerResponseWriter<UnifiedRecordValue> response =
-                newResponse(null, requestId, partitionSource.getPartitionId().id());
+                newResponse(null, requestId, partitionResources.getPartitionId().id());
             response.setError(
                 BrokerResponseCodes.NOT_LEADER,
                 "Partition "
-                    + partitionSource.getPartitionId().id()
+                    + partitionResources.getPartitionId().id()
                     + " is transferring leadership; resend the command to the new leader");
             completableFuture.complete(encodeResponse(partitionRequest, response));
             return;
@@ -226,25 +227,26 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
           requestMap.put(requestId, partitionRequest);
 
           // sink 滞后背压闸门：只拦业务面 USER_COMMAND 入口（本方法即唯一入口），超限立即回 code=2 失败应答
-          final var backpressureGate = backpressureGates.get(partitionSource.getPartitionId().id());
+          final var backpressureGate =
+              backpressureGates.get(partitionResources.getPartitionId().id());
           if (backpressureGate != null && !backpressureGate.tryAdmit()) {
             errorResponse(
                 BrokerResponseCodes.SINK_BACKPRESSURE,
                 "Rejected by sink backpressure gate: sink export backlog reached the configured"
                     + " threshold, retry after the backlog drains",
-                partitionSource,
+                partitionResources,
                 requestId);
             return;
           }
 
           // 数据写入日志中
-          writeCommand(partitionSource, requestId, logStreamWriter, requestReader);
+          writeCommand(partitionResources, requestId, logStreamWriter, requestReader);
         });
     return completableFuture;
   }
 
   private void writeCommand(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final long requestId,
       final EventLogWriter logStreamWriter,
       final ApiRequestReader requestReader) {
@@ -286,13 +288,13 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
           errorResponse(
               BrokerResponseCodes.PARTITION_FROZEN,
               "Partition is frozen; resend the command once the partition is resumed",
-              partitionSource,
+              partitionResources,
               requestId);
         } else {
           errorResponse(
               BrokerResponseCodes.APPEND_REJECTED,
               "Append of command to the event log was rejected by the log writer",
-              partitionSource,
+              partitionResources,
               requestId);
         }
       }
@@ -300,7 +302,7 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
       errorResponse(
           BrokerResponseCodes.APPEND_REJECTED,
           "Cannot append command to the event log: in-flight window is exhausted",
-          partitionSource,
+          partitionResources,
           requestId);
     }
   }
@@ -309,10 +311,10 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
   void errorResponse(
       final int code,
       final String message,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final long requestId) {
     final BrokerResponseWriter<UnifiedRecordValue> response =
-        newResponse(null, requestId, partitionSource.getPartitionId().id());
+        newResponse(null, requestId, partitionResources.getPartitionId().id());
     response.setError(code, message);
     sendResponse(response);
   }
@@ -395,10 +397,10 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
     }
   }
 
-  public void unregisterHandlers(final RaftPartitionSource partitionSource) {
-    final int partitionId = partitionSource.getPartitionId().id();
+  public void unregisterHandlers(final RaftPartitionResources partitionResources) {
+    final int partitionId = partitionResources.getPartitionId().id();
     // 先终止在途请求再注销处理器：应答要经消息处理器送回调用方，顺序反了调用方会悬挂到超时
-    failPendingRequests(partitionSource, partitionId);
+    failPendingRequests(partitionResources, partitionId);
     removeRequestHandlers(partitionId);
   }
 
@@ -407,7 +409,7 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
    * 里找不到登记而被丢弃，先到的结果生效。
    */
   private void failPendingRequests(
-      final RaftPartitionSource partitionSource, final int partitionId) {
+      final RaftPartitionResources partitionResources, final int partitionId) {
     final var requestMap = partitionsRequestMap.get(partitionId);
     if (requestMap == null) {
       return;
@@ -427,7 +429,7 @@ public class CommandApiHandleImpl implements CommandApiHandle, CloseableSilently
           "Leader of partition "
               + partitionId
               + " changed before the command was answered; the command may have been applied",
-          partitionSource,
+          partitionResources,
           requestId);
     }
   }

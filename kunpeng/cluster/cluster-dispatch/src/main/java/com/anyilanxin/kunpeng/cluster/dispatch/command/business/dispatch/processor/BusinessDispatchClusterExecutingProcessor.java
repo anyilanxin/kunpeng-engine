@@ -32,8 +32,8 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.*;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchPlanState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
@@ -41,13 +41,13 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionInfoMetaRec
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceMetaLifeCycle;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.repository.admin.AdminImmutableRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.business.ImmutableBusinessRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.ImmutableSourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
 import com.anyilanxin.kunpeng.structpack.value.IntegerValue;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -63,7 +63,7 @@ import org.slf4j.Logger;
 public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessDispatchProcessor {
   protected final LogEventWriter writer;
   private final ImmutableBusinessRepository repositoryBusiness;
-  private final ImmutableSourceRepository repositorySource;
+  private final ImmutableResourceRepository repositoryResource;
   private final ImmutableKeyRepository repositoryKey;
   private final ClusterTopologyService clusterTopologyService;
   public static final Logger LOGGER = ClusterDispatchLoggers.CLUSTER_DISPATCH;
@@ -73,7 +73,7 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
     this.writer = writer;
     final AdminImmutableRepository repository = writer.getRepository();
     repositoryBusiness = repository.businessRepository();
-    repositorySource = repository.sourceRepository();
+    repositoryResource = repository.resourceRepository();
     repositoryKey = repository.keyRepository();
     clusterTopologyService = writer.getClusterTopologyService();
   }
@@ -95,7 +95,7 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
           record.getRequestId(),
           dispatchPlan);
     } else {
-      handleBootstrapExecutionSource(dispatchPlan, record.getRequestId());
+      handleBootstrapExecutionResource(dispatchPlan, record.getRequestId());
       LOGGER.info("\n\n------->调度计划生成成功<-------\n");
       final StringBuffer stringBuffer = new StringBuffer();
       for (final BusinessDispatchPlanExecutionRecord executionRecord :
@@ -135,12 +135,12 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
   }
 
   /**
-   * 引导分区来源处理：遍历原始执行计划重建新数组，遇到引导明细即查询可迁移的代理资源（事件同步应用， 上一条引导发出的转移移除已生效，本次查询不会再包含已迁移资源），迁移资源升格为分区自身
-   * sourceId， 来源指向捐赠分区，无资源可迁移时自动申请新 source； 接受迁移的引导明细后追加捐赠分区数据手术序列 （收敛单副本 → 冻结 → 拆分拉取 → 删除被移走数据 →
-   * 恢复 → re-JOIN，见 {@link #appendTransferExecutions}）。 若一条转移明细都未插入，原明细上的变更 （sourceId 回填、planData
+   * 引导分区资源处理：遍历原始执行计划重建新数组，遇到引导明细即查询可迁移的代理资源（事件同步应用， 上一条引导发出的转移移除已生效，本次查询不会再包含已迁移资源），迁移资源升格为分区自身
+   * resourceId， 源分区指向捐赠分区，无资源可迁移时自动申请新资源； 接受迁移的引导明细后追加捐赠分区数据手术序列 （收敛单副本 → 冻结 → 拆分拉取 → 删除被移走数据 → 恢复
+   * → re-JOIN，见 {@link #appendTransferExecutions}）。 若一条转移明细都未插入，原明细上的变更 （resourceId 回填、planData
    * 重编码）已直接生效，无需替换数组。
    */
-  private void handleBootstrapExecutionSource(
+  private void handleBootstrapExecutionResource(
       final BusinessDispatchPlanRecord dispatchPlan, final long requestId) {
     final List<BusinessDispatchPlanExecutionRecord> rebuilt = new ArrayList<>();
     for (final BusinessDispatchPlanExecutionRecord executionRecord : dispatchPlan.executionPlan()) {
@@ -151,43 +151,46 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
         rebuilt.add(planExecutionRecord);
         if (executionRecord.getExecutionType() == PartitionExecutionType.LEAVE_SOURCE_TRANSFER) {
           final byte[] planData = executionRecord.getPlanData();
-          final PartitionLeaveSourceTransferRecord leaveSourceTransferRecord =
+          final PartitionLeaveResourceTransferRecord leaveResourceTransferRecord =
               decode(planData, PartitionExecutionType.LEAVE_SOURCE_TRANSFER);
-          final PartitionSourceRecord value = new PartitionSourceRecord();
-          value.setSourcePartitionId(leaveSourceTransferRecord.getSourcePartitionId());
-          value.setSourcePartitionGroup(leaveSourceTransferRecord.getSourcePartitionGroup());
-          value.setPartitionGroup(leaveSourceTransferRecord.getPartitionGroup());
-          value.setPartitionId(leaveSourceTransferRecord.getPartitionId());
-          for (final IntegerValue agentSourceId : leaveSourceTransferRecord.agentSourceIds()) {
-            value.agentSourceIds().add().setValue(agentSourceId.getValue());
+          final PartitionResourceRecord value = new PartitionResourceRecord();
+          value.setSourcePartitionId(leaveResourceTransferRecord.getSourcePartitionId());
+          value.setSourcePartitionGroup(leaveResourceTransferRecord.getSourcePartitionGroup());
+          value.setPartitionGroup(leaveResourceTransferRecord.getPartitionGroup());
+          value.setPartitionId(leaveResourceTransferRecord.getPartitionId());
+          for (final IntegerValue proxiedResourceId :
+              leaveResourceTransferRecord.proxiedResourceIds()) {
+            value.proxiedResourceIds().add().setValue(proxiedResourceId.getValue());
           }
-          writer.addEvent(PartitionSourceLifeCycle.TRANSFERRED_ADD, requestId, value);
+          writer.addEvent(PartitionResourceLifeCycle.TRANSFERRED_ADD, requestId, value);
         }
       } else {
         final PartitionBootstrapRecord bootstrapRecord =
             decode(executionRecord.getPlanData(), PartitionExecutionType.BOOTSTRAP);
         final PartitionInfoMetaRecord targetMeta = bootstrapRecord.getTargetMeta();
         if (!bootstrapRecord.isBootstrapSnapshot()) {
-          final PartitionSourceRecord partitionSource = applyNewSource(targetMeta, requestId);
+          final PartitionResourceRecord partitionResource = applyNewResource(targetMeta, requestId);
           final BusinessDispatchPlanExecutionRecord planExecutionRecord =
-              fillBootstrapSource(executionRecord, bootstrapRecord, partitionSource);
+              fillBootstrapResource(executionRecord, bootstrapRecord, partitionResource);
           rebuilt.add(planExecutionRecord);
         } else {
-          final PartitionSourceRecord transferPartitionSource = nextTransfer(targetMeta, requestId);
-          if (transferPartitionSource != null) {
+          final PartitionResourceRecord transferPartitionResource =
+              nextTransfer(targetMeta, requestId);
+          if (transferPartitionResource != null) {
             final BusinessDispatchPlanExecutionRecord planExecutionRecord =
-                fillBootstrapSource(executionRecord, bootstrapRecord, transferPartitionSource);
+                fillBootstrapResource(executionRecord, bootstrapRecord, transferPartitionResource);
             rebuilt.add(planExecutionRecord);
             appendTransferExecutions(
                 executionRecord.getDispatchPlanId(),
                 bootstrapRecord,
-                transferPartitionSource,
+                transferPartitionResource,
                 dispatchPlan.getMeta(),
                 rebuilt);
           } else {
-            final PartitionSourceRecord partitionSource = applyNewSource(targetMeta, requestId);
+            final PartitionResourceRecord partitionResource =
+                applyNewResource(targetMeta, requestId);
             final BusinessDispatchPlanExecutionRecord planExecutionRecord =
-                fillBootstrapSource(executionRecord, bootstrapRecord, partitionSource);
+                fillBootstrapResource(executionRecord, bootstrapRecord, partitionResource);
             rebuilt.add(planExecutionRecord);
           }
         }
@@ -201,11 +204,11 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
     renumberExecutionOrder(dispatchPlan);
   }
 
-  private BusinessDispatchPlanExecutionRecord fillBootstrapSource(
+  private BusinessDispatchPlanExecutionRecord fillBootstrapResource(
       final BusinessDispatchPlanExecutionRecord executionRecord,
       final PartitionBootstrapRecord bootstrapRecord,
-      final PartitionSourceRecord partitionSource) {
-    bootstrapRecord.setSourceId(partitionSource.getSourceId());
+      final PartitionResourceRecord partitionResource) {
+    bootstrapRecord.setResourceId(partitionResource.getResourceId());
     executionRecord.setPlanData(encode(bootstrapRecord));
     final BusinessDispatchPlanExecutionRecord planExecutionRecord =
         new BusinessDispatchPlanExecutionRecord();
@@ -214,72 +217,72 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
   }
 
   /**
-   * 选取可迁移代理资源数量最多的分区，取其首个代理资源升格为引导分区自身 sourceId：发 APPLIED 事件落库新分区来源， 发 TRANSFERRED_REMOVE
-   * 事件从捐赠分区来源记录中移除该资源，返回指向捐赠分区的来源记录；无可用资源返回 null
+   * 选取可迁移代理资源数量最多的分区，取其首个代理资源升格为引导分区自身 resourceId：发 APPLIED 事件落库新分区资源， 发 TRANSFERRED_REMOVE
+   * 事件从捐赠分区资源记录中移除该资源，返回指向捐赠分区的资源记录；无可用资源返回 null
    */
-  private PartitionSourceRecord nextTransfer(
+  private PartitionResourceRecord nextTransfer(
       final PartitionInfoMetaRecord targetMeta, final long requestId) {
-    final PartitionSourceRecord partitionSourceRecord =
-        repositorySource.getPartitionAgentSources().stream()
-            .max(Comparator.comparingInt(source -> source.getAgentSourceIds().size()))
+    final PartitionResourceRecord partitionResourceRecord =
+        repositoryResource.getPartitionProxiedResources().stream()
+            .max(Comparator.comparingInt(resource -> resource.getProxiedResourceIds().size()))
             .orElse(null);
-    if (partitionSourceRecord == null) {
+    if (partitionResourceRecord == null) {
       return null;
     }
-    final IntegerValue agentSourceIdValue = partitionSourceRecord.agentSourceIds().get(0);
-    final int agentSourceId = agentSourceIdValue.getValue();
-    final PartitionSourceRecord partitionSource =
-        new PartitionSourceRecord()
+    final IntegerValue proxiedResourceIdValue = partitionResourceRecord.proxiedResourceIds().get(0);
+    final int proxiedResourceId = proxiedResourceIdValue.getValue();
+    final PartitionResourceRecord partitionResource =
+        new PartitionResourceRecord()
             .setPartitionGroup(targetMeta.getPartitionGroup())
             .setPartitionId(targetMeta.getPartitionId())
-            .setSourceId(agentSourceId)
-            .setSourcePartitionGroup(partitionSourceRecord.getPartitionGroup())
-            .setSourcePartitionId(partitionSourceRecord.getPartitionId());
-    // 标记捐赠分区该代理资源已被迁出，应用侧从捐赠分区来源记录中移除
-    final PartitionSourceRecord donatorRemove =
-        new PartitionSourceRecord()
-            .setPartitionGroup(partitionSourceRecord.getPartitionGroup())
-            .setPartitionId(partitionSourceRecord.getPartitionId())
-            .setSourceId(agentSourceId);
-    writer.addEvent(PartitionSourceLifeCycle.APPLIED, requestId, partitionSource);
-    writer.addEvent(PartitionSourceLifeCycle.TRANSFERRED_REMOVE, requestId, donatorRemove);
-    return partitionSource;
+            .setResourceId(proxiedResourceId)
+            .setSourcePartitionGroup(partitionResourceRecord.getPartitionGroup())
+            .setSourcePartitionId(partitionResourceRecord.getPartitionId());
+    // 标记捐赠分区该代理资源已被迁出，应用侧从捐赠分区资源记录中移除
+    final PartitionResourceRecord donatorRemove =
+        new PartitionResourceRecord()
+            .setPartitionGroup(partitionResourceRecord.getPartitionGroup())
+            .setPartitionId(partitionResourceRecord.getPartitionId())
+            .setResourceId(proxiedResourceId);
+    writer.addEvent(PartitionResourceLifeCycle.APPLIED, requestId, partitionResource);
+    writer.addEvent(PartitionResourceLifeCycle.TRANSFERRED_REMOVE, requestId, donatorRemove);
+    return partitionResource;
   }
 
-  /** 无迁移资源可复用时自动申请新来源：来源标识从全局元数据递增分配（与执行侧 getSource 同一逻辑） */
-  private PartitionSourceRecord applyNewSource(
+  /** 无迁移资源可复用时自动申请新资源：资源标识符从全局元数据递增分配 */
+  private PartitionResourceRecord applyNewResource(
       final PartitionInfoMetaRecord partitionMeta, final long requestId) {
-    final PartitionSourceMetaRecord sourceMeta = repositorySource.getPartitionSourceMeta();
-    sourceMeta.setMaxPartitionSourceId(sourceMeta.getMaxPartitionSourceId() + 1);
-    final PartitionSourceRecord partitionSource =
-        new PartitionSourceRecord()
+    final PartitionResourceMetaRecord resourceMeta = repositoryResource.getPartitionResourceMeta();
+    resourceMeta.setMaxPartitionResourceId(resourceMeta.getMaxPartitionResourceId() + 1);
+    final PartitionResourceRecord partitionResource =
+        new PartitionResourceRecord()
             .setPartitionGroup(partitionMeta.getPartitionGroup())
             .setPartitionId(partitionMeta.getPartitionId())
-            .setSourceId(sourceMeta.getMaxPartitionSourceId());
-    writer.addEvent(PartitionSourceMetaLifeCycle.UPDATED, requestId, sourceMeta);
-    writer.addEvent(PartitionSourceLifeCycle.APPLIED, requestId, partitionSource);
-    return partitionSource;
+            .setResourceId(resourceMeta.getMaxPartitionResourceId());
+    writer.addEvent(PartitionResourceMetaLifeCycle.UPDATED, requestId, resourceMeta);
+    writer.addEvent(PartitionResourceLifeCycle.APPLIED, requestId, partitionResource);
+    return partitionResource;
   }
 
   /**
    * 引导明细后追加捐赠分区数据手术序列（见 cluster-dispatch-design 技能 03 号文档 §5）： donor 收敛单副本（LEAVE followers）→
-   * 冻结（drain=false 存活侧）→ 拆分数据转移（引导分区成员按资源 id 拉取镜像并安装）→ 删除被移走数据并移除来源台账（donor leader）→ 恢复 → re-JOIN
+   * 冻结（drain=false 存活侧）→ 拆分数据转移（引导分区成员按资源 id 拉取镜像并安装）→ 删除被移走数据并移除资源台账（donor leader）→ 恢复 → re-JOIN
    * 恢复期望副本。 RESUME 先于 re-JOIN 保证领导确定性（JOIN 发给 follower 本人，不依赖 Leader 身份）。
    */
   private void appendTransferExecutions(
       final long dispatchPlanId,
       final PartitionBootstrapRecord bootstrapRecord,
-      final PartitionSourceRecord transferPartitionSource,
+      final PartitionResourceRecord transferPartitionResource,
       final List<PartitionInfoMetaRecordValue> planMeta,
       final List<BusinessDispatchPlanExecutionRecord> rebuilt) {
     final PartitionId sourcePartitionId =
         PartitionId.from(
-            transferPartitionSource.getSourcePartitionGroup(),
-            transferPartitionSource.getSourcePartitionId());
+            transferPartitionResource.getSourcePartitionGroup(),
+            transferPartitionResource.getSourcePartitionId());
     final MemberId sourceLeader = clusterTopologyService.getPartitionLeader(sourcePartitionId);
     if (sourceLeader == null) {
       throw new IllegalArgumentException(
-          "捐赠分区 %s-%d 暂无 Leader，无法制定来源转移明细"
+          "捐赠分区 %s-%d 暂无 Leader，无法制定资源转移明细"
               .formatted(sourcePartitionId.group(), sourcePartitionId.id()));
     }
     final PartitionInfoMetaRecord donorMeta = findDonorMeta(planMeta, sourcePartitionId);
@@ -304,22 +307,22 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
             dispatchPlanId, repositoryKey.nextKey(), sourceLeader.id(), sourcePartitionId, false));
     // 拆分数据转移：引导节点从捐赠分区（sourcePartition）按资源 id 拉取拆分镜像，在引导分区成员执行
     final PartitionInfoMetaRecord partitionMeta = bootstrapRecord.getPartitionMeta();
-    final PartitionBootstrapSourceDataTransferRecord dataTransfer =
-        new PartitionBootstrapSourceDataTransferRecord()
+    final PartitionBootstrapResourceDataTransferRecord dataTransfer =
+        new PartitionBootstrapResourceDataTransferRecord()
             .setPartitionType(PartitionType.BUSINESS)
             .setExecutionType(PartitionExecutionType.BOOTSTRAP_SOURCE_DATA_TRANSFER)
             .setExecutionMemberId(bootstrapRecord.executionMemberId())
             .setPartitionGroup(partitionMeta.getPartitionGroup())
             .setPartitionId(partitionMeta.getPartitionId())
-            .setSourcePartitionGroup(transferPartitionSource.getSourcePartitionGroup())
-            .setSourceId(transferPartitionSource.getSourceId())
-            .setSourcePartitionId(transferPartitionSource.getSourcePartitionId())
+            .setSourcePartitionGroup(transferPartitionResource.getSourcePartitionGroup())
+            .setResourceId(transferPartitionResource.getResourceId())
+            .setSourcePartitionId(transferPartitionResource.getSourcePartitionId())
             .setDispatchPlanId(dispatchPlanId)
             .setDispatchPlanExecutionId(repositoryKey.nextKey());
     appendExecution(rebuilt, dataTransfer);
-    // 删除 donor 被移走数据并标记来源已迁出：仅需捐赠分区 leader 执行（数据删除幂等），busimeta 变更经 raft 同步副本
-    final PartitionBootstrapSourceTransferRecord sourceTransfer =
-        new PartitionBootstrapSourceTransferRecord()
+    // 删除 donor 被移走数据并标记资源已迁出：仅需捐赠分区 leader 执行（数据删除幂等），busimeta 变更经 raft 同步副本
+    final PartitionBootstrapResourceTransferRecord resourceTransfer =
+        new PartitionBootstrapResourceTransferRecord()
             .setPartitionType(PartitionType.BUSINESS)
             .setExecutionType(PartitionExecutionType.BOOTSTRAP_SOURCE_TRANSFER)
             .setExecutionMemberId(sourceLeader.id())
@@ -327,8 +330,8 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
             .setPartitionId(sourcePartitionId.id())
             .setDispatchPlanId(dispatchPlanId)
             .setDispatchPlanExecutionId(repositoryKey.nextKey())
-            .setSourceId(transferPartitionSource.getSourceId());
-    appendExecution(rebuilt, sourceTransfer);
+            .setResourceId(transferPartitionResource.getResourceId());
+    appendExecution(rebuilt, resourceTransfer);
     // donor 恢复（仍在单副本时执行，Leader 与计划指定一致），随后 re-JOIN 恢复期望副本
     appendExecution(
         rebuilt,

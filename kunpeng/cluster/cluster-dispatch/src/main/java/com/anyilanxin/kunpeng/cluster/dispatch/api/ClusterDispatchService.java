@@ -17,7 +17,7 @@
 package com.anyilanxin.kunpeng.cluster.dispatch.api;
 
 import static com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter.BROKER_VERSION;
-import static com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize.decodeNodeSourceApply;
+import static com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize.decodeNodeOrdinalApply;
 import static com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize.decodePartitionExecutionAck;
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.CLUSTER_DISPATCH_TOPIC_ACK;
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.CLUSTER_NODE_SOURCE_TOPIC;
@@ -36,16 +36,16 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.AdminRecordMetadata;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.RecordAppendEntryFactory;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.admin.AdminDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.NodeSourceApplyRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.NodeOrdinalApplyRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionExecutionAckRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.NodeSourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.NodeOrdinalRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.CommandValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.RecordType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchExecutionState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalLifeCycle;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.repository.admin.AdminImmutableRepository;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepository;
@@ -92,7 +92,7 @@ public class ClusterDispatchService {
           messagingService.registerHandler(
               CLUSTER_DISPATCH_TOPIC_ACK, this::handleDispatchAck, concurrencyControl);
           messagingService.registerHandler(
-              CLUSTER_NODE_SOURCE_TOPIC, this::handleNodeSource, concurrencyControl);
+              CLUSTER_NODE_SOURCE_TOPIC, this::handleNodeOrdinal, concurrencyControl);
           future.complete(null);
         });
     return future;
@@ -137,8 +137,8 @@ public class ClusterDispatchService {
     }
   }
 
-  private void handleNodeSource(final Address address, final byte[] bytes) {
-    final NodeSourceApplyRecord applyRecord = decodeNodeSourceApply(bytes);
+  private void handleNodeOrdinal(final Address address, final byte[] bytes) {
+    final NodeOrdinalApplyRecord applyRecord = decodeNodeOrdinalApply(bytes);
     final AppendResult result = writeCommand(applyRecord);
     if (result instanceof final AppendResult.Rejected rejected) {
       logWriteFailure(applyRecord, rejected);
@@ -164,28 +164,28 @@ public class ClusterDispatchService {
         failure);
   }
 
-  private AppendResult writeCommand(final NodeSourceApplyRecord record) {
+  private AppendResult writeCommand(final NodeOrdinalApplyRecord record) {
     final UnifiedRecordValue recordValue;
     final AdminRecordMetadata metadata =
         new AdminRecordMetadata()
             .recordType(RecordType.COMMAND)
             .recordVersion(1)
             .brokerVersion(BROKER_VERSION)
-            .valueLifeCycle(NodeSourceLifeCycle.APPLYING)
-            .valueType(AdminValueType.NODE_SOURCE);
+            .valueLifeCycle(NodeOrdinalLifeCycle.APPLYING)
+            .valueType(AdminValueType.NODE_ORDINAL);
 
-    final NodeSourceRecord recordMetadata = new NodeSourceRecord();
+    final NodeOrdinalRecord recordMetadata = new NodeOrdinalRecord();
     recordMetadata.setMemberId(record.getMemberId());
     final AppendEntry appendEntry = RecordAppendEntryFactory.of(-1, metadata, recordMetadata);
     return logStreamWriter.tryAppend(WriteContext.INTER_PARTITION, appendEntry);
   }
 
   private void logWriteFailure(
-      final NodeSourceApplyRecord applyRecord, final AppendResult.Rejected failure) {
+      final NodeOrdinalApplyRecord applyRecord, final AppendResult.Rejected failure) {
     LOGGER.error(
         "Failed to write command {} {} from {} to logstream (error = {})",
-        AdminValueType.NODE_SOURCE,
-        NodeSourceLifeCycle.APPLYING,
+        AdminValueType.NODE_ORDINAL,
+        NodeOrdinalLifeCycle.APPLYING,
         applyRecord.getMemberId(),
         failure);
   }

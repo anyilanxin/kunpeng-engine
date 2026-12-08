@@ -141,7 +141,7 @@ public class CallActivityElementProcessor
       final ProcessInstanceRecord processInstanceRecord =
           processInstance.getRecord(activityContext.getProcessInstanceId());
       final BpmnStartEvent noneStartEvent = executableProcess.getNoneStartEvent();
-      final long processInstanceId = writer.nextCurrentSourceKey();
+      final long processInstanceId = writer.nextResourceKey();
       final ProcessInstanceRecord record =
           new ProcessInstanceRecord()
               .setProcessInstanceId(processInstanceId)

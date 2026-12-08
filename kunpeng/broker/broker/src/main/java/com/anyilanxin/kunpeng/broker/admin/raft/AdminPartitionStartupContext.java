@@ -22,7 +22,7 @@ import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiServ
 import com.anyilanxin.kunpeng.broker.topology.TopologyManager;
 import com.anyilanxin.kunpeng.cluster.business.PartitionStartupContext;
 import com.anyilanxin.kunpeng.cluster.business.RaftPartitionFactory;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.PartitionTransition;
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
@@ -67,7 +67,7 @@ public class AdminPartitionStartupContext
   private Path partitionDirectory;
   private RaftPartition raftPartition;
   private DefaultClusterLeaderManageService clusterLeaderManageService;
-  private RaftPartitionSource partitionSource;
+  private RaftPartitionResources partitionResources;
 
   public AdminPartitionStartupContext(
       final ClusterMetaStore clusterMetaStore,
@@ -204,12 +204,12 @@ public class AdminPartitionStartupContext
     return brokerTopologyService;
   }
 
-  public void setPartitionSource(final RaftPartitionSource partitionSource) {
-    this.partitionSource = partitionSource;
+  public void setPartitionResources(final RaftPartitionResources partitionResources) {
+    this.partitionResources = partitionResources;
   }
 
-  public RaftPartitionSource getPartitionSource() {
-    return partitionSource;
+  public RaftPartitionResources getPartitionResources() {
+    return partitionResources;
   }
 
   public ClusterTopologyService getClusterTopologyService() {

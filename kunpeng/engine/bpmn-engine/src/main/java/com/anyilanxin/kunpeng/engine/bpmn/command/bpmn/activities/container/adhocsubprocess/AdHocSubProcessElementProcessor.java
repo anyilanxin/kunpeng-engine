@@ -109,7 +109,7 @@ public class AdHocSubProcessElementProcessor
     final ActivityInstanceRecord innerInstanceRecord = activityContext.copyBase();
     innerInstanceRecord.setParentActivityInstanceId(activityContext.getActivityInstanceId());
     innerInstanceRecord.setActivityInstanceId(
-        writer.nextCurrentSourceKey(activityContext.getProcessInstanceId()));
+        writer.nextResourceKey(activityContext.getProcessInstanceId()));
     innerInstanceRecord.setSequenceCounter(
         processInstanceState.getSequenceCounter(activityContext.getProcessInstanceId()));
     innerInstanceRecord.setLifeCycle(ActivityInstanceLifeCycle.ACTIVATING);

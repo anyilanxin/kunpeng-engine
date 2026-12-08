@@ -37,7 +37,7 @@ public class BusinessDispatchPlanExecutedApplierImpl implements BusinessDispatch
 
   @Override
   public void applyState(final long key, final BusinessDispatchPlanRecord recordValue) {
-    // 执行阶段可能插入来源转移明细，需连同执行明细与 ORDER 索引一并落库
+    // 执行阶段可能插入资源转移明细，需连同执行明细与 ORDER 索引一并落库
     repositoryBusiness.saveDispatchPlan(recordValue);
   }
 

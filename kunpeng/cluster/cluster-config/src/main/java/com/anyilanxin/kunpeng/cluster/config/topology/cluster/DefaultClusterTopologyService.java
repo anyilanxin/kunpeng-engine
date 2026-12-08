@@ -65,12 +65,12 @@ public class DefaultClusterTopologyService extends Actor
    */
   private volatile PartitionViews views = emptyViews();
 
-  /** 分区派生视图组：分区成员表、Leader 专表、来源映射与来源/分区集合。 发布后只读；agrona 容器经 volatile 写安全发布。 */
+  /** 分区派生视图组：分区成员表、Leader 专表、资源标识符映射与资源/分区集合。 发布后只读；agrona 容器经 volatile 写安全发布。 */
   private record PartitionViews(
       Map<PartitionId, Set<PartitionMemberInfo>> partitionMemberInfos,
       Map<PartitionId, PartitionMemberInfo> partitionLeaders,
-      Int2ObjectHashMap<PartitionId> partitionSourceIds,
-      IntHashSet partitionSources,
+      Int2ObjectHashMap<PartitionId> partitionResourceIds,
+      IntHashSet partitionResources,
       IntHashSet businessPartitions) {}
 
   private static PartitionViews emptyViews() {
@@ -168,9 +168,9 @@ public class DefaultClusterTopologyService extends Actor
       info.setRole(roleFromWire(entry.role));
       info.setHealth(healthFromWire(entry.health));
       info.setTerm(entry.term);
-      info.setSourceId(entry.sourceId);
+      info.setResourceId(entry.resourceId);
       info.setFrozen(entry.frozen);
-      info.setAgentSourceIds(Set.copyOf(entry.agentSourceIds));
+      info.setProxiedResourceIds(Set.copyOf(entry.proxiedResourceIds));
       views.add(info);
     }
     return views;
@@ -226,8 +226,8 @@ public class DefaultClusterTopologyService extends Actor
   private void rebuildPartitionViews() {
     final Map<PartitionId, Set<PartitionMemberInfo>> memberInfos = new ConcurrentHashMap<>();
     final Map<PartitionId, PartitionMemberInfo> leaders = new ConcurrentHashMap<>();
-    final Int2ObjectHashMap<PartitionId> sourceIds = new Int2ObjectHashMap<>();
-    final IntHashSet sources = new IntHashSet();
+    final Int2ObjectHashMap<PartitionId> resourceIds = new Int2ObjectHashMap<>();
+    final IntHashSet resources = new IntHashSet();
     final IntHashSet business = new IntHashSet();
     memberPartitionInfos.forEach(
         (memberId, infos) ->
@@ -244,23 +244,23 @@ public class DefaultClusterTopologyService extends Actor
                         info,
                         (current, candidate) ->
                             candidate.getTerm() > current.getTerm() ? candidate : current);
-                    sourceIds.put(info.getSourceId(), info.getPartitionId());
-                    sources.add(info.getSourceId());
+                    resourceIds.put(info.getResourceId(), info.getPartitionId());
+                    resources.add(info.getResourceId());
                     if (!ADMIN_RAFT_GROUP.equalsIgnoreCase(info.getPartitionId().group())) {
                       business.add(info.getPartitionId().id());
                     }
-                    if (info.getAgentSourceIds() != null) {
-                      // 代理来源集合逐项登记（v 是代理来源 id，不能误加自身 sourceId）
-                      info.getAgentSourceIds()
+                    if (info.getProxiedResourceIds() != null) {
+                      // 代理资源集合逐项登记（v 是代理资源 id，不能误加自身 resourceId）
+                      info.getProxiedResourceIds()
                           .forEach(
                               v -> {
-                                sources.add(v);
-                                sourceIds.put(v, info.getPartitionId());
+                                resources.add(v);
+                                resourceIds.put(v, info.getPartitionId());
                               });
                     }
                   }
                 }));
-    views = new PartitionViews(memberInfos, leaders, sourceIds, sources, business);
+    views = new PartitionViews(memberInfos, leaders, resourceIds, resources, business);
     topologyVersion++;
     topologyChangeListeners.forEach(Runnable::run);
   }
@@ -325,10 +325,10 @@ public class DefaultClusterTopologyService extends Actor
   }
 
   @Override
-  public IntHashSet getActivitySourceIds() {
+  public IntHashSet getActivityResourceIds() {
     // 返回快照拷贝：内部容器非线程安全且不暴露给调用方修改
     final IntHashSet copy = new IntHashSet();
-    views.partitionSources().forEachInt(copy::add);
+    views.partitionResources().forEachInt(copy::add);
     return copy;
   }
 
@@ -340,18 +340,18 @@ public class DefaultClusterTopologyService extends Actor
   }
 
   @Override
-  public PartitionId getPartitionBySourceId(final int sourceId) {
-    return views.partitionSourceIds().get(sourceId);
+  public PartitionId getPartitionByResourceId(final int resourceId) {
+    return views.partitionResourceIds().get(resourceId);
   }
 
   @Override
-  public int getPartitionSource(final PartitionId partitionId) {
+  public int getPartitionResourceId(final PartitionId partitionId) {
     final PartitionMemberInfo leader = views.partitionLeaders().get(partitionId);
     // 无 leader 即前置条件不满足：明确失败，不用 -1 之类的哨兵值污染下游寻址
     if (leader == null) {
       throw new IllegalStateException("No leader known for partition " + partitionId);
     }
-    return leader.getSourceId();
+    return leader.getResourceId();
   }
 
   @Override

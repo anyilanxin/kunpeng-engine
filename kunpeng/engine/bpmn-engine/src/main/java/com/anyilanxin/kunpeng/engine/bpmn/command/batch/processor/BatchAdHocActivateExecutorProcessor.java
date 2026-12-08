@@ -102,7 +102,7 @@ public class BatchAdHocActivateExecutorProcessor extends AbstractBatchProcessor 
   /** 创建子活动实例并派发激活（原 AdHocSubProcessInnerInstanceElementProcessor 循环体的批化迁移） */
   private void createChild(final ActivityContent parentContent, final BpmnActivity target) {
     final ActivityInstanceRecord copy = parentContent.copy();
-    copy.setActivityInstanceId(writer.nextCurrentSourceKey(parentContent.getProcessInstanceId()));
+    copy.setActivityInstanceId(writer.nextResourceKey(parentContent.getProcessInstanceId()));
     copy.setParentActivityInstanceId(parentContent.getActivityInstanceId());
     copy.setStartActivityInstanceId(parentContent.getActivityInstanceId());
     copy.setStartActivityDefinitionKey(parentContent.getActivityDefinitionKey());

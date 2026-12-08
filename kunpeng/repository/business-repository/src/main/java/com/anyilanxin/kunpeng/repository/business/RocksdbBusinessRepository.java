@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.business;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
 import com.anyilanxin.kunpeng.kvstore.TransactionContext;
 import com.anyilanxin.kunpeng.repository.business.modules.activityinstance.ActivityInstanceRepository;
@@ -108,23 +108,23 @@ final class RocksdbBusinessRepository implements BusinessRepository {
   private final UserTaskRepository userTaskRepository;
   private final VariableRepository variableRepository;
   private final FrozenStateRepository frozenStateRepository;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
 
   public RocksdbBusinessRepository(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final KvStore<BusinessRepositoryColumnFamilies> db,
       final BeanFactory beanFactory,
       final MeterRegistry meterRegistry) {
-    this(partitionSource, db, db.createTransactionContext(), beanFactory, meterRegistry);
+    this(partitionResources, db, db.createTransactionContext(), beanFactory, meterRegistry);
   }
 
   public RocksdbBusinessRepository(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final KvStore<BusinessRepositoryColumnFamilies> db,
       final TransactionContext transaction,
       final BeanFactory beanFactory,
       final MeterRegistry meterRegistry) {
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.transaction = transaction;
     this.db = db;
     splitRegister = new DataSplitRegister();
