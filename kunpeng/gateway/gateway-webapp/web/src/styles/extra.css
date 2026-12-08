@@ -2329,6 +2329,18 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
 .dg-chip--config { background: var(--surface-soft); border: 1px solid var(--line-2); color: var(--text-2); }
 .dg-chip--primary { border-width: 2px; }
 .dg-chip--wait { background: transparent; border-style: dashed; opacity: 0.75; }
+.dg-chip--more { background: transparent; border: 1px dashed var(--line-2); color: var(--muted); flex: none; }
+
+/* +N 徽章 Popover：全量分区 chips，最多 4 排（超出内滚） */
+.dg-chip-pop {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 108px;
+  overflow-y: auto;
+  width: 380px;
+  padding: 2px;
+}
 
 /* minimap：调度进度全景 + 视口指示（6px 裸条） */
 .dg-minimap-wrap {
@@ -2454,6 +2466,7 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
 .dg-pdelta__chip--shrink { color: #c07b16; background: var(--orange-soft); border-color: #f3ddba; }
 .dg-pdelta__chip--move { color: #7a4fd1; background: var(--violet-soft); border-color: #e2d9f4; }
 .dg-pdelta__chip--config { color: var(--text-2); background: var(--surface-soft); border-color: var(--line-2); }
+.dg-pdelta__chip--more { color: var(--muted); background: transparent; border-style: dashed; }
 html[data-theme='dark'] .dg-pdelta__chip--shrink { color: #e2a866; }
 html[data-theme='dark'] .dg-pdelta__chip--move { color: #b9a3ef; }
 
@@ -2526,6 +2539,7 @@ html[data-theme='dark'] .dg-pdelta__chip--move { color: #b9a3ef; }
   background: var(--surface-soft);
   color: var(--text-2);
 }
+.dg-last__chip--more { color: var(--muted); border-style: dashed; background: transparent; }
 .dg-last__chip b { font-family: ui-monospace, Menlo, monospace; color: var(--primary); }
 .dg-last__empty { margin: 0; font-size: 11px; color: var(--muted); }
 

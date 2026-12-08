@@ -21,7 +21,7 @@ import { ErrorAlert } from '../components/ErrorAlert';
 import { StateTag } from '../components/StatusBadge';
 import SectionHeader from '../components/SectionHeader';
 import type { AdminClusterMetaVo, AdminDispatchPlanVo, DispatchExecutionVo, DispatchOpVo, DispatchPlanVo, DispatchVo, PartitionInfoMetaVo } from '../types';
-import { Alert, App, Button, Drawer, Empty, InputNumber, Modal, Segmented, Table, Tag, Tooltip } from 'antd';
+import { Alert, App, Button, Drawer, Empty, InputNumber, Modal, Popover, Segmented, Table, Tag, Tooltip } from 'antd';
 import { CaretRightOutlined, EyeOutlined, NodeIndexOutlined, PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -154,7 +154,8 @@ function PartitionMetaTable({ rows }: { rows: PartitionInfoMetaVo[] }) {
       rowKey={(r) => `${r.partitionGroup}:${r.partitionId}`}
       size="small"
       dataSource={rows ?? []}
-      pagination={false}
+      /* 大分区数（单节点上千）分页渲染，避免整表千行 DOM */
+      pagination={rows.length > 50 ? { pageSize: 50, size: 'small', showSizeChanger: false } : false}
       columns={[
         { title: t('app.dispatch.tableGroup'), dataIndex: 'partitionGroup' },
         { title: t('app.dispatch.tablePartition'), dataIndex: 'partitionId', render: (v: number) => `#${v}` },
@@ -163,7 +164,7 @@ function PartitionMetaTable({ rows }: { rows: PartitionInfoMetaVo[] }) {
           title: t('app.dispatch.tableMembers'),
           dataIndex: 'partitionMembers',
           render: (ms: PartitionInfoMetaVo['partitionMembers']) =>
-            ms.map((m) => `${m.memberId}(${m.priority})`).join(' / '),
+            joinCapped(ms.map((m) => `${m.memberId}(${m.priority})`)),
         },
       ]}
     />
@@ -182,6 +183,20 @@ function InspectRow({ label, value, hl }: { label: string; value: string; hl?: b
 
 /** 节点行高（34 卡 + 6 间距），虚拟渲染窗口步长 */
 const ITEM_H = 40;
+/** 节点卡单行 chips 容量：超出折叠为 +N（hover 列出全部分区号，全量看检视器） */
+const MAX_CHIPS = 5;
+/** 检视器文本 join 容量：超出折叠为「+N」（单节点可持有上千分区，全量 join 会渲染出 7KB 级单值） */
+const MAX_JOIN = 30;
+/** 计划卡分区动态 chips 容量：超出折叠为 +N（hover 列出，避免千级 chips 撑爆卡片） */
+const MAX_DELTAS = 30;
+
+/** 超长列表 join 截断：前 cap 项 join，超出追加「+N」 */
+function joinCapped(items: string[], cap = MAX_JOIN): string {
+  if (items.length <= cap) {
+    return items.join(' · ') || '—';
+  }
+  return `${items.slice(0, cap).join(' · ')} +${items.length - cap}`;
+}
 /** 卡内行中心偏移（34/2） */
 const ROW_CENTER = 17;
 /** 列表内边距（上） */
@@ -393,6 +408,13 @@ export default function DispatchGraphPage() {
 
   const start = Math.max(0, Math.floor(scrollTop / ITEM_H) - 3);
   const end = Math.min(nodeCount, Math.ceil((scrollTop + (viewH || 420)) / ITEM_H) + 3);
+  /** 中线布局：节点列内容围绕核心圆心（geo.cy，调度核心的水平线）上下展开——两者中心差
+   *  曾实测 83px（核心面板 flex 流内含标题/统计，不等于列表几何中心），错位即连线别扭根源；
+   *  geo 未量得时退回列表视口居中。内容超出后偏移归零进入可滚状态，锚点不随节点数漂移 */
+  const listOffset = Math.max(
+    0,
+    Math.round((geo ? geo.cy - geo.listY : (viewH || 0) / 2) - LIST_PAD_TOP - (nodeCount * ITEM_H) / 2),
+  );
 
   /** 可视行分支：起点 = 核心圆右缘水平交点，终点 = 行卡左缘（思维导图形态） */
   const links = useMemo(() => {
@@ -408,7 +430,7 @@ export default function DispatchGraphPage() {
       if (!row) {
         continue;
       }
-      const yc = geo.listY + LIST_PAD_TOP + ni * ITEM_H + ROW_CENTER - scrollTop;
+      const yc = geo.listY + LIST_PAD_TOP + listOffset + ni * ITEM_H + ROW_CENTER - scrollTop;
       const mx = (x1 + x2) / 2;
       items.push({
         d: `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${yc}, ${x2} ${yc}`,
@@ -417,7 +439,7 @@ export default function DispatchGraphPage() {
       });
     }
     return items;
-  }, [geo, nodeRows, start, end, scrollTop]);
+  }, [geo, nodeRows, start, end, scrollTop, listOffset]);
 
   /** 跟随：轮询刷新后若开启跟随则滚到当前执行行 */
   useEffect(() => {
@@ -429,10 +451,10 @@ export default function DispatchGraphPage() {
     if (ni < 0 || !list) {
       return;
     }
-    list.scrollTo({ top: Math.max(0, ni * ITEM_H - list.clientHeight / 2 + ROW_CENTER) });
-  }, [follow, currentExec, model.nodes]);
+    list.scrollTo({ top: Math.max(0, listOffset + ni * ITEM_H - list.clientHeight / 2 + ROW_CENTER) });
+  }, [follow, currentExec, model.nodes, listOffset]);
 
-  /** minimap：调度进度全景 + 视口指示 */
+  /** minimap：调度进度全景 + 视口指示（中线布局下全景含居中偏移，节点条带按内容占比绘制） */
   useEffect(() => {
     const canvas = mmRef.current;
     if (!canvas) {
@@ -445,21 +467,20 @@ export default function DispatchGraphPage() {
       return;
     }
     ctx.clearRect(0, 0, w, h);
-    const rows = Math.max(nodeCount, 1);
+    const contentH = Math.max(listOffset + nodeCount * ITEM_H, 1);
     nodeRows.forEach((row, ni) => {
-      const y = Math.floor((ni / rows) * h);
-      ctx.fillStyle = row.live ? '#9ecbff' : row.settledCount > 0 ? 'var' : '';
+      const y = Math.floor(((listOffset + ni * ITEM_H) / contentH) * h);
       ctx.fillStyle = row.live ? '#9ecbff' : row.settledCount > 0 || row.execDone > 0 ? getComputedStyle(canvas).getPropertyValue('--primary') || '#3b8bff' : 'rgba(125,135,150,.35)';
-      ctx.fillRect(0, y, w, Math.max(2, h / rows - 1));
+      ctx.fillRect(0, y, w, Math.max(2, Math.floor((ITEM_H / contentH) * h) - 1));
     });
-    const viewRatio = (viewH || 1) / Math.max(nodeCount * ITEM_H, 1);
-    const topRatio = scrollTop / Math.max(nodeCount * ITEM_H, 1);
+    const viewRatio = (viewH || 1) / contentH;
+    const topRatio = scrollTop / contentH;
     ctx.strokeStyle = 'rgba(230,234,240,.75)';
     ctx.lineWidth = 2;
     ctx.strokeRect(0.5, topRatio * h, w - 1, Math.max(5, viewRatio * h));
-  }, [nodeRows, nodeCount, scrollTop, viewH]);
+  }, [nodeRows, nodeCount, scrollTop, viewH, listOffset]);
 
-  /** minimap 点击跳转（按行比例定位并居中） */
+  /** minimap 点击跳转（按内容比例定位并居中） */
   const onMinimapClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     const list = listRef.current;
     if (!list || !nodeCount) {
@@ -467,8 +488,8 @@ export default function DispatchGraphPage() {
     }
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = (e.clientY - rect.top) / rect.height;
-    list.scrollTo({ top: Math.max(0, ratio * nodeCount * ITEM_H - list.clientHeight / 2) });
-  }, [nodeCount]);
+    list.scrollTo({ top: Math.max(0, ratio * (listOffset + nodeCount * ITEM_H) - list.clientHeight / 2) });
+  }, [nodeCount, listOffset]);
 
   /** 点击节点行：检视器 + 执行明细聚焦 + 暂停跟随 */
   const clickNodeRow = (member: string) => {
@@ -502,15 +523,15 @@ export default function DispatchGraphPage() {
           <InspectRow label={t('app.dispatchGraph.inspectMemberLabel')} value={member} />
           <InspectRow
             label={t('app.dispatchGraph.inspectPartitionsLabel')}
-            value={hosted.map((p) => `P${p.partitionId}${p.primaryMemberId === member ? t('app.dispatchGraph.inspectPrimaryTag') : ''}`).join(' · ') || '—'}
+            value={joinCapped(hosted.map((p) => `P${p.partitionId}${p.primaryMemberId === member ? t('app.dispatchGraph.inspectPrimaryTag') : ''}`))}
           />
           <InspectRow
             label={t('app.dispatchGraph.inspectPriorityLabel')}
-            value={hosted.map((p) => `P${p.partitionId}:${p.partitionMembers.find((m) => m.memberId === member)?.priority ?? '-'}`).join(' · ') || '—'}
+            value={joinCapped(hosted.map((p) => `P${p.partitionId}:${p.partitionMembers.find((m) => m.memberId === member)?.priority ?? '-'}`))}
           />
           <InspectRow
             label={t('app.dispatchGraph.inspectExecsLabel')}
-            value={`${execs.filter((v) => v.exec.state === 'SUCCEED').length}/${execs.length} · ` + execs.map((v) => `#${v.exec.executionOrder}${v.pid >= 0 ? ` P${v.pid}` : ''}`).join(' · ') || '—'}
+            value={`${execs.filter((v) => v.exec.state === 'SUCCEED').length}/${execs.length} · ` + joinCapped(execs.map((v) => `#${v.exec.executionOrder}${v.pid >= 0 ? ` P${v.pid}` : ''}`))}
           />
         </>
       );
@@ -534,7 +555,7 @@ export default function DispatchGraphPage() {
         ))}
         <InspectRow
           label={t('app.dispatchGraph.inspectExecsLabel')}
-          value={execs.map((v) => `#${v.exec.executionOrder} → ${shortNodeName(v.exec.memberId)}`).join(' · ') || '—'}
+          value={joinCapped(execs.map((v) => `#${v.exec.executionOrder} → ${shortNodeName(v.exec.memberId)}`))}
         />
       </>
     );
@@ -750,7 +771,7 @@ export default function DispatchGraphPage() {
 
               <div className="dg-node-col">
                 <div className="dg-node-list" ref={listRef} onScroll={onListScroll}>
-                  <div className="dg-spacer" style={{ height: nodeCount * ITEM_H }}>
+                  <div className="dg-spacer" style={{ height: listOffset + nodeCount * ITEM_H }}>
                     {nodeRows.slice(start, end).map((row) => {
                       const ni = model.nodes.indexOf(row.member);
                       const isLive = row.live;
@@ -760,24 +781,50 @@ export default function DispatchGraphPage() {
                         : row.execDone > 0
                           ? `✓ ${row.execDone}/${row.execTotal}`
                           : row.chips.length > 0 ? t('app.dispatchGraph.badgeWait', { count: row.chips.length }) : t('app.dispatchGraph.badgeNone');
+                      const shownChips = row.chips.slice(0, MAX_CHIPS);
+                      const moreChips = row.chips.length - shownChips.length;
                       return (
                         <div
                           key={row.member}
                           className={`dg-nrow dg-nrow--${kind}${inspect?.type === 'node' && inspect.member === row.member ? ' dg-nrow--sel' : ''}`}
-                          style={{ top: ni * ITEM_H }}
+                          style={{ top: listOffset + ni * ITEM_H }}
                           title={row.member}
                           onClick={() => clickNodeRow(row.member)}
                         >
                           <span className="dg-nrow__rail" />
                           <span className="dg-nrow__name">{shortNodeName(row.member)}</span>
                           <span className="dg-nrow__chips">
-                            {row.chips.map((c) => (
+                            {shownChips.map((c) => (
                               <span
                                 key={c.pid}
                                 className={`dg-chip dg-chip--${c.kind}${c.primary ? ' dg-chip--primary' : ''}${c.settled ? '' : ' dg-chip--wait'}`}
                                 title={`P${c.pid} · ${t(`app.dispatchGraph.chipKind.${c.kind}`)}${c.primary ? t('app.dispatchGraph.inspectPrimaryTag') : ''}${c.settled ? '' : ' · ' + t('app.dispatchGraph.pendingTag')}`}
                               >{`P${c.pid}`}</span>
                             ))}
+                            {moreChips > 0 && (
+                              <Popover
+                                trigger="click"
+                                placement="left"
+                                overlayStyle={{ maxWidth: 440 }}
+                                title={`${shortNodeName(row.member)} · ${row.chips.length}`}
+                                content={
+                                  <div className="dg-chip-pop">
+                                    {row.chips.map((c) => (
+                                      <span
+                                        key={c.pid}
+                                        className={`dg-chip dg-chip--${c.kind}${c.primary ? ' dg-chip--primary' : ''}${c.settled ? '' : ' dg-chip--wait'}`}
+                                        title={`P${c.pid} · ${t(`app.dispatchGraph.chipKind.${c.kind}`)}${c.primary ? t('app.dispatchGraph.inspectPrimaryTag') : ''}${c.settled ? '' : ' · ' + t('app.dispatchGraph.pendingTag')}`}
+                                      >{`P${c.pid}`}</span>
+                                    ))}
+                                  </div>
+                                }
+                              >
+                                <span
+                                  className="dg-chip dg-chip--more"
+                                  onClick={(e) => e.stopPropagation()}
+                                >{`+${moreChips}`}</span>
+                              </Popover>
+                            )}
                           </span>
                           <span className="dg-nrow__badge">{badge}</span>
                         </div>
@@ -820,12 +867,18 @@ export default function DispatchGraphPage() {
                     )}
                     {partitionDeltas.length > 0 && (
                       <div className="dg-pdelta" title={t('app.dispatchGraph.pdeltaHint')}>
-                        {partitionDeltas.map((d) => (
+                        {partitionDeltas.slice(0, MAX_DELTAS).map((d) => (
                           <span key={d.pid} className={`dg-pdelta__chip dg-pdelta__chip--${d.kind}`}>
                             {d.live && <i className="dg-pdelta__dot" />}
                             {`P${d.pid}${PD_SYMBOL[d.kind]}`}
                           </span>
                         ))}
+                        {partitionDeltas.length > MAX_DELTAS && (
+                          <span
+                            className="dg-pdelta__chip dg-pdelta__chip--more"
+                            title={partitionDeltas.slice(MAX_DELTAS).map((d) => `P${d.pid}${PD_SYMBOL[d.kind]}`).join(' · ')}
+                          >{`+${partitionDeltas.length - MAX_DELTAS}`}</span>
+                        )}
                       </div>
                     )}
                     {!model.paired && total > 0 && (
@@ -893,7 +946,7 @@ export default function DispatchGraphPage() {
                 {(clusterMeta?.lastMeta.length ?? 0) > 0 ? (
                   <>
                     <div className="dg-last__chips">
-                      {clusterMeta!.lastMeta.map((row) => (
+                      {clusterMeta!.lastMeta.slice(0, MAX_DELTAS).map((row) => (
                         <span
                           key={`${row.partitionGroup}:${row.partitionId}`}
                           className="dg-last__chip"
@@ -903,6 +956,12 @@ export default function DispatchGraphPage() {
                           <span>{row.partitionMembers.map((m) => shortNodeName(m.memberId)).join('·')}</span>
                         </span>
                       ))}
+                      {clusterMeta!.lastMeta.length > MAX_DELTAS && (
+                        <span
+                          className="dg-last__chip dg-last__chip--more"
+                          title={clusterMeta!.lastMeta.slice(MAX_DELTAS).map((r) => `#${r.partitionId}`).join(' · ')}
+                        >{`+${clusterMeta!.lastMeta.length - MAX_DELTAS}`}</span>
+                      )}
                     </div>
                     <Button size="small" onClick={() => setMetaOpen(true)}>{t('app.dispatch.compareTopology')}</Button>
                   </>
