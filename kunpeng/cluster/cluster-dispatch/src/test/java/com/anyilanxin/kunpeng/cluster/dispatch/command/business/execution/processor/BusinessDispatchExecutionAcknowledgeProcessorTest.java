@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
+import com.anyilanxin.kunpeng.cluster.dispatch.command.delayed.DelayedDelayChecker;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
@@ -64,6 +65,7 @@ class BusinessDispatchExecutionAcknowledgeProcessorTest {
     repositoryBusiness = mock(ImmutableBusinessRepository.class);
     when(writer.getRepository()).thenReturn(repository);
     when(repository.businessRepository()).thenReturn(repositoryBusiness);
+    when(writer.getDelayChecker()).thenReturn(mock(DelayedDelayChecker.class));
     processor = new BusinessDispatchExecutionAcknowledgeProcessor(writer);
     record = mock(AdminLogRecord.class);
     when(record.getRequestId()).thenReturn(REQUEST_ID);
@@ -136,6 +138,41 @@ class BusinessDispatchExecutionAcknowledgeProcessorTest {
     verify(writer, never())
         .addEvent(
             anyLong(), any(), anyLong(), any(BusinessDispatchPlanExecutionRecord.class));
+  }
+
+  @Test
+  void inProgressAckWithoutRemainingSkipsStateMachine() {
+    // 回归（扩容 #25 形态）：冻结（不排干）在途探针回 WAIT/-1 ack——无剩余量可附着，
+    // 不得置终态、不得推进状态机（修复前落入成功分支：写 SUCCEED 事件并派发后继）
+    when(repositoryBusiness.getDispatchPlanExecution(PLAN_ID, EXECUTION_ID))
+        .thenReturn(execution(DispatchExecutionState.WAIT, -1));
+    when(record.getValue()).thenReturn(execution(DispatchExecutionState.WAIT, -1));
+
+    processor.processRecord(record);
+
+    verify(writer, never())
+        .addEvent(
+            anyLong(), any(), anyLong(), any(BusinessDispatchPlanExecutionRecord.class));
+    verify(repositoryBusiness, never()).getNextDispatchPlanExecution(anyLong());
+  }
+
+  @Test
+  void failedAckReregistersExecutionAtChainHead() {
+    // 回归（扩容 #36 形态）：失败 ack 把明细回退 WAIT 写 FAILED 事件（仓储侧回插 ORDER 索引），
+    // 链头停在重试执行上——处理器不得推进后继（修复前不写事件、getNext 越过失败执行）
+    when(repositoryBusiness.getDispatchPlanExecution(PLAN_ID, EXECUTION_ID))
+        .thenReturn(execution(DispatchExecutionState.WAIT, -1));
+    final BusinessDispatchPlanExecutionRecord value =
+        execution(DispatchExecutionState.FAILED, -1);
+    value.setDispatchMessage("partition 3 is not led by this member");
+    when(record.getValue()).thenReturn(value);
+
+    processor.processRecord(record);
+
+    assertEquals(DispatchExecutionState.WAIT, value.getDispatchExecutionState());
+    verify(writer)
+        .addEvent(EXECUTION_ID, BusinessDispatchPlanExecutionLifeCycle.FAILED, REQUEST_ID, value);
+    verify(repositoryBusiness, never()).getNextDispatchPlanExecution(anyLong());
   }
 
   @Test

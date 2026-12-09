@@ -28,8 +28,10 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.delayed.Delayed
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalMetaRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchExecutionState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchPlanState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.delayed.DelayedType;
@@ -409,5 +411,84 @@ class RocksdbAdminRepositoryTest {
     assertThat(repository.businessRepository().getDispatchPlans())
         .extracting(BusinessDispatchPlanRecord::getDispatchState)
         .containsExactly(DispatchPlanState.FAILED);
+  }
+
+  @Test
+  void failedExecutionReregistersAtChainHeadUntilTerminal() {
+    // 回归（扩容 #36 形态）：失败待重试（值态 WAIT）经 FAILED 生命周期回插 ORDER 索引，
+    // getNext 仍取到失败执行（链头停在重试执行上）；终态 FAILED 值不回插，getNext 放行后继。
+    // 修复前 dispatchPlanExecutionFail 只写明细列族——失败执行对 getNext 不可见，后继越位推进
+    final long planId = 3L;
+    final var plan = new BusinessDispatchPlanRecord();
+    plan.setDispatchPlanId(planId);
+    plan.setDispatchPlanType(BusinessDispatchType.CHANGE_PARTITION);
+    plan.setDispatchState(DispatchPlanState.EXECUTED);
+    plan.setApplyPlan(true);
+    plan.setInitialize(true);
+    plan.setExpectPartitionsCount(3);
+    plan.setExpectReplicationFactor(1);
+    for (int order = 0; order < 2; order++) {
+      final var execution = new BusinessDispatchPlanExecutionRecord();
+      execution.setDispatchPlanId(planId);
+      execution.setDispatchPlanExecutionId(planId * 10 + order);
+      execution.setExecutionOrder(order);
+      execution.setDispatchExecutionState(DispatchExecutionState.WAIT);
+      BufferUtil.copyInto(execution, plan.executionPlan().add());
+    }
+    repository
+        .getAppliers()
+        .applyState(
+            planId,
+            AdminValueType.BUSINESS_DISPATCH,
+            AdminValueLifeCycle.fromProtocolValue(
+                AdminValueType.BUSINESS_DISPATCH,
+                BusinessDispatchPlanLifeCycle.PLAN_CREATED.getValueState()),
+            plan);
+
+    final var business = repository.businessRepository();
+    // 派发（order 0）：EXECUTED 生命周期删除 ORDER 索引条目
+    applyExecutionLifecycle(
+        planId * 10,
+        business
+            .getDispatchPlanExecution(planId, planId * 10)
+            .setDispatchExecutionState(DispatchExecutionState.EXECUTED),
+        BusinessDispatchPlanExecutionLifeCycle.EXECUTED);
+
+    // 失败待重试（处理器已把值态回退 WAIT）：FAILED 事件回插 ORDER 索引，链头仍是 order 0
+    applyExecutionLifecycle(
+        planId * 10,
+        business
+            .getDispatchPlanExecution(planId, planId * 10)
+            .setDispatchExecutionState(DispatchExecutionState.WAIT),
+        BusinessDispatchPlanExecutionLifeCycle.FAILED);
+    final var retrying = business.getNextDispatchPlanExecution(planId);
+    assertThat(retrying).isNotNull();
+    assertThat(retrying.getExecutionOrder()).isZero();
+
+    // 同一执行终态落定（值态 FAILED）：不再回插，getNext 放行 order 1
+    applyExecutionLifecycle(
+        planId * 10,
+        business
+            .getDispatchPlanExecution(planId, planId * 10)
+            .setDispatchExecutionState(DispatchExecutionState.FAILED),
+        BusinessDispatchPlanExecutionLifeCycle.FAILED);
+    final var next = business.getNextDispatchPlanExecution(planId);
+    assertThat(next).isNotNull();
+    assertThat(next.getExecutionOrder()).isEqualTo(1);
+  }
+
+  /** 经 applier 通道驱动执行明细生命周期落库 */
+  private void applyExecutionLifecycle(
+      final long executionId,
+      final BusinessDispatchPlanExecutionRecord execution,
+      final BusinessDispatchPlanExecutionLifeCycle lifeCycle) {
+    repository
+        .getAppliers()
+        .applyState(
+            executionId,
+            AdminValueType.BUSINESS_DISPATCH_EXECUTION,
+            AdminValueLifeCycle.fromProtocolValue(
+                AdminValueType.BUSINESS_DISPATCH_EXECUTION, lifeCycle.getValueState()),
+            execution);
   }
 }

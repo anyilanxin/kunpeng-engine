@@ -31,7 +31,8 @@ import com.anyilanxin.kunpeng.repository.admin.modules.admin.ImmutableAdminRepos
 import org.slf4j.Logger;
 
 /**
- * 管理面执行明细 ack 回流：失败不终止计划而是注册延迟重试，成功推进下一条明细或完成计划。
+ * 管理面执行明细 ack 回流：进行中 ack 不置终态不推进；失败不终止计划——明细回退 WAIT 经 FAILED 事件回写（getNext 按 WAIT 取件，链头停在重试执行上）
+ * 并注册延迟重试；成功推进下一条明细或完成计划。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -68,10 +69,26 @@ public class AdminDispatchExecutionAcknowledgeProcessor
           stored.getDispatchExecutionState());
       return;
     }
+    if (value.getDispatchExecutionState() != DispatchExecutionState.SUCCEED
+        && value.getDispatchExecutionState() != DispatchExecutionState.FAILED) {
+      // 进行中 ack（管理面 ack 入口本已过滤 in-progress，此处防御与业务面同构的缺陷）：不置终态、不推进状态机
+      LOGGER.info(
+          "\n\n----->收到管理面进行中 ack，跳过<-----\nplan id:{}，execution id:{}\n",
+          value.getDispatchPlanId(),
+          value.getDispatchPlanExecutionId());
+      return;
+    }
     value.setDispatchEndTime(writer.millis());
     if (value.getDispatchExecutionState() == DispatchExecutionState.FAILED) {
-      // 成员执行失败不终止计划：注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
+      // 成员执行失败不终止计划：明细回退 WAIT 经 FAILED 事件回写（管理面 getNext 按 WAIT 取件，链头停在重试执行上），
+      // 并注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
       LOGGER.info("\n\n----->收到管理面失败 ack，安排延迟重试<-----\n{}\n", value);
+      value.setDispatchExecutionState(DispatchExecutionState.WAIT);
+      writer.addEvent(
+          value.getDispatchPlanExecutionId(),
+          AdminDispatchPlanExecutionLifeCycle.FAILED,
+          record.getRequestId(),
+          value);
       writer.announceDispatch(DispatchEventBroadcaster.ADMIN, value.getDispatchPlanId());
       scheduleExecutionRetry(record.getRequestId(), value);
       return;
