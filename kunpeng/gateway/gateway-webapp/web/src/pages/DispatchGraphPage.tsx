@@ -595,10 +595,13 @@ export default function DispatchGraphPage() {
     return <ErrorAlert message={error} />;
   }
 
-  /* 首帧骨架：数据未到时同构占位（topbar/舞台/右轨卡片位置固定，内容到达即替换） */
+  /* 首帧骨架：数据未到时同构占位（topbar/舞台/右轨卡片位置固定，内容到达即替换）。
+   *  骨架分支必须同样挂 pageRef：useFillHeight 的 effect 只在 mount 跑一次，若此刻 ref 为空
+   *  （数据版页面尚未渲染）初始测量早退，fillHeight 永远缺失——页面退回内容自然高度，
+   *  检视器渲染变高会一路把 grid 行、舞台撑大（点击节点图形下移的根因） */
   if (!data) {
     return (
-      <div className="page dg-page">
+      <div className="page dg-page" ref={pageRef} style={fillHeight ? { height: fillHeight } : undefined}>
         <div className="dg-skel dg-skel--bar" />
         <div className="dg-main">
           <div className="dg-skel dg-skel--stage" />
