@@ -32,7 +32,7 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.delayed.Delayed
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.repository.admin.AdminImmutableRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -64,19 +64,20 @@ public final class BusinessDispatchPlanMaker {
     this.writer = writer;
     final AdminImmutableRepository repository = writer.getRepository();
     final ImmutableKeyRepository repositoryKey = repository.keyRepository();
-    final ImmutableResourceRepository repositoryResource = repository.resourceRepository();
+    final ImmutablePartitionResourceRepository partitionResourceRepository =
+        repository.partitionResourceRepository();
     delayChecker = writer.getDelayChecker();
     membershipService = writer.getMembershipService();
     final ClusterTopologyService clusterTopologyService = writer.getClusterTopologyService();
     register(
         new ClusterBalanceDispatchPlanGenerator(
-            repositoryKey, clusterTopologyService, repositoryResource));
+            repositoryKey, clusterTopologyService, partitionResourceRepository));
     register(
         new ChangePartitionDispatchPlanGenerator(
-            repositoryKey, clusterTopologyService, repositoryResource));
+            repositoryKey, clusterTopologyService, partitionResourceRepository));
     register(
         new ChangeReplicationDispatchPlanGenerator(
-            repositoryKey, clusterTopologyService, repositoryResource));
+            repositoryKey, clusterTopologyService, partitionResourceRepository));
   }
 
   /**

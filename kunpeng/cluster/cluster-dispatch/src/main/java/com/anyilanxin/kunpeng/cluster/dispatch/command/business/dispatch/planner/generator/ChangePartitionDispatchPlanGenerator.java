@@ -26,12 +26,12 @@ import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.planner
 import com.anyilanxin.kunpeng.cluster.raft.partition.PartitionMetadata;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionInfoMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionLeaveResourceDataTransferRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionLeaveResourceTransferRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import java.util.*;
 
 /**
@@ -57,8 +57,8 @@ public class ChangePartitionDispatchPlanGenerator extends AbstractDispatchPlanGe
   public ChangePartitionDispatchPlanGenerator(
       final ImmutableKeyRepository repositoryKey,
       final ClusterTopologyService clusterTopologyService,
-      final ImmutableResourceRepository repositoryResource) {
-    super(repositoryKey, clusterTopologyService, repositoryResource);
+      final ImmutablePartitionResourceRepository partitionResourceRepository) {
+    super(repositoryKey, clusterTopologyService, partitionResourceRepository);
   }
 
   @Override
@@ -206,7 +206,7 @@ public class ChangePartitionDispatchPlanGenerator extends AbstractDispatchPlanGe
       // 资源标识符随数据一并转移：按计划期快照读取被缩分区的资源信息填充到合并与转移明细， 自身 resourceId
       // 降格为代理资源并入集合（尚未分配资源时保持空集合）
       final PartitionResourceRecord partitionResource =
-          repositoryResource.getPartitionResource(
+          partitionResourceRepository.getPartitionResource(
               source.getPartitionGroup(), source.getPartitionId());
       final PartitionLeaveResourceDataTransferRecord dataMerge =
           ExecutionRecordFactory.dataMerge(

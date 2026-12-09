@@ -14,7 +14,7 @@ package com.anyilanxin.kunpeng.protocol.admin.record.commandapi.admin.query;
 
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminClusterMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchPlanRecordValue;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalMetaRecordValue;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.node.NodeOrdinalMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.common.RecordValue;
 import com.anyilanxin.kunpeng.protocol.common.api.ResponseRecordValue;
 

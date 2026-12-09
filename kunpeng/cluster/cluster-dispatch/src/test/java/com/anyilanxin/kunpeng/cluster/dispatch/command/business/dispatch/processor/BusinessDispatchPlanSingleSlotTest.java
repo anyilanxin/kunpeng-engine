@@ -63,7 +63,7 @@ class BusinessDispatchPlanSingleSlotTest {
     when(writer.getRepository()).thenReturn(repository);
     when(repository.businessRepository()).thenReturn(repositoryBusiness);
     when(repository.keyRepository()).thenReturn(mock());
-    when(repository.resourceRepository()).thenReturn(mock());
+    when(repository.partitionResourceRepository()).thenReturn(mock());
     when(writer.getClusterTopologyService()).thenReturn(mock());
     when(writer.getBusinessRaft()).thenReturn(mock(BusinessRaftCfg.class, org.mockito.Mockito.RETURNS_DEEP_STUBS));
     when(writer.getMembershipService()).thenReturn(mock());

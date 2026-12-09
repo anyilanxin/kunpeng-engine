@@ -32,8 +32,11 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.*;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchPlanState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
@@ -41,13 +44,13 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionInfoMetaRec
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.partition.PartitionResourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.partition.PartitionResourceMetaLifeCycle;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.repository.admin.AdminImmutableRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.business.ImmutableBusinessRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import com.anyilanxin.kunpeng.structpack.value.IntegerValue;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -63,7 +66,7 @@ import org.slf4j.Logger;
 public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessDispatchProcessor {
   protected final LogEventWriter writer;
   private final ImmutableBusinessRepository repositoryBusiness;
-  private final ImmutableResourceRepository repositoryResource;
+  private final ImmutablePartitionResourceRepository partitionResourceRepository;
   private final ImmutableKeyRepository repositoryKey;
   private final ClusterTopologyService clusterTopologyService;
   public static final Logger LOGGER = ClusterDispatchLoggers.CLUSTER_DISPATCH;
@@ -73,7 +76,7 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
     this.writer = writer;
     final AdminImmutableRepository repository = writer.getRepository();
     repositoryBusiness = repository.businessRepository();
-    repositoryResource = repository.resourceRepository();
+    partitionResourceRepository = repository.partitionResourceRepository();
     repositoryKey = repository.keyRepository();
     clusterTopologyService = writer.getClusterTopologyService();
   }
@@ -223,7 +226,7 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
   private PartitionResourceRecord nextTransfer(
       final PartitionInfoMetaRecord targetMeta, final long requestId) {
     final PartitionResourceRecord partitionResourceRecord =
-        repositoryResource.getPartitionProxiedResources().stream()
+        partitionResourceRepository.getPartitionProxiedResources().stream()
             .max(Comparator.comparingInt(resource -> resource.getProxiedResourceIds().size()))
             .orElse(null);
     if (partitionResourceRecord == null) {
@@ -252,7 +255,8 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
   /** 无迁移资源可复用时自动申请新资源：资源标识符从全局元数据递增分配 */
   private PartitionResourceRecord applyNewResource(
       final PartitionInfoMetaRecord partitionMeta, final long requestId) {
-    final PartitionResourceMetaRecord resourceMeta = repositoryResource.getPartitionResourceMeta();
+    final PartitionResourceMetaRecord resourceMeta =
+        partitionResourceRepository.getPartitionResourceMeta();
     resourceMeta.setMaxPartitionResourceId(resourceMeta.getMaxPartitionResourceId() + 1);
     final PartitionResourceRecord partitionResource =
         new PartitionResourceRecord()

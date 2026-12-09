@@ -27,10 +27,12 @@ import com.anyilanxin.kunpeng.repository.admin.modules.delayed.DelayedRepository
 import com.anyilanxin.kunpeng.repository.admin.modules.delayed.MutableDelayedRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.KeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.MutableKeyRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.node.MutableNodeOrdinalRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.node.NodeOrdinalRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.MutablePartitionResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.PartitionResourceRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.MutablePositionRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.PositionRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.resource.MutableResourceRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.resource.ResourceRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 
 /**
@@ -47,7 +49,8 @@ final class RocksdbAdminRepository
   private final MutableKeyRepository repositoryKey;
   private final MutablePositionRepository repositoryPosition;
   private final MutableDelayedRepository repositoryDelayed;
-  private final MutableResourceRepository repositoryResource;
+  private final MutableNodeOrdinalRepository repositoryNodeOrdinal;
+  private final MutablePartitionResourceRepository repositoryPartitionResource;
   private final AdminRepositoryAppliers appliers;
   private final RaftPartitionResources partitionResources;
 
@@ -70,7 +73,8 @@ final class RocksdbAdminRepository
     repositoryKey = new KeyRepository(db, transaction);
     repositoryPosition = new PositionRepository(db, transaction);
     repositoryDelayed = new DelayedRepository(db, transaction);
-    repositoryResource = new ResourceRepository(db, transaction);
+    repositoryNodeOrdinal = new NodeOrdinalRepository(db, transaction);
+    repositoryPartitionResource = new PartitionResourceRepository(db, transaction);
     appliers = new RocksdbAdminRepositoryApplierAdmin(this);
   }
 
@@ -110,7 +114,12 @@ final class RocksdbAdminRepository
   }
 
   @Override
-  public MutableResourceRepository resourceRepository() {
-    return repositoryResource;
+  public MutableNodeOrdinalRepository nodeOrdinalRepository() {
+    return repositoryNodeOrdinal;
+  }
+
+  @Override
+  public MutablePartitionResourceRepository partitionResourceRepository() {
+    return repositoryPartitionResource;
   }
 }

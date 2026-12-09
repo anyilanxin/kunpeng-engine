@@ -24,13 +24,13 @@ import com.anyilanxin.kunpeng.cluster.dispatch.command.business.execution.Abstra
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionLeaveResourceTransferRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchExecutionState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanExecutionLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.PartitionResourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.partition.PartitionResourceLifeCycle;
 import com.anyilanxin.kunpeng.repository.admin.AdminImmutableRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.business.ImmutableBusinessRepository;
 import com.anyilanxin.kunpeng.structpack.value.IntegerValue;

@@ -27,11 +27,13 @@ import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.planner
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.*;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
-import com.anyilanxin.kunpeng.repository.admin.modules.resource.ImmutableResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import java.util.*;
 import org.junit.jupiter.api.Test;
 
@@ -312,11 +314,13 @@ class BusinessDispatchPlanGeneratorTest {
   @Test
   void scaleDownShouldCarryResourceIdentityIntoMergeAndTransferRecords() {
     // 分区已分配资源时，资源标识符（resourceId + 代理资源集合）填充到数据转移与标识符转移明细
-    final ImmutableResourceRepository repositoryResource = mock(ImmutableResourceRepository.class);
+    final ImmutablePartitionResourceRepository partitionResourceRepository =
+        mock(ImmutablePartitionResourceRepository.class);
     final PartitionResourceRecord partitionResource = mock(PartitionResourceRecord.class);
     when(partitionResource.getResourceId()).thenReturn(7);
     when(partitionResource.getProxiedResourceIds()).thenReturn(Set.of(8, 9));
-    when(repositoryResource.getPartitionResource(GROUP, 3)).thenReturn(partitionResource);
+    when(partitionResourceRepository.getPartitionResource(GROUP, 3))
+        .thenReturn(partitionResource);
 
     final BusinessDispatchPlanRecord planRecord =
         planRecord(BusinessDispatchType.CHANGE_PARTITION, 32L).setExpectPartitionsCount(1);
@@ -325,7 +329,7 @@ class BusinessDispatchPlanGeneratorTest {
 
     final BusinessDispatchPlanRecord plan =
         changePartitionGenerator(
-                topologyWithLeaders("member-0", "member-1", "member-2"), repositoryResource)
+                topologyWithLeaders("member-0", "member-1", "member-2"), partitionResourceRepository)
             .createPlan(planRecord, Set.of(M0, M1, M2));
 
     // 双侧 LEAVE×4 → FREEZE(p1)→FREEZE(p3)→MERGE(idx6) → STOP(idx7) → TRANSFER(idx8) → RESUME+JOIN×2
@@ -550,27 +554,32 @@ class BusinessDispatchPlanGeneratorTest {
       final ClusterTopologyService topologyService) {
     final long[] executionIdSeq = {0};
     return new ClusterBalanceDispatchPlanGenerator(
-        () -> ++executionIdSeq[0], topologyService, mock(ImmutableResourceRepository.class));
+        () -> ++executionIdSeq[0],
+        topologyService,
+        mock(ImmutablePartitionResourceRepository.class));
   }
 
   private static ChangePartitionDispatchPlanGenerator changePartitionGenerator(
       final ClusterTopologyService topologyService) {
-    return changePartitionGenerator(topologyService, mock(ImmutableResourceRepository.class));
+    return changePartitionGenerator(
+        topologyService, mock(ImmutablePartitionResourceRepository.class));
   }
 
   private static ChangePartitionDispatchPlanGenerator changePartitionGenerator(
       final ClusterTopologyService topologyService,
-      final ImmutableResourceRepository repositoryResource) {
+      final ImmutablePartitionResourceRepository partitionResourceRepository) {
     final long[] executionIdSeq = {0};
     return new ChangePartitionDispatchPlanGenerator(
-        () -> ++executionIdSeq[0], topologyService, repositoryResource);
+        () -> ++executionIdSeq[0], topologyService, partitionResourceRepository);
   }
 
   private static ChangeReplicationDispatchPlanGenerator changeReplicationGenerator(
       final ClusterTopologyService topologyService) {
     final long[] executionIdSeq = {0};
     return new ChangeReplicationDispatchPlanGenerator(
-        () -> ++executionIdSeq[0], topologyService, mock(ImmutableResourceRepository.class));
+        () -> ++executionIdSeq[0],
+        topologyService,
+        mock(ImmutablePartitionResourceRepository.class));
   }
 
   private static void assertLeave(

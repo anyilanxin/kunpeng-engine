@@ -25,9 +25,9 @@ import com.anyilanxin.kunpeng.protocol.admin.AdminValueType;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.delayed.DelayedRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.NodeOrdinalMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.NodeOrdinalRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.PartitionResourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchPlanState;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
@@ -47,7 +47,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * 基于 RocksdbTransactionDb 的 AdminRepository 功能测试：position/key/delayed/resource 子模块。
+ * 基于 RocksdbTransactionDb 的 AdminRepository 功能测试：position/key/delayed/node/partition 子模块。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -242,36 +242,37 @@ class RocksdbAdminRepositoryTest {
 
   @Test
   void shouldManageNodeOrdinals() {
-    final var resource = repository.resourceRepository();
+    final var nodeOrdinal = repository.nodeOrdinalRepository();
 
     final var meta = new NodeOrdinalMetaRecord().setVersion(1).setCreateTime(1_000L);
-    resource.save(meta);
-    assertThat(resource.getNodeOrdinalMeta()).isNotNull();
-    assertThat(resource.getNodeOrdinalMeta().getVersion()).isEqualTo(1);
+    nodeOrdinal.save(meta);
+    assertThat(nodeOrdinal.getNodeOrdinalMeta()).isNotNull();
+    assertThat(nodeOrdinal.getNodeOrdinalMeta().getVersion()).isEqualTo(1);
 
-    resource.update(new NodeOrdinalMetaRecord().setVersion(2).setUpdateTime(2_000L));
-    assertThat(resource.getNodeOrdinalMeta().getVersion()).isEqualTo(2);
+    nodeOrdinal.update(new NodeOrdinalMetaRecord().setVersion(2).setUpdateTime(2_000L));
+    assertThat(nodeOrdinal.getNodeOrdinalMeta().getVersion()).isEqualTo(2);
 
     final var node = new NodeOrdinalRecord().setMemberId("node-1").setNodeOrdinal(7);
-    resource.applied(node);
-    final var readNode = resource.getNodeOrdinal("node-1");
+    nodeOrdinal.applied(node);
+    final var readNode = nodeOrdinal.getNodeOrdinal("node-1");
     assertThat(readNode).isNotNull();
     assertThat(readNode.getNodeOrdinal()).isEqualTo(7);
 
-    assertThat(resource.getNodeOrdinal("no-such-node")).isNull();
+    assertThat(nodeOrdinal.getNodeOrdinal("no-such-node")).isNull();
   }
 
   @Test
   void shouldExposeAppliersAndTransactionContext() {
     assertThat(repository.getAppliers()).isNotNull();
     assertThat(repository.getContext()).isNotNull();
-    // 6 个子模块的读写访问器都可用
+    // 7 个子模块的读写访问器都可用
     assertThat(repository.adminRepository()).isNotNull();
     assertThat(repository.businessRepository()).isNotNull();
     assertThat(repository.delayedRepository()).isNotNull();
     assertThat(repository.keyRepository()).isNotNull();
     assertThat(repository.positionRepository()).isNotNull();
-    assertThat(repository.resourceRepository()).isNotNull();
+    assertThat(repository.nodeOrdinalRepository()).isNotNull();
+    assertThat(repository.partitionResourceRepository()).isNotNull();
   }
 
   @Test
@@ -298,8 +299,8 @@ class RocksdbAdminRepositoryTest {
 
   @Test
   void shouldListPartitionResources() {
-    final var resource = repository.resourceRepository();
-    assertThat(resource.getPartitionResources()).isEmpty();
+    final var partitionResource = repository.partitionResourceRepository();
+    assertThat(partitionResource.getPartitionResources()).isEmpty();
 
     // 通过 applier 通道写入一条分区资源记录（APPLIED 生命周期，value=2）
     final var record =
@@ -316,11 +317,11 @@ class RocksdbAdminRepositoryTest {
                 com.anyilanxin.kunpeng.protocol.admin.AdminValueType.PARTITION_RESOURCE, (short) 2),
             record);
 
-    final List<PartitionResourceRecord> resources = resource.getPartitionResources();
+    final List<PartitionResourceRecord> resources = partitionResource.getPartitionResources();
     assertThat(resources).hasSize(1);
     assertThat(resources.get(0).getPartitionGroup()).isEqualTo("test-group");
     assertThat(resources.get(0).getPartitionId()).isEqualTo(1);
-    assertThat(resource.getPartitionResource("test-group", 1)).isNotNull();
+    assertThat(partitionResource.getPartitionResource("test-group", 1)).isNotNull();
   }
 
   /** 业务计划全生命周期（PLAN_CREATED → EXECUTED → 终态）经 applier 通道落库，终态选 COMPLETED/FAILED */

@@ -29,7 +29,7 @@ import com.anyilanxin.kunpeng.cluster.cluster.leaderfound.LeaderInfo;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.ClusterNodeConfiguration;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.NodeOrdinalApplyRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalApplyRecord;
 import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
 import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.time.Duration;

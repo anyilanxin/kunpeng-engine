@@ -14,7 +14,7 @@ package com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.admin.query
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.resource.NodeOrdinalMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalMetaRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchType;
 import org.agrona.concurrent.UnsafeBuffer;
 import org.junit.jupiter.api.DisplayName;

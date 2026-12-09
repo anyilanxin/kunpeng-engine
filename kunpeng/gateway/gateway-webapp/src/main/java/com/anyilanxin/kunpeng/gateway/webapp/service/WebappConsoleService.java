@@ -38,7 +38,7 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.business.dis
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.business.query.BusinessDispatchQueryResponseRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionInfoMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionMemberMetaRecordValue;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.resource.NodeOrdinalRecordValue;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.node.NodeOrdinalRecordValue;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayConnectorRecord;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayInfo;
 import com.anyilanxin.kunpeng.utils.VersionUtil;

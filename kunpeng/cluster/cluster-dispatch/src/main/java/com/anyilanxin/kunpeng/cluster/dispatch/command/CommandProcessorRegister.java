@@ -21,10 +21,10 @@ import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.admin.AdminProcessorRegister;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.business.BusinessProcessorRegister;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.delayed.DelayedProcessorRegister;
-import com.anyilanxin.kunpeng.cluster.dispatch.command.resource.node.NodeOrdinalProcessorRegister;
-import com.anyilanxin.kunpeng.cluster.dispatch.command.resource.nodemeta.NodeOrdinalMetaProcessorRegister;
-import com.anyilanxin.kunpeng.cluster.dispatch.command.resource.partition.PartitionResourceProcessorRegister;
-import com.anyilanxin.kunpeng.cluster.dispatch.command.resource.partitionmeta.PartitionResourceMetaProcessorRegister;
+import com.anyilanxin.kunpeng.cluster.dispatch.command.node.NodeOrdinalProcessorRegister;
+import com.anyilanxin.kunpeng.cluster.dispatch.command.node.meta.NodeOrdinalMetaProcessorRegister;
+import com.anyilanxin.kunpeng.cluster.dispatch.command.partition.PartitionResourceProcessorRegister;
+import com.anyilanxin.kunpeng.cluster.dispatch.command.partition.meta.PartitionResourceMetaProcessorRegister;
 
 /**
  * 调度命令处理器总注册器：登记全部调度子系统命令处理器。

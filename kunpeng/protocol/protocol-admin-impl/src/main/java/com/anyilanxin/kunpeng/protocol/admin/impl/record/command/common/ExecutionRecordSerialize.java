@@ -19,6 +19,13 @@ package com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common;
 import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.fromBytes;
 import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.toBytes;
 
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalApplyRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceTransferRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import java.util.function.Supplier;
