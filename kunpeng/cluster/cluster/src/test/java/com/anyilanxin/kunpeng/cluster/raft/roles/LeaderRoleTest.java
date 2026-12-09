@@ -40,7 +40,7 @@ import com.anyilanxin.kunpeng.cluster.raft.storage.log.entry.ApplicationEntry;
 import com.anyilanxin.kunpeng.cluster.raft.storage.log.entry.RaftEntry;
 import com.anyilanxin.kunpeng.cluster.raft.storage.log.entry.RaftLogEntry;
 import com.anyilanxin.kunpeng.cluster.utils.concurrent.SingleThreadContext;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.Before;

@@ -3244,6 +3244,162 @@
             }
         },
         {
+            "datasource": {
+                "uid": "${DS_PROMETHEUS}",
+                "type": "prometheus"
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list"
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "id": 100,
+            "fieldConfig": {
+                "defaults": {"unit": "short"},
+                "overrides": []
+            },
+            "title": "调度子系统定时器排队数",
+            "type": "timeseries",
+            "targets": [{
+                "datasource": {
+                    "uid": "${DS_PROMETHEUS}",
+                    "type": "prometheus"
+                },
+                "legendFormat": "{{job}} p{{partition}}",
+                "expr": "max by (job, partition) (kunpeng_cluster_timers_queued{job=~\"$job\", partition=~\"$partition\"})",
+                "refId": "A"
+            }],
+            "gridPos": {
+                "w": 8,
+                "h": 8,
+                "x": 0,
+                "y": 48
+            }
+        },
+        {
+            "datasource": {
+                "uid": "${DS_PROMETHEUS}",
+                "type": "prometheus"
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list"
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "id": 101,
+            "fieldConfig": {
+                "defaults": {"unit": "s"},
+                "overrides": []
+            },
+            "title": "调度子系统定时器触发耗时（均值）",
+            "type": "timeseries",
+            "targets": [{
+                "datasource": {
+                    "uid": "${DS_PROMETHEUS}",
+                    "type": "prometheus"
+                },
+                "legendFormat": "{{job}} p{{partition}}",
+                "expr": "sum by (job, partition) (rate(kunpeng_cluster_timers_duration_seconds_sum{job=~\"$job\", partition=~\"$partition\"}[5m])) / sum by (job, partition) (rate(kunpeng_cluster_timers_duration_seconds_count{job=~\"$job\", partition=~\"$partition\"}[5m]))",
+                "refId": "A"
+            }],
+            "gridPos": {
+                "w": 8,
+                "h": 8,
+                "x": 8,
+                "y": 48
+            }
+        },
+        {
+            "datasource": {
+                "uid": "${DS_PROMETHEUS}",
+                "type": "prometheus"
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list"
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "id": 102,
+            "fieldConfig": {
+                "defaults": {"unit": "s"},
+                "overrides": []
+            },
+            "title": "调度子系统定时器滞后（均值）",
+            "type": "timeseries",
+            "targets": [{
+                "datasource": {
+                    "uid": "${DS_PROMETHEUS}",
+                    "type": "prometheus"
+                },
+                "legendFormat": "{{job}} p{{partition}}",
+                "expr": "sum by (job, partition) (rate(kunpeng_cluster_timers_lag_seconds_sum{job=~\"$job\", partition=~\"$partition\"}[5m])) / sum by (job, partition) (rate(kunpeng_cluster_timers_lag_seconds_count{job=~\"$job\", partition=~\"$partition\"}[5m]))",
+                "refId": "A"
+            }],
+            "gridPos": {
+                "w": 8,
+                "h": 8,
+                "x": 16,
+                "y": 48
+            }
+        },
+        {
+            "datasource": {
+                "uid": "${DS_PROMETHEUS}",
+                "type": "prometheus"
+            },
+            "options": {
+                "legend": {
+                    "showLegend": true,
+                    "placement": "bottom",
+                    "displayMode": "list"
+                },
+                "tooltip": {
+                    "mode": "multi",
+                    "sort": "desc"
+                }
+            },
+            "id": 103,
+            "fieldConfig": {
+                "defaults": {"unit": "short"},
+                "overrides": []
+            },
+            "title": "调度子系统定时器去重表大小（按 intent）",
+            "type": "timeseries",
+            "targets": [{
+                "datasource": {
+                    "uid": "${DS_PROMETHEUS}",
+                    "type": "prometheus"
+                },
+                "legendFormat": "{{intent}} {{job}} p{{partition}}",
+                "expr": "max by (job, partition, intent) (kunpeng_cluster_timers_dedup_size{job=~\"$job\", partition=~\"$partition\"})",
+                "refId": "A"
+            }],
+            "gridPos": {
+                "w": 24,
+                "h": 8,
+                "x": 0,
+                "y": 56
+            }
+        },
+        {
             "collapsed": false,
             "panels": [],
             "datasource": {

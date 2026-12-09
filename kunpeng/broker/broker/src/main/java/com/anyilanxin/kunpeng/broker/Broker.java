@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
 import com.anyilanxin.kunpeng.broker.bootstrap.BrokerStartupActor;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerClient;
 import com.anyilanxin.kunpeng.broker.jobstream.JobStreamDispatcher;
@@ -25,7 +26,6 @@ import com.anyilanxin.kunpeng.configuration.broker.BrokerCfg;
 import com.anyilanxin.kunpeng.configuration.cluster.ClusterCfg;
 import com.anyilanxin.kunpeng.gateway.grpc.gatewaydiscover.GatewayTopologyManagerImpl;
 import com.anyilanxin.kunpeng.gateway.job.GatewayJobHub;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
 import com.anyilanxin.kunpeng.sink.config.SinksConfig;
 import com.anyilanxin.kunpeng.sink.registry.SinkLoadException;
 import com.anyilanxin.kunpeng.sink.registry.SinkRegistry;

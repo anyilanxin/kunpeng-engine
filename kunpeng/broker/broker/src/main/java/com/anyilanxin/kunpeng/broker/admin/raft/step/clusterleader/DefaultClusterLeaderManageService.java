@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.broker.admin.raft.step.clusterleader;
 
 import static com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipEvent.Type.METADATA_CHANGED;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.cluster.business.ClusterRaftLoggers;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipEvent;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
@@ -27,7 +28,6 @@ import com.anyilanxin.kunpeng.cluster.cluster.leaderfound.ClusterLeaderFoundServ
 import com.anyilanxin.kunpeng.cluster.cluster.leaderfound.MemberLeaderType;
 import com.anyilanxin.kunpeng.cluster.raft.RaftRoleChangeListener;
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import org.slf4j.Logger;
 
 /**

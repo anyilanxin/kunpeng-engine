@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.broker.business.raft.step.transition.apipartition
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.BUSINESS_RAFT_GROUP;
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.INNER_PARTITION_TOPIC_PREFIX;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.broker.BrokerLoggers;
 import com.anyilanxin.kunpeng.broker.protocol.InterPartitionMessageEncoder;
 import com.anyilanxin.kunpeng.broker.protocol.MessageHeaderEncoder;
@@ -34,7 +35,6 @@ import com.anyilanxin.kunpeng.protocol.business.ValueType;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.DefaultRecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.business.record.RecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import com.anyilanxin.kunpeng.structpack.buffer.BufferWriter;
 import java.time.Duration;
 import org.agrona.collections.IntHashSet;

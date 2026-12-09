@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot;
 
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import java.nio.file.Path;
 
 /**

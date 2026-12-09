@@ -16,6 +16,9 @@
  */
 package com.anyilanxin.kunpeng.broker.admin.raft.step.transition;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.broker.admin.raft.AdminRaftSnapshotProvider;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.logstorage.AdminRaftEventStore;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiService;
@@ -30,7 +33,6 @@ import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.dispatch.DispatchProcessService;
 import com.anyilanxin.kunpeng.cluster.dispatch.api.ClusterDispatchClient;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer;
 import com.anyilanxin.kunpeng.cluster.raft.partition.RaftPartition;
 import com.anyilanxin.kunpeng.configuration.broker.BrokerCfg;
@@ -39,8 +41,6 @@ import com.anyilanxin.kunpeng.kvstore.KvStore;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepositoryColumnFamilies;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepositoryProcessService;
 import com.anyilanxin.kunpeng.repository.admin.RocksdbAdminRepositoryFactory;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
 import io.micrometer.core.instrument.MeterRegistry;
 
 /**

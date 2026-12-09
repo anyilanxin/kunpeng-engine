@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.jobstream;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.broker.client.jobstream.JobStreamMessages.StreamPush;
 import com.anyilanxin.kunpeng.eventlog.AppendResult;
 import com.anyilanxin.kunpeng.eventlog.EventLogWriter;
@@ -25,7 +26,6 @@ import com.anyilanxin.kunpeng.protocol.business.impl.RecordMetadata;
 import com.anyilanxin.kunpeng.protocol.business.impl.eventlog.RecordAppendEntryFactory;
 import com.anyilanxin.kunpeng.protocol.business.record.RecordType;
 import com.anyilanxin.kunpeng.protocol.business.record.command.job.JobLifeCycle;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BiConsumer;

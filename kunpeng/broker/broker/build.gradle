@@ -48,7 +48,8 @@ dependencies {
     implementation project(':kunpeng:engine:engine-query')
     implementation project(':kunpeng:structpack')
     implementation project(':kunpeng:eventlog')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
+    implementation project(':kunpeng:actor:actor-scheduling')
     implementation project(':kunpeng:utils')
 
     implementation 'tools.jackson.core:jackson-databind'

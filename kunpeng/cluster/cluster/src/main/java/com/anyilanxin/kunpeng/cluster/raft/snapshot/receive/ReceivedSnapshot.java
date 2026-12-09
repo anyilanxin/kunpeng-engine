@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot.receive;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.PersistableSnapshot;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.SnapshotChunkBatch;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 接收中的 pending 镜像：由 {@link ReceiveSnapshotStore#newReceivedSnapshot} 创建， 分片按批写入；每个文件字节收齐时回读校验整文件

@@ -16,8 +16,8 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot.constructable;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.FileSnapshotStore;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 拍摄式镜像存储入口（门面契约）：实现方持有拍摄来源（如业务 {@link RaftSnapshotProvider}）， 创建的 pending 镜像在 {@link

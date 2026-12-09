@@ -16,13 +16,13 @@
  */
 package com.anyilanxin.kunpeng.broker.bootstrap.step.adminapi;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.bootstrap.step.idgenerator.NodeIdGeneratorService;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiHandle;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiService;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.eventlog.EventLog;
-import com.anyilanxin.kunpeng.scheduler.Actor;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 管理面命令 API 服务：actor 化的命令接收与处理器分发。

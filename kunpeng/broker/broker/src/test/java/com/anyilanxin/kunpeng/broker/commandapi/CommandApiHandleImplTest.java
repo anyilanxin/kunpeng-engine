@@ -41,7 +41,7 @@ import com.anyilanxin.kunpeng.eventlog.AppendResult;
 import com.anyilanxin.kunpeng.eventlog.EventLogWriter;
 import com.anyilanxin.kunpeng.eventlog.WriteContext;
 import com.anyilanxin.kunpeng.protocol.business.record.RecordType;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;

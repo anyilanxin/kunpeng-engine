@@ -20,6 +20,8 @@ import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.BUSIN
 import static com.anyilanxin.kunpeng.protocol.common.Protocol.DEPLOYMENT_PARTITION;
 import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.bufferAsString;
 
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.bpm.parse.bpmn.BpmnFactory;
 import com.anyilanxin.kunpeng.bpm.parse.bpmn.BpmnValidator;
 import com.anyilanxin.kunpeng.bpm.parse.bpmn.transformation.BpmnTransformer;
@@ -35,7 +37,6 @@ import com.anyilanxin.kunpeng.engine.bpmn.command.historycleanup.HistoryCleanupD
 import com.anyilanxin.kunpeng.engine.bpmn.command.job.JobTimeoutChecker;
 import com.anyilanxin.kunpeng.engine.bpmn.command.timer.TimerDueDateChecker;
 import com.anyilanxin.kunpeng.engine.bpmn.command.timer.TimerTriggerMetrics;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.engine.dmn.DmnEngine;
 import com.anyilanxin.kunpeng.engine.dmn.DmnEngineFactory;
 import com.anyilanxin.kunpeng.engine.script.ScriptEngine;
@@ -101,7 +102,7 @@ public class LogEventWriter {
   private final TimerClock clock;
   private final TimerTriggerMetrics timerTriggerMetrics;
   private final boolean isLeaderPartition;
-  private final List<SchedulerCheckerAware> checkerAwareList = new ArrayList<>();
+  private final List<SchedulerCheckerAware<ValueLifeCycle>> checkerAwareList = new ArrayList<>();
   private TimerDueDateChecker timerChecker;
   private final BusinessRepositoryFactory repositoryFactory;
   private final JobDeliveryPort deliveryPort;
@@ -453,7 +454,7 @@ public class LogEventWriter {
     timerTriggerMetrics.observeDueLag(dueDate, millis());
   }
 
-  List<SchedulerCheckerAware> schedulerCheckerAwares() {
+  List<SchedulerCheckerAware<ValueLifeCycle>> schedulerCheckerAwares() {
     return checkerAwareList;
   }
 }

@@ -29,7 +29,7 @@ import com.anyilanxin.kunpeng.cluster.config.topology.PartitionMemberInfo;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.PartitionLeaderInfo;
 import com.anyilanxin.kunpeng.configuration.broker.LeaderBalanceCfg;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;

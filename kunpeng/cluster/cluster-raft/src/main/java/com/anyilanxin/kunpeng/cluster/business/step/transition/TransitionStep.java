@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.cluster.business.step.transition;
 
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 
 /**
  * 分区角色切换步骤接口，定义分别切换为 leader/follower/inactive 时需要执行的逻辑。

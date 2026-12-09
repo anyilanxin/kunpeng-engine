@@ -16,8 +16,8 @@
  */
 package com.anyilanxin.kunpeng.broker.admin;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.Set;
 
 /**

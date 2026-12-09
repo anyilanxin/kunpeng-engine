@@ -16,12 +16,13 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn.command.distribute.serial;
 
-import com.anyilanxin.kunpeng.engine.bpmn.SchedulerCheckerAware;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandBatch;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandCollector;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.SchedulerContext;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerJob;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandBatch;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandCollector;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerContext;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerJob;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.record.command.distribute.serial.DistributeSerialLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.distribute.serial.ImmutableDistributeSerialRepository;
 import java.time.Duration;
@@ -33,7 +34,7 @@ import java.time.Duration;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public class DistributeSerialChecker implements SchedulerCheckerAware {
+public class DistributeSerialChecker implements SchedulerCheckerAware<ValueLifeCycle> {
   private final ImmutableDistributeSerialRepository distribute;
   public static final Duration COMMAND_REDISTRIBUTION_INTERVAL = Duration.ofSeconds(10);
 
@@ -46,14 +47,14 @@ public class DistributeSerialChecker implements SchedulerCheckerAware {
   private volatile TimerScheduler.TimerHandle retryAfterCycle;
 
   /** 冻结恢复用：onRecovered 时留存的调度上下文 */
-  private volatile SchedulerContext schedulerContext;
+  private volatile SchedulerContext<ValueLifeCycle> schedulerContext;
 
   public DistributeSerialChecker(final ImmutableDistributeSerialRepository distribute) {
     this.distribute = distribute;
   }
 
   @Override
-  public void onRecovered(final SchedulerContext context) {
+  public void onRecovered(final SchedulerContext<ValueLifeCycle> context) {
     schedulerContext = context;
     running = true;
     retryCycle =
@@ -81,7 +82,7 @@ public class DistributeSerialChecker implements SchedulerCheckerAware {
 
   @Override
   public void onResumed() {
-    final SchedulerContext context = schedulerContext;
+    final SchedulerContext<ValueLifeCycle> context = schedulerContext;
     if (context != null) {
       onRecovered(context);
     }
@@ -102,9 +103,9 @@ public class DistributeSerialChecker implements SchedulerCheckerAware {
   }
 
   /** 待重试的首轮分发改标 DISTRIBUTE_START（串行生命周期，误用并行枚举会导致处理器寻址错位） */
-  private final class RetryDistribution implements TimerJob {
+  private final class RetryDistribution implements TimerJob<ValueLifeCycle> {
     @Override
-    public CommandBatch run(final CommandCollector output) {
+    public CommandBatch run(final CommandCollector<ValueLifeCycle> output) {
       if (!running) {
         return output.build();
       }
@@ -119,9 +120,9 @@ public class DistributeSerialChecker implements SchedulerCheckerAware {
   }
 
   /** 待重试的 ACK 后流转改标 DISTRIBUTE_AFTER_START */
-  private final class RetryDistributionAfter implements TimerJob {
+  private final class RetryDistributionAfter implements TimerJob<ValueLifeCycle> {
     @Override
-    public CommandBatch run(final CommandCollector output) {
+    public CommandBatch run(final CommandCollector<ValueLifeCycle> output) {
       if (!running) {
         return output.build();
       }

@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.gateway.job;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.broker.client.jobstream.JobStreamMessages.PushResult;
 import com.anyilanxin.kunpeng.broker.client.jobstream.JobStreamMessages.StreamPush;
 import com.anyilanxin.kunpeng.broker.client.jobstream.JobStreamSnapshotProperty;
@@ -24,7 +25,6 @@ import com.anyilanxin.kunpeng.broker.client.jobstream.JobStreamWireCodec;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationService;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 
 /**
  * 网关侧 job 流传输：受理 broker 推送（请求-应答，应答即送达确认）；订阅快照搭车 SWIM 元数据通道扩散——写入本地成员属性（SBE 帧 base64）， 集群按

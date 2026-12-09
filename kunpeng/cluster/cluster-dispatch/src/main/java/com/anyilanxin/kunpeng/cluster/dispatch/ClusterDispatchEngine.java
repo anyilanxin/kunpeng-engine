@@ -16,9 +16,11 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch;
 
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.CommandProcessorRegister;
 import com.anyilanxin.kunpeng.cluster.dispatch.commandapi.ApiCommandProcessorRegister;
+import com.anyilanxin.kunpeng.protocol.admin.AdminValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepository;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -37,7 +39,8 @@ public class ClusterDispatchEngine {
 
   private final ProcessingCollectSupplier collectSupplier;
   private final LogEventWriter writer;
-  private final List<SchedulerCheckerAware> schedulerCheckerAwares = new ArrayList<>();
+  private final List<SchedulerCheckerAware<AdminValueLifeCycle>> schedulerCheckerAwares =
+      new ArrayList<>();
 
   public ClusterDispatchEngine(
       final LogEventProcessors processors,
@@ -57,7 +60,7 @@ public class ClusterDispatchEngine {
     CommandProcessorRegister.registerRepository(processors, writer);
   }
 
-  List<SchedulerCheckerAware> lifecycleAwares() {
+  List<SchedulerCheckerAware<AdminValueLifeCycle>> lifecycleAwares() {
     return schedulerCheckerAwares;
   }
 

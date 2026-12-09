@@ -16,9 +16,10 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn.command.historycleanup;
 
-import com.anyilanxin.kunpeng.engine.bpmn.SchedulerCheckerAware;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.SchedulerContext;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerContext;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.historycleanup.ImmutableHistoryCleanupRepository;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -29,7 +30,7 @@ import java.time.InstantSource;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public class HistoryCleanupDueDateChecker implements SchedulerCheckerAware {
+public class HistoryCleanupDueDateChecker implements SchedulerCheckerAware<ValueLifeCycle> {
   public static final Duration DEFAULT_MESSAGES_TTL_CHECKER_INTERVAL = Duration.ofMinutes(1);
   public static final int DEFAULT_MESSAGES_TTL_CHECKER_BATCH_LIMIT = Integer.MAX_VALUE;
   private final InstantSource clock;
@@ -39,7 +40,7 @@ public class HistoryCleanupDueDateChecker implements SchedulerCheckerAware {
   private HistoryCleanupCheckerTask timeToLiveChecker;
 
   /** 冻结恢复用：onRecovered 时留存的调度上下文 */
-  private volatile SchedulerContext schedulerContext;
+  private volatile SchedulerContext<ValueLifeCycle> schedulerContext;
 
   public HistoryCleanupDueDateChecker(
       final ImmutableHistoryCleanupRepository historyCleanup, final InstantSource clock) {
@@ -48,7 +49,7 @@ public class HistoryCleanupDueDateChecker implements SchedulerCheckerAware {
   }
 
   @Override
-  public void onRecovered(final SchedulerContext context) {
+  public void onRecovered(final SchedulerContext<ValueLifeCycle> context) {
     schedulerContext = context;
     scheduleMessageTtlChecker(context);
   }
@@ -70,7 +71,7 @@ public class HistoryCleanupDueDateChecker implements SchedulerCheckerAware {
 
   @Override
   public void onResumed() {
-    final SchedulerContext context = schedulerContext;
+    final SchedulerContext<ValueLifeCycle> context = schedulerContext;
     if (context != null) {
       scheduleMessageTtlChecker(context);
     }
@@ -84,8 +85,8 @@ public class HistoryCleanupDueDateChecker implements SchedulerCheckerAware {
     }
   }
 
-  private void scheduleMessageTtlChecker(final SchedulerContext context) {
-    final TimerScheduler scheduleService = context.scheduler();
+  private void scheduleMessageTtlChecker(final SchedulerContext<ValueLifeCycle> context) {
+    final TimerScheduler<ValueLifeCycle> scheduleService = context.scheduler();
     final var task =
         new HistoryCleanupCheckerTask(
             DEFAULT_MESSAGES_TTL_CHECKER_INTERVAL,

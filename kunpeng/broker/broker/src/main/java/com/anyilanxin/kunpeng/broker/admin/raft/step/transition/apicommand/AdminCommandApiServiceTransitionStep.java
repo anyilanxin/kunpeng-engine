@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.kunpeng.broker.admin.raft.step.transition.apicommand;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.AdminTransitionContent;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionStep;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 管理分区命令 API 服务相位切换步骤：leader 期注册命令写入器。

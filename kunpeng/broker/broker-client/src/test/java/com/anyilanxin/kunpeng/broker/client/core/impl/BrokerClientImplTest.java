@@ -46,7 +46,7 @@ import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologySer
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.PartitionLeaderInfo;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
 import com.anyilanxin.kunpeng.protocol.common.api.ResponseRecordValue;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import java.time.Duration;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;

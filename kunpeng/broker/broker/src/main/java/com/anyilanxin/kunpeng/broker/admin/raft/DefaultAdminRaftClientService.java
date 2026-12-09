@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.kunpeng.broker.admin.raft;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import java.util.concurrent.CompletableFuture;
 
 /**

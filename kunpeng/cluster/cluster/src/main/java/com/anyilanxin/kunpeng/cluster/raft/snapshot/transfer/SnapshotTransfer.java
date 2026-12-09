@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot.transfer;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.PersistedSnapshot;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;
 

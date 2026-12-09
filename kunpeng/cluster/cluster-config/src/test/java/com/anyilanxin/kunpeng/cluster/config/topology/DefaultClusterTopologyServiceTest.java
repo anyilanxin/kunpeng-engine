@@ -30,7 +30,7 @@ import com.anyilanxin.kunpeng.cluster.config.topology.cluster.PartitionLeaderInf
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
 import com.anyilanxin.kunpeng.protocol.common.encoding.BrokerInfo;
 import com.anyilanxin.kunpeng.protocol.common.member.CommPortType;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import java.util.Base64;
 import java.util.List;
 import java.util.Properties;

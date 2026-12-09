@@ -16,14 +16,20 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.scheduling.*;
+import com.anyilanxin.kunpeng.actor.scheduling.cache.BoundedPendingCommandRegistry;
 import com.anyilanxin.kunpeng.broker.client.business.commandapi.CommandApiHandle;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.engine.bpmn.exception.EngineErrorHandleException;
 import com.anyilanxin.kunpeng.engine.bpmn.exception.EngineRollbackException;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.*;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.cache.BoundedPendingCommandRegistry;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.cache.RegistryMetrics;
+import com.anyilanxin.kunpeng.engine.bpmn.scheduling.BusinessCommandEnvelopeFactory;
+import com.anyilanxin.kunpeng.engine.bpmn.scheduling.EngineRegistryMetrics;
+import com.anyilanxin.kunpeng.engine.bpmn.scheduling.EngineTimerMetrics;
 import com.anyilanxin.kunpeng.eventlog.*;
 import com.anyilanxin.kunpeng.kvstore.RepositoryTransaction;
 import com.anyilanxin.kunpeng.kvstore.TransactionContext;
@@ -43,10 +49,6 @@ import com.anyilanxin.kunpeng.repository.business.BusinessRepositoryFactory;
 import com.anyilanxin.kunpeng.repository.business.modules.key.ImmutableKeyGeneratorRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.key.MutableKeyGeneratorRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.position.MutableProcessedPositionRepository;
-import com.anyilanxin.kunpeng.scheduler.Actor;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -105,7 +107,7 @@ public class EngineProcessService extends Actor implements RecordAvailableListen
   private final RecordMetadata metadata = new RecordMetadata();
   private ImmutableKeyGeneratorRepository keyGenerator;
   private MutableKeyGeneratorRepository mutableKeyGenerator;
-  private OrderedTimerScheduler primaryScheduler;
+  private OrderedTimerScheduler<ValueLifeCycle> primaryScheduler;
   private final BusinessRepository repository;
   private RepositoryTransaction currentTransaction;
   private final BeanFactory beanFactory;
@@ -117,7 +119,7 @@ public class EngineProcessService extends Actor implements RecordAvailableListen
   private final PartitionId partitionId;
   private final InterPartitionCommandSender commandSender;
   private final int maxBatch;
-  private LanePool lanePool;
+  private LanePool<ValueLifeCycle> lanePool;
   private final BusinessRepositoryAppliers appliers;
   private final TransactionContext context;
   private final MeterRegistry meterRegistry;
@@ -127,10 +129,10 @@ public class EngineProcessService extends Actor implements RecordAvailableListen
   /** 流处理相位（执行门判据）：当前恒为 RUNNING；暂停/恢复能力落地时切换此值即可扣住定时任务。 */
   private final ExecutionPhase streamProcessorPhase = ExecutionPhase.RUNNING;
 
-  private AsyncTimerRouter scheduleService;
+  private AsyncTimerRouter<ValueLifeCycle> scheduleService;
   private LogEventWriter logEventWriter;
-  private SchedulerContext schedulerContext;
-  private PendingCommandRegistry.Stageable pendingCommandRegistry;
+  private SchedulerContext<ValueLifeCycle> schedulerContext;
+  private PendingCommandRegistry.Stageable<ValueLifeCycle> pendingCommandRegistry;
   private final BusinessRepositoryFactory repositoryFactory;
   private final JobDeliveryPort jobDeliveryPort;
   private volatile ScheduledTasksHealthListener scheduledTasksHealthListener;
@@ -181,10 +183,10 @@ public class EngineProcessService extends Actor implements RecordAvailableListen
 
   private void initScheduled() {
     // Timer TRIGGER 与 Job TIME_OUT 都在扫描到处理完成之间去重；处理结束由主 actor 释放。
-    final var metrics = TimerMetrics.of(meterRegistry, partitionId.id());
+    final var metrics = EngineTimerMetrics.of(meterRegistry, partitionId.id());
     pendingCommandRegistry =
-        BoundedPendingCommandRegistry.forIntents(
-            new RegistryMetrics.BoundedRegistryMetrics(meterRegistry, partitionId.id()),
+        BoundedPendingCommandRegistry.<ValueLifeCycle>forIntents(
+            new EngineRegistryMetrics(meterRegistry, partitionId.id()),
             JobLifeCycle.TIME_OUT,
             TimerLifeCycle.TRIGGER);
 
@@ -192,14 +194,16 @@ public class EngineProcessService extends Actor implements RecordAvailableListen
     // 中止判据恒 false: 定时任务的关闭权威在各 checker 的 onClose(句柄取消+任务自查), 调度器层不做兜底;
     // 定时任务统一经车道 actor 执行, 与主处理隔离; 周期扫描只作时钟校正兜底, 到点执行由调度器为队首补的一次性唤醒保证
     final var schedulerFactory =
-        new TimerSchedulerFactory(
+        new TimerSchedulerFactory<ValueLifeCycle>(
             () -> streamProcessorPhase,
             () -> false,
             logStream::newWriter,
             pendingCommandRegistry,
+            new BusinessCommandEnvelopeFactory(),
             clock,
             Duration.ofMillis(250),
-            metrics);
+            metrics,
+            Loggers.ENGINE_LOGGER);
 
     primaryScheduler = schedulerFactory.create();
     lanePool = new LanePool(actorSchedulingService, schedulerFactory, partitionId.id());

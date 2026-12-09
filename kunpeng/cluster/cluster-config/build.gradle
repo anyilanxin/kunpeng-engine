@@ -30,7 +30,7 @@ dependencies {
     implementation project(':kunpeng:protocol:protocol-common')
     implementation project(':kunpeng:protocol:protocol-admin')
     implementation project(':kunpeng:protocol:protocol-admin-impl')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:structpack')
     implementation 'tools.jackson.core:jackson-databind'
     implementation 'tools.jackson.core:jackson-core'

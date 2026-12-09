@@ -16,13 +16,14 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch;
 
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.dispatch.api.ClusterDispatchClient;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.delayed.DelayedDelayChecker;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.configuration.broker.BrokerCfg;
 import com.anyilanxin.kunpeng.configuration.broker.BusinessRaftCfg;
 import com.anyilanxin.kunpeng.configuration.broker.ManageRaftCfg;
@@ -64,7 +65,8 @@ public class LogEventWriter {
   private final MeterRegistry meterRegistry;
   private final RecordValueMapper valueMapper = DefaultRecordValueMapper.getInstance();
   private final TimerClock clock;
-  private final List<SchedulerCheckerAware> checkerAwareList = new ArrayList<>();
+  private final List<SchedulerCheckerAware<AdminValueLifeCycle>> checkerAwareList =
+      new ArrayList<>();
   private final AdminRepositoryFactory repositoryFactory;
   private final ClusterMetaStore clusterMetaStore;
   private final ClusterMembershipService membershipService;
@@ -248,7 +250,7 @@ public class LogEventWriter {
     return clusterTopologyService;
   }
 
-  List<SchedulerCheckerAware> schedulerCheckerAwares() {
+  List<SchedulerCheckerAware<AdminValueLifeCycle>> schedulerCheckerAwares() {
     return checkerAwareList;
   }
 }

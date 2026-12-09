@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.admin.raft.step.transition;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.admin.raft.AdminPartitionStartupContext;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.apicommand.AdminCommandApiServiceTransitionStep;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.dispatch.DispatchProcessServiceTransitionStep;
@@ -32,7 +33,6 @@ import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionStep;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
 import com.anyilanxin.kunpeng.cluster.raft.partition.PartitionManagementService;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.List;
 
 /**

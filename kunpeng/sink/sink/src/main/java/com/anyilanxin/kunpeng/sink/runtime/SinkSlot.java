@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.sink.runtime;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorControl;
 import com.anyilanxin.kunpeng.protocol.business.impl.RecordMetadata;
 import com.anyilanxin.kunpeng.protocol.business.impl.eventlog.BusinessLogRecord;
 import com.anyilanxin.kunpeng.repository.business.modules.sink.MutableSinkRepository;
-import com.anyilanxin.kunpeng.scheduler.ActorControl;
 import com.anyilanxin.kunpeng.sink.SinkLoggers;
 import com.anyilanxin.kunpeng.sink.api.RecordSink;
 import com.anyilanxin.kunpeng.sink.api.context.CancellableTask;

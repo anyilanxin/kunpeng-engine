@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.gateway.grpc.gatewaydiscover;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.cluster.cluster.*;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationService;
 import com.anyilanxin.kunpeng.gateway.grpc.health.ActiveConnectionCounter;
@@ -23,7 +24,6 @@ import com.anyilanxin.kunpeng.protocol.gateway.GatewayConnectorInfoSerializer;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayConnectorRecord;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayInfo;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayLoggers;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;

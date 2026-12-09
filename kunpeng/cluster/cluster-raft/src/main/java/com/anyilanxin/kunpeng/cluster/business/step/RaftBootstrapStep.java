@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.kunpeng.cluster.business.step;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.startup.StartupStep;
 import com.anyilanxin.kunpeng.cluster.business.PartitionStartupContext;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.startup.StartupStep;
 
 /**
  * 分区启动流程中的引导（bootstrap）步骤：创建 Raft 分区并以 bootstrap 方式建立新集群，关闭时释放分区。

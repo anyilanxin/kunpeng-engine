@@ -16,12 +16,12 @@
  */
 package com.anyilanxin.kunpeng.broker.business.raft.step;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.business.raft.BusinessPartitionStartupContext;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftBootstrapStep;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.raft.partition.RaftPartition;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.concurrent.CompletableFuture;
 
 /**

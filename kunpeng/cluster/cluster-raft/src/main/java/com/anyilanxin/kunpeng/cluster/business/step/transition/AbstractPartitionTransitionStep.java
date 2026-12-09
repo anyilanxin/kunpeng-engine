@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.kunpeng.cluster.business.step.transition;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.startup.StartupStep;
 import com.anyilanxin.kunpeng.cluster.business.PartitionStartupContext;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.startup.StartupStep;
 
 /**
  * 分区相位切换步骤抽象基类。

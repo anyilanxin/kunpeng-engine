@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.commandapi;
 
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
 import com.anyilanxin.kunpeng.broker.BrokerLoggers;
 import com.anyilanxin.kunpeng.broker.client.business.TopicUtils;
 import com.anyilanxin.kunpeng.broker.client.business.commandapi.CommandApiHandle;
@@ -41,7 +42,6 @@ import com.anyilanxin.kunpeng.protocol.business.record.RecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.business.record.commandapi.CommandApiValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.protocol.common.VersionInfo;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
 import com.anyilanxin.kunpeng.utils.CloseableSilently;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
 import java.util.concurrent.CompletableFuture;

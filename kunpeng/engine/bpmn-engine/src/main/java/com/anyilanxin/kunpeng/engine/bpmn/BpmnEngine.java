@@ -16,9 +16,11 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn;
 
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.engine.bpmn.command.CommandProcessorRegister;
 import com.anyilanxin.kunpeng.engine.bpmn.commandapi.ApiCommandProcessorRegister;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.impl.RecordMetadata;
 import com.anyilanxin.kunpeng.protocol.business.impl.eventlog.BusinessLogRecord;
 import com.anyilanxin.kunpeng.protocol.common.LanguageType;
@@ -44,7 +46,8 @@ public class BpmnEngine {
   private final BusinessRepository repository;
   private final InterPartitionCommandSender commandSender;
   private final MeterRegistry meterRegistry;
-  private final List<SchedulerCheckerAware> schedulerCheckerAwares = new ArrayList<>();
+  private final List<SchedulerCheckerAware<ValueLifeCycle>> schedulerCheckerAwares =
+      new ArrayList<>();
 
   public BpmnEngine(
       final LogEventProcessors processors,
@@ -71,7 +74,7 @@ public class BpmnEngine {
     CommandProcessorRegister.registerRepository(processors, writer);
   }
 
-  List<SchedulerCheckerAware> lifecycleAwares() {
+  List<SchedulerCheckerAware<ValueLifeCycle>> lifecycleAwares() {
     return schedulerCheckerAwares;
   }
 

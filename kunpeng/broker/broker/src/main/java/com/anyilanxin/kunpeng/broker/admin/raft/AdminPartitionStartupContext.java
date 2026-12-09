@@ -16,6 +16,9 @@
  */
 package com.anyilanxin.kunpeng.broker.admin.raft;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.clusterleader.DefaultClusterLeaderManageService;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.AdminTransitionContent;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiService;
@@ -27,15 +30,12 @@ import com.anyilanxin.kunpeng.cluster.business.step.transition.PartitionTransiti
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.dispatch.api.ClusterDispatchClient;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.TimerClock;
 import com.anyilanxin.kunpeng.cluster.raft.logentry.EntryValidator;
 import com.anyilanxin.kunpeng.cluster.raft.partition.PartitionManagementService;
 import com.anyilanxin.kunpeng.cluster.raft.partition.PartitionMetadata;
 import com.anyilanxin.kunpeng.cluster.raft.partition.RaftPartition;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.constructable.TransferSnapshotProvider;
 import com.anyilanxin.kunpeng.configuration.broker.BrokerCfg;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.file.Path;
 

@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.modules.common.clustering;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
 import com.anyilanxin.kunpeng.broker.client.admin.ClusterDispatchClient;
 import com.anyilanxin.kunpeng.broker.client.admin.impl.DefaultClusterDispatchClient;
 import com.anyilanxin.kunpeng.cluster.cluster.AtomixCluster;
@@ -25,7 +26,6 @@ import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologySer
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.DefaultClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.utils.Version;
 import com.anyilanxin.kunpeng.modules.common.endpoints.*;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.springframework.beans.factory.annotation.Autowired;

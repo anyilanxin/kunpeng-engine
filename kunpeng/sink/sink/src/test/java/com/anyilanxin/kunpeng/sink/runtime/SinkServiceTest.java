@@ -43,7 +43,7 @@ import com.anyilanxin.kunpeng.repository.business.modules.variable.ImmutableVari
 import com.anyilanxin.kunpeng.repository.business.modules.variable.MutableVariableRepository;
 import com.anyilanxin.kunpeng.sink.api.RecordSink;
 import com.anyilanxin.kunpeng.sink.registry.SinkDescriptor;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import com.anyilanxin.kunpeng.structpack.buffer.BufferWriter;
 import com.anyilanxin.kunpeng.structpack.buffer.DirectBufferWriter;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;

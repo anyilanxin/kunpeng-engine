@@ -26,7 +26,7 @@ configure(jarInfo) {
 
 
 dependencies {
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:repository:kvstore')
     implementation project(':kunpeng:eventlog')
     implementation project(':kunpeng:cluster:cluster')

@@ -16,13 +16,13 @@
  */
 package com.anyilanxin.kunpeng.broker.query;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.business.ClusterBusinessService;
 import com.anyilanxin.kunpeng.broker.business.raft.BusinessPartitionService;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.BusinessTransitionContent;
 import com.anyilanxin.kunpeng.engine.query.PartitionedQueryExecutor;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepositoryFactory;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;

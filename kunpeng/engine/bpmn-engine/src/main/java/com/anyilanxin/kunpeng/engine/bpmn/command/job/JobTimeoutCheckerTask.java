@@ -16,11 +16,12 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn.command.job;
 
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandBatch;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandCollector;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.SchedulerContext;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerJob;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandBatch;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandCollector;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerContext;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerJob;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.record.command.job.JobLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.job.ImmutableJobRepository;
 import com.anyilanxin.kunpeng.repository.business.modules.job.record.DeadlineIndex;
@@ -35,7 +36,7 @@ import org.slf4j.LoggerFactory;
  * @author zxuanhong
  * @since 2026.9.0
  */
-final class JobTimeoutCheckerTask implements TimerJob {
+final class JobTimeoutCheckerTask implements TimerJob<ValueLifeCycle> {
   private static final Logger LOG = LoggerFactory.getLogger(JobTimeoutCheckerTask.class);
 
   /** 是否继续排期；暂停/关闭/失败期间置否，恢复后重新置真 */
@@ -51,7 +52,7 @@ final class JobTimeoutCheckerTask implements TimerJob {
   private DeadlineIndex resumeFrom = null;
 
   private final ImmutableJobRepository jobRepository;
-  private SchedulerContext schedulerContext;
+  private SchedulerContext<ValueLifeCycle> schedulerContext;
   private final Duration idleInterval;
   private final int scanBatchSize;
   private final InstantSource clock;
@@ -68,7 +69,7 @@ final class JobTimeoutCheckerTask implements TimerJob {
   }
 
   @Override
-  public CommandBatch run(final CommandCollector output) {
+  public CommandBatch run(final CommandCollector<ValueLifeCycle> output) {
     if (!schedulable) {
       // 停排后仍在飞行的当次执行：不再触碰仓库与命令批次
       return output.build();
@@ -104,7 +105,7 @@ final class JobTimeoutCheckerTask implements TimerJob {
     return output.build();
   }
 
-  void bind(final SchedulerContext schedulerContext) {
+  void bind(final SchedulerContext<ValueLifeCycle> schedulerContext) {
     this.schedulerContext = schedulerContext;
   }
 

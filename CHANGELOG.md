@@ -24,10 +24,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- The actor dispatcher module is renamed `kunpeng/scheduler` → `kunpeng/actor/actor-runtime` (package `com.anyilanxin.kunpeng.actor.runtime`); class names are unchanged
+- The timer-scheduling framework is extracted into the new module `kunpeng/actor/actor-scheduling`, now shared by the engine and the cluster dispatch subsystem: the two previously held same-origin copies that had drifted apart, so engine-side fixes were missing on the dispatch side. Each side now keeps only its domain adapters (command metadata envelope, metrics implementation, due-date checker, main-actor wiring)
+- The cluster dispatch subsystem's scheduling metrics are renamed from the engine's `kunpeng.engine.timers.*` names (which they published without a partition tag, colliding with the engine's own series) to `kunpeng.cluster.timers.*` with a `partition` tag: `queued`, `lag`, `duration`, `dedup.size`
 - Increasing the replication factor now re-ranks member election priorities in the plan: existing members keep their relative order at the top, new members follow in descending priority (the order is reversed on odd partition ids), and the target priority is the new replication factor. Previously every added member got priority 1 and all of them campaigned at the same moment when the leader was vacant. Only plans created after this change are affected
 
 ### Fixed
 
+- Cluster dispatch delayed commands: an in-flight dedup entry was never released after processing, so a delayed command whose processing rolled back was never triggered again (the key was considered permanently in-flight). The entry is now released when the processing batch finishes, whether committed or rolled back
+- Cluster dispatch delayed-command due-date checking is aligned with the engine checker contract: scanning stops at an in-flight record and keeps its due date instead of skipping it (skipping everything made a rolled-back batch lose its retry scan), a scanned batch keeps a confirmation scan so failures are re-triggered, and a scan failure now fails the scheduling lane so it is rebuilt instead of retrying in place
 - The inter-partition command sender is now closed when the partition steps down (it was never closed before)
 - Concurrent data-surgery freeze requests share one in-flight future (each used to trigger its own freeze)
 - Static `candidateGroups` and `candidateUsers` on a user task are split by comma. They used to go through list evaluation, which cannot handle a plain text value, so the task was never created

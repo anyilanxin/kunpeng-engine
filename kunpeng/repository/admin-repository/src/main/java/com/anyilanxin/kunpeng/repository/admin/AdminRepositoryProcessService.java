@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.admin;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.eventlog.BatchEntryReader;
@@ -33,7 +34,6 @@ import com.anyilanxin.kunpeng.protocol.admin.record.RecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.MutableKeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.MutablePositionRepository;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

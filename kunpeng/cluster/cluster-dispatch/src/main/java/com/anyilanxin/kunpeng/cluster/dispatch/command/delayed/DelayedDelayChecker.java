@@ -16,9 +16,12 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch.command.delayed;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorControl;
+import com.anyilanxin.kunpeng.actor.scheduling.*;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler.TimerHandle;
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
-import com.anyilanxin.kunpeng.cluster.dispatch.SchedulerCheckerAware;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.*;
+import com.anyilanxin.kunpeng.protocol.admin.AdminValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.delayed.DelayedRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.delayed.DelayedLifeCycle;
 import com.anyilanxin.kunpeng.repository.admin.modules.delayed.ImmutableDelayedRepository;
@@ -28,6 +31,7 @@ import java.time.InstantSource;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
+import java.util.function.LongUnaryOperator;
 import org.slf4j.Logger;
 
 /**
@@ -36,18 +40,29 @@ import org.slf4j.Logger;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public class DelayedDelayChecker implements SchedulerCheckerAware {
+public class DelayedDelayChecker implements SchedulerCheckerAware<AdminValueLifeCycle> {
   private static final Logger LOG = ClusterDispatchLoggers.CLUSTER_DISPATCH;
   private volatile boolean shouldRescheduleChecker;
-  private static final long TIMER_RESOLUTION = Duration.ofMillis(40).toMillis();
+
+  /**
+   * 最小重排间隔：到期时间已过或临近时，下一次执行至少推后这么久（避免立即重排独占车道），也是“已有排程是否晚于需要”的判定精度。 到点唤醒的延迟上界由它决定，取 1ms；扫描让出的时间预算另由
+   * {@link #SCAN_BUDGET} 约束，两者互不推导。
+   */
+  private static final long MIN_RESCHEDULE_INTERVAL = Duration.ofMillis(1).toMillis();
+
+  /** 一轮扫描触发过命令、且已扫完全部到期延迟记录时的确认扫描延迟：成功处理后存储已删，扫描自然转入休眠； 追加/处理失败并释放登记后，到期记录仍存在，由该扫描按此节奏重新触发。 */
+  private static final long CONFIRMATION_INTERVAL = Duration.ofMillis(40).toMillis();
+
+  /** 单轮扫描的时间预算：超过即让出车道，没扫完的到期延迟记录按最小重排间隔续扫。 */
+  private static final long SCAN_BUDGET = Duration.ofMillis(20).toMillis();
+
   private static final long PHANTOM_STALENESS = Duration.ofMillis(500).toMillis();
-  private static final double GIVE_YIELD_FACTOR = 0.5;
   private ScheduleDelayed scheduleService;
-  private final long timerResolution;
-  private final Function<CommandCollector, Long> visitor;
+  private final long minRescheduleInterval;
+  private final Function<CommandCollector<AdminValueLifeCycle>, Long> visitor;
   private final boolean yieldingDueDateChecker = true;
 
-  /** 记录 checker 的下一次执行；当前没有任何已排程的执行时为 {@link NextExecution.None} 哨兵值。 */
+  /** 跟踪 checker 的下一次执行；没有已排程的执行时值为 None 哨兵。 */
   private final AtomicReference<NextExecution> nextExecution =
       new AtomicReference<>(new NextExecution.None());
 
@@ -55,8 +70,7 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
 
   public DelayedDelayChecker(
       final ImmutableDelayedRepository repositoryDelayed, final InstantSource clock) {
-    timerResolution = TIMER_RESOLUTION;
-
+    minRescheduleInterval = MIN_RESCHEDULE_INTERVAL;
     visitor = new TriggerTimersSideEffect(repositoryDelayed, clock, yieldingDueDateChecker);
     this.clock = clock;
   }
@@ -66,7 +80,7 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
   }
 
   @Override
-  public void onRecovered(final SchedulerContext context) {
+  public void onRecovered(final SchedulerContext<AdminValueLifeCycle> context) {
     scheduleService = context.scheduler()::scheduleAt;
     shouldRescheduleChecker = true;
     schedule(-1);
@@ -101,20 +115,25 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
   }
 
   /**
-   * 排程 checker 的下一次执行，并记录到 {@link #nextExecution}。
+   * 排程 checker 的下一次执行并记录到 {@link #nextExecution}。
    *
-   * <p>调用后保证存在一次已排程执行，其触发时间不晚于给定到期时间（误差在 {@link #timerResolution} 以内）。
+   * <p>调用后保证在 {@link #minRescheduleInterval} 精度内最迟于给定到期时间存在一次已排程执行。
    *
-   * <p>若当前没有任何排程，总是排程新的执行；若已有排程且时间明显更晚（相差超过 {@link #timerResolution}），则取消原执行并由新排程取代；其余情况不再排程新执行。
+   * <p>当前没有排程时总是新建执行；若已有排程的时间比新时间晚（超出该精度），则取消旧执行并替换；其余情况不新建排程。
    *
-   * <p>保证下一次执行至少排程在 {@link #timerResolution} 毫秒之后，即使到期时间在过去、当前时刻 或极近的未来也是如此，以避免 checker
-   * 被立即重排、其他任务得不到执行机会。
+   * <p>保证下一次执行至少排在 {@link #minRescheduleInterval} 毫秒之后（例如到期时间已过期、就是当前或非常临近时）， 避免 checker
+   * 立即重排而让其他任务没有机会运行。
    *
-   * <p>本方法线程安全，可并发调用；并发排程时原执行会被取消并重排。
+   * <p>本方法线程安全，可并发调用；并发排程时会取消旧执行并重排。
    *
    * @param dueDate 下一次执行的到期时间
    */
   public void schedule(final long dueDate) {
+    reschedule(now -> Math.max(dueDate - now, minRescheduleInterval));
+  }
+
+  /** 安排一次执行：{@code delayFromNow} 以排程时刻的时钟读数为准给出延迟；已有更早（或相差不超过最小间隔）的排程时保持不变。 */
+  private void reschedule(final LongUnaryOperator delayFromNow) {
     if (!shouldRescheduleChecker) {
       return;
     }
@@ -123,10 +142,10 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
             nextExecution,
             currentlyPlanned -> {
               final var now = clock.millis();
-              final long scheduleFor = now + Math.max(dueDate - now, timerResolution);
+              final long scheduleFor = now + delayFromNow.applyAsLong(now);
               if (!(currentlyPlanned instanceof final NextExecution.Scheduled currentlyScheduled)
                   || isPhantom(currentlyScheduled, now)
-                  || (currentlyScheduled.scheduledFor() - scheduleFor > timerResolution)) {
+                  || (currentlyScheduled.scheduledFor() - scheduleFor > minRescheduleInterval)) {
                 final var task = scheduleService.scheduleAt(scheduleFor, this::execute);
                 return Optional.of(new NextExecution.Scheduled(scheduleFor, task));
               }
@@ -162,36 +181,46 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
     schedule(-1);
   }
 
-  CommandBatch execute(final CommandCollector output) {
+  CommandBatch execute(final CommandCollector<AdminValueLifeCycle> output) {
     if (!shouldRescheduleChecker) {
       // 停排后仍在飞行的当次执行：跳过仓库扫描
       return output.build();
     }
-    // 这里存在一个无害的边界情况：本不应把 nextExecution 置回 None。若本次执行本应被取消
-    // （因为已排程了更早的一次执行），此时 nextExecution 持有的是那次更早的执行；我们仍将其
-    // 覆盖为 None，从而"遗忘"了已计划的执行。下一次排程请求会观察到 None，于是排程新的执行
-    // 而不取消已在排队的执行。虽然尽力避免这种情况，但取消排程本就是尽力而为、无法可靠阻止
-    // 执行，因此无法彻底消除。
+    // 存在一个良性边界情况：这里本不应把 nextExecution 置回 None——若本次执行因更早的执行
+    // 被排程而本应取消，nextExecution 里已经是那个更早的执行；我们仍然覆写为 None，等于
+    // 忘记了已有排程。下次排程时会观察到 None，从而直接新建排程而不取消现存排程。虽然尽量
+    // 避免，但取消本就是尽力而为、无法可靠阻止执行，因此无法完全杜绝这种情况。
     nextExecution.set(new NextExecution.None());
 
     final long nextDueDate;
     try {
       nextDueDate = visitor.apply(output);
     } catch (final RuntimeException e) {
-      // 访问失败时若不重排，checker 将永久停摆（nextExecution 已置 None），
-      // 所有到期定时器随之卡死；这里兜底 40ms 后重试
-      LOG.error("Timer due-date check failed; rescheduling to retry", e);
-      schedule(-1);
-      return output.build();
+      // 不做原地重试：持续性故障下重试只是固定节奏的日志风暴，问题照旧被掩盖。这里让所在车道 actor 失败，
+      // 由 LanePool 重建车道并上报定时任务不健康，重建完成后经 rearm 重新排程本检查器。
+      // 异常继续上抛，由 OrderedTimerScheduler 回滚本次已 staged 的命令（否则它们会永远挂在在途登记里不再触发）
+      LOG.error("Timer due-date check failed; failing the scheduling lane so it is rebuilt", e);
+      final ActorControl lane = ActorControl.current();
+      if (lane != null) {
+        lane.fail(e);
+      }
+      throw e;
     }
-    // 仍有未触发的定时器时，重排 checker 继续处理
+    final CommandBatch batch = output.build();
     if (nextDueDate > 0) {
+      // 扫描停在某个延迟记录上：它是已触发待处理的在途队首（到期时间已过，按最小间隔轮询到它被处理）、
+      // 或还没到期的下一个延迟记录（到点唤醒），或因时间预算/批次容量没扫到的到期记录（按最小间隔续扫）。
       schedule(nextDueDate);
+    } else if (!batch.isEmpty()) {
+      // 已扫完全部到期延迟记录：每个非空批次保留一次确认扫描——成功处理后存储已删，扫描自然转入休眠；
+      // append/处理失败并释放登记后，到期记录仍存在，可由该扫描重新触发，避免此后没有排程造成停排。
+      reschedule(now -> CONFIRMATION_INTERVAL);
     }
-    return output.build();
+    return batch;
   }
 
-  protected static final class TriggerTimersSideEffect implements Function<CommandCollector, Long> {
+  protected static final class TriggerTimersSideEffect
+      implements Function<CommandCollector<AdminValueLifeCycle>, Long> {
 
     private final InstantSource clock;
 
@@ -208,10 +237,10 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
     }
 
     @Override
-    public Long apply(final CommandCollector output) {
+    public Long apply(final CommandCollector<AdminValueLifeCycle> output) {
       final var now = clock.millis();
 
-      final var yieldAfter = now + Math.round(TIMER_RESOLUTION * GIVE_YIELD_FACTOR);
+      final var yieldAfter = now + SCAN_BUDGET;
 
       final ImmutableDelayedRepository.DispatchDelayVisitor delayVisitor;
       if (yieldControl) {
@@ -226,15 +255,20 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
 
   protected static final class WriteTriggerTimerCommandVisitor
       implements ImmutableDelayedRepository.DispatchDelayVisitor {
-    private final CommandCollector output;
+    private final CommandCollector<AdminValueLifeCycle> output;
 
-    public WriteTriggerTimerCommandVisitor(final CommandCollector output) {
+    public WriteTriggerTimerCommandVisitor(final CommandCollector<AdminValueLifeCycle> output) {
       this.output = output;
     }
 
     @Override
     public boolean visit(final DelayedRecord planRecord) {
-      // 追加失败（批次/日志写入器满容）时必须返回 false：让迭代停在该定时器上，
+      // 在途不等于已消费：停在头部并保留其 dueDate，让 execute() 继续重排；既避免重复写日志，
+      // 也避免全部跳过后 nextDueDate=-1 导致处理回滚时再也没有重试扫描。
+      if (output.isPending(DelayedLifeCycle.TRIGGER, planRecord.getDelayedId())) {
+        return false;
+      }
+      // 追加失败（批次/日志写入器满容）时必须返回 false：让迭代停在该延迟记录上，
       // 由 execute() 以其 dueDate 重排下一轮，避免任务被静默丢弃
       return output.appendCommand(planRecord.getDelayedId(), DelayedLifeCycle.TRIGGER, planRecord);
     }
@@ -246,6 +280,7 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
     private final ImmutableDelayedRepository.DispatchDelayVisitor delegate;
     private final InstantSource clock;
     private final long giveYieldAfter;
+    private boolean visited;
 
     public YieldingDecorator(
         final InstantSource clock,
@@ -258,9 +293,11 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
 
     @Override
     public boolean visit(final DelayedRecord planRecord) {
-      if (clock.millis() >= giveYieldAfter) {
+      // 时间预算在进入 visitor 前的索引/点查已消耗；首条必须完成尝试，否则慢读下每轮都零进展。
+      if (visited && clock.millis() >= giveYieldAfter) {
         return false;
       }
+      visited = true;
       return delegate.visit(planRecord);
     }
   }
@@ -269,13 +306,13 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
   @FunctionalInterface
   interface ScheduleDelayed {
     /** 由 {@link TimerScheduler#scheduleAt(long, TimerJob)} 实现。 */
-    TimerScheduler.TimerHandle scheduleAt(long timestamp, final TimerJob task);
+    TimerHandle scheduleAt(long timestamp, final TimerJob<AdminValueLifeCycle> task);
   }
 
   interface NextExecution {
     void cancel();
 
-    /** 哨兵值，表示当前没有任何已排程的执行。 */
+    /** 哨兵值，表示当前没有任何排程。 */
     record None() implements NextExecution {
 
       @Override
@@ -283,12 +320,12 @@ public class DelayedDelayChecker implements SchedulerCheckerAware {
     }
 
     /**
-     * 记录 checker 的下一次执行。
+     * 跟踪 checker 的下一次执行。
      *
-     * @param scheduledFor 本次执行的触发截止时间（毫秒时间戳）。
-     * @param task 已排程的任务句柄，可用于取消该次执行。
+     * @param scheduledFor 本次执行的到期时间（ms）
+     * @param task 已排程的下一次执行任务，可用于取消该任务
      */
-    record Scheduled(long scheduledFor, TimerScheduler.TimerHandle task) implements NextExecution {
+    record Scheduled(long scheduledFor, TimerHandle task) implements NextExecution {
 
       @Override
       public void cancel() {

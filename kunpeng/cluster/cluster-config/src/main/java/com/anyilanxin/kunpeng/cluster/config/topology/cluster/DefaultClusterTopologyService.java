@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.cluster.config.topology.cluster;
 
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.ADMIN_RAFT_GROUP;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipEvent;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipEventListener;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
@@ -31,7 +32,6 @@ import com.anyilanxin.kunpeng.cluster.config.topology.SwimPartitionMemberInfo;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
 import com.anyilanxin.kunpeng.protocol.common.encoding.BrokerInfo;
 import com.anyilanxin.kunpeng.protocol.common.member.CommPortType;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

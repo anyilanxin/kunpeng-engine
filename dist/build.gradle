@@ -32,11 +32,11 @@ dependencies {
     implementation project(':kunpeng:protocol:protocol-admin')
     implementation project(':kunpeng:protocol:protocol-admin-impl')
     implementation project(':kunpeng:configuration')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:utils')
     implementation project(':kunpeng:gateway:gateway')
     implementation project(':kunpeng:gateway:gateway-job')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:structpack')
 
     implementation 'org.agrona:agrona'

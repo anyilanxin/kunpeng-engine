@@ -32,7 +32,7 @@ dependencies {
     implementation project(':kunpeng:configuration')
     implementation project(':kunpeng:utils')
     implementation project(':kunpeng:structpack')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:broker:broker-client')
     implementation project(':kunpeng:protocol:protocol-business')
     implementation project(':kunpeng:protocol:protocol-business-impl')

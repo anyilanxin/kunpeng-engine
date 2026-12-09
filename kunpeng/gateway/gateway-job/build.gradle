@@ -33,7 +33,7 @@ dependencies {
     implementation project(':kunpeng:cluster:cluster-config')
     implementation project(':kunpeng:configuration')
     implementation project(':kunpeng:structpack')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:protocol:protocol-business')
     implementation project(':kunpeng:protocol:protocol-business-impl')
     implementation project(':kunpeng:utils')
