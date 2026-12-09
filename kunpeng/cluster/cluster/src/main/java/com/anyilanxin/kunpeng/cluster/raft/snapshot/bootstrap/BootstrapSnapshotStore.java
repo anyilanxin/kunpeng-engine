@@ -16,6 +16,9 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot.bootstrap;
 
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.PersistedSnapshot;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.SnapshotFileInfoProvider;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.SnapshotId;
@@ -24,9 +27,6 @@ import com.anyilanxin.kunpeng.cluster.raft.snapshot.constructable.DefaultConstru
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.constructable.TransferSnapshotProvider;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.DefaultFileSnapshotStore;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.DefaultSimpleFileVerificationStore;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
 import java.nio.file.Path;
 import java.util.Map;
 import org.jspecify.annotations.Nullable;

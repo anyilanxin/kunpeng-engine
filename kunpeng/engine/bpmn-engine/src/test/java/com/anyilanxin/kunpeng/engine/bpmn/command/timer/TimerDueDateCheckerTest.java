@@ -30,22 +30,24 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.anyilanxin.kunpeng.engine.bpmn.command.timer.TimerDueDateChecker.TriggerTimersSideEffect;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.BufferedCommandCollector;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandBatch;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandRecord;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.SchedulerContext;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerClock;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerJob;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerScheduler;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.cache.BoundedPendingCommandRegistry;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.cache.RegistryMetrics;
+import com.anyilanxin.kunpeng.actor.scheduling.BufferedCommandCollector;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandBatch;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandRecord;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerContext;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerClock;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerJob;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.actor.scheduling.cache.BoundedPendingCommandRegistry;
+import com.anyilanxin.kunpeng.engine.bpmn.scheduling.BusinessCommandEnvelopeFactory;
+import com.anyilanxin.kunpeng.engine.bpmn.scheduling.EngineRegistryMetrics;
+
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.timer.TimerEventRecord;
 import com.anyilanxin.kunpeng.protocol.business.record.command.timer.TimerLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.timer.ImmutableTimerEventRepository;
-import com.anyilanxin.kunpeng.scheduler.Actor;
-import com.anyilanxin.kunpeng.scheduler.ActorControl;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
-import com.anyilanxin.kunpeng.scheduler.core.Phases;
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
+import com.anyilanxin.kunpeng.actor.runtime.ActorControl;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.core.Phases;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Instant;
 import java.time.InstantSource;
@@ -178,7 +180,7 @@ class TimerDueDateCheckerTest {
         new SchedulerContext(scheduler, 1, TimerClock.passthrough(clock)));
     clearInvocations(scheduler);
 
-    final var collector = new BufferedCommandCollector((_, _) -> true, timerRegistry().stage());
+    final var collector = new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, timerRegistry().stage());
     final var batch = checker.execute(collector);
 
     assertEquals(1, batch.entries().size());
@@ -209,7 +211,7 @@ class TimerDueDateCheckerTest {
     checker.onRecovered(new SchedulerContext(scheduler, 1, TimerClock.passthrough(clock)));
     clearInvocations(scheduler);
 
-    checker.execute(new BufferedCommandCollector((_, _) -> true, timerRegistry().stage()));
+    checker.execute(new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, timerRegistry().stage()));
 
     assertEquals(1_020, clock.millis());
     // 停在到期记录上：按最小重排间隔（1ms）续扫，而不是等确认扫描
@@ -227,7 +229,7 @@ class TimerDueDateCheckerTest {
     final var checker = new TimerDueDateChecker(repository, clock);
     checker.onRecovered(new SchedulerContext(scheduler, 1, TimerClock.passthrough(clock)));
     // 恢复时的首次扫描已执行完（没有定时器，之后没有排程）
-    checker.execute(new BufferedCommandCollector((_, _) -> true, timerRegistry().stage()));
+    checker.execute(new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, timerRegistry().stage()));
     clearInvocations(scheduler);
 
     checker.schedule(5_000);
@@ -263,7 +265,7 @@ class TimerDueDateCheckerTest {
         new SchedulerContext(scheduler, 1, TimerClock.passthrough(clock)));
     clearInvocations(scheduler);
 
-    final var batch = checker.execute(new BufferedCommandCollector((_, _) -> true, timerRegistry().stage()));
+    final var batch = checker.execute(new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, timerRegistry().stage()));
 
     assertTrue(batch.isEmpty());
     verify(scheduler).scheduleAt(eq(2_000L), any(TimerJob.class));
@@ -274,7 +276,7 @@ class TimerDueDateCheckerTest {
       final InstantSource clock,
       final BoundedPendingCommandRegistry registry) {
     final var staged = registry.stage();
-    final var collector = new BufferedCommandCollector((_, _) -> true, staged);
+    final var collector = new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, staged);
     final long nextDueDate = new TriggerTimersSideEffect(repository, clock, true).apply(collector);
     final CommandBatch batch = collector.build();
     staged.commit();
@@ -289,7 +291,7 @@ class TimerDueDateCheckerTest {
     clearInvocations(failing.scheduler());
 
     // 不在车道线程上（没有可失败的 actor）：异常原样上抛，不再原地重排
-    final var collector = new BufferedCommandCollector((_, _) -> true, timerRegistry().stage());
+    final var collector = new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, timerRegistry().stage());
     assertSame(
         failure,
         assertThrows(IllegalStateException.class, () -> failing.checker().execute(collector)));
@@ -329,7 +331,7 @@ class TimerDueDateCheckerTest {
                 try {
                   failing.checker()
                       .execute(
-                          new BufferedCommandCollector((_, _) -> true, timerRegistry().stage()));
+                          new BufferedCommandCollector<>(new BusinessCommandEnvelopeFactory(), (_, _) -> true, timerRegistry().stage()));
                   outcome.complete(null);
                 } catch (final Throwable t) {
                   outcome.complete(t);
@@ -361,7 +363,7 @@ class TimerDueDateCheckerTest {
 
   private static BoundedPendingCommandRegistry timerRegistry() {
     return BoundedPendingCommandRegistry.forIntents(
-        new RegistryMetrics.BoundedRegistryMetrics(new SimpleMeterRegistry(), 1),
+        new EngineRegistryMetrics(new SimpleMeterRegistry(), 1),
         TimerLifeCycle.TRIGGER);
   }
 

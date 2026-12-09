@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.gateway.grpc;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.broker.client.business.client.BusinessCommandClient;
 import com.anyilanxin.kunpeng.broker.client.business.client.impl.DefaultBusinessCommandClient;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerClient;
@@ -38,7 +39,6 @@ import com.anyilanxin.kunpeng.gateway.grpc.service.GrpcService;
 import com.anyilanxin.kunpeng.gateway.grpc.service.impl.*;
 import com.anyilanxin.kunpeng.gateway.job.GatewayJobHub;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayLoggers;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import com.anyilanxin.kunpeng.utils.error.FatalErrorHandler;
 import io.grpc.Server;
 import io.grpc.netty.GrpcSslContexts;

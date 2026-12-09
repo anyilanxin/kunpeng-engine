@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.modules.common.actor;
 
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

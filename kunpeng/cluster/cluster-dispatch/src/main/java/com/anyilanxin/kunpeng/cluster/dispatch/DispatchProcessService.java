@@ -19,6 +19,12 @@ package com.anyilanxin.kunpeng.cluster.dispatch;
 import static com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter.BROKER_VERSION;
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.*;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.scheduling.*;
+import com.anyilanxin.kunpeng.actor.scheduling.cache.BoundedPendingCommandRegistry;
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiHandle;
 import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
@@ -32,9 +38,9 @@ import com.anyilanxin.kunpeng.cluster.dispatch.api.ClusterDispatchClient;
 import com.anyilanxin.kunpeng.cluster.dispatch.api.ClusterDispatchService;
 import com.anyilanxin.kunpeng.cluster.dispatch.exception.EngineErrorHandleException;
 import com.anyilanxin.kunpeng.cluster.dispatch.exception.EngineRollbackException;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.*;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.cache.BoundedPendingCommandRegistry;
-import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.cache.RegistryMetrics;
+import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.AdminCommandEnvelopeFactory;
+import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.DispatchRegistryMetrics;
+import com.anyilanxin.kunpeng.cluster.dispatch.scheduling.DispatchTimerMetrics;
 import com.anyilanxin.kunpeng.configuration.broker.BrokerCfg;
 import com.anyilanxin.kunpeng.configuration.broker.BusinessRaftCfg;
 import com.anyilanxin.kunpeng.configuration.broker.ManageRaftCfg;
@@ -76,10 +82,6 @@ import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepositor
 import com.anyilanxin.kunpeng.repository.admin.modules.key.MutableKeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.ImmutablePositionRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.MutablePositionRepository;
-import com.anyilanxin.kunpeng.scheduler.Actor;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -109,7 +111,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   private final PartitionId partitionId;
   private ImmutableKeyRepository keyGenerator;
   private MutableKeyRepository mutableKeyGenerator;
-  private OrderedTimerScheduler primaryScheduler;
+  private OrderedTimerScheduler<AdminValueLifeCycle> primaryScheduler;
   private final AdminRepository repository;
   private RepositoryTransaction currentTransaction;
   private final RecordValueMapper recordValueMapper;
@@ -117,7 +119,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   private BatchProcessingCollect processingCollect;
   private final LogEventProcessors logEventProcessors;
   private final int maxBatch = 200;
-  private LanePool lanePool;
+  private LanePool<AdminValueLifeCycle> lanePool;
   private final AdminRepositoryAppliers appliers;
   private final TransactionContext context;
   private final MeterRegistry meterRegistry;
@@ -129,9 +131,10 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   /** 流处理相位（执行门判据）：当前恒为 RUNNING；暂停/恢复能力落地时切换此值即可扣住定时任务。 */
   private final ExecutionPhase streamProcessorPhase = ExecutionPhase.RUNNING;
 
-  private AsyncTimerRouter scheduleService;
+  private AsyncTimerRouter<AdminValueLifeCycle> scheduleService;
   private LogEventWriter logEventWriter;
-  private SchedulerContext schedulerContext;
+  private SchedulerContext<AdminValueLifeCycle> schedulerContext;
+  private PendingCommandRegistry.Stageable<AdminValueLifeCycle> pendingCommandRegistry;
   private final AdminRepositoryFactory repositoryFactory;
   private volatile ScheduledTasksHealthListener scheduledTasksHealthListener;
   private final ClusterMetaStore clusterMetaStore;
@@ -198,23 +201,25 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   }
 
   private void initScheduled() {
-    // 去重面与历史实现保持一致: 仅 JobLifeCycle.TIME_OUT 在途去重, 容量 100_000
-    final var metrics = TimerMetrics.of(meterRegistry);
-    final var registry =
-        BoundedPendingCommandRegistry.forIntents(
-            new RegistryMetrics.BoundedRegistryMetrics(meterRegistry), DelayedLifeCycle.TRIGGER);
+    // Delayed TRIGGER 在扫描到处理完成之间去重；处理结束由主 actor 释放（见 processNextEvent 的 finally）。
+    final var metrics = DispatchTimerMetrics.of(meterRegistry, partitionId.id());
+    pendingCommandRegistry =
+        BoundedPendingCommandRegistry.<AdminValueLifeCycle>forIntents(
+            new DispatchRegistryMetrics(meterRegistry, partitionId.id()), DelayedLifeCycle.TRIGGER);
     // 相位判据仅 RUNNING 放行; 当前恒为 RUNNING, 暂停能力落地时切 streamProcessorPhase 即生效;
     // 中止判据恒 false: 定时任务的关闭权威在各 checker 的 onClose(句柄取消+任务自查), 调度器层不做兜底;
-    // 定时任务统一经车道 actor 执行, 与主处理隔离; 扫描间隔 250ms 保证到期执行的及时性上界
+    // 定时任务统一经车道 actor 执行, 与主处理隔离; 周期扫描只作时钟校正兜底, 到点执行由调度器为队首补的一次性唤醒保证
     final var schedulerFactory =
-        new TimerSchedulerFactory(
+        new TimerSchedulerFactory<AdminValueLifeCycle>(
             () -> streamProcessorPhase,
             () -> false,
             logStream::newWriter,
-            registry,
+            pendingCommandRegistry,
+            new AdminCommandEnvelopeFactory(),
             clock,
             Duration.ofMillis(250),
-            metrics);
+            metrics,
+            ClusterDispatchLoggers.CLUSTER_DISPATCH);
 
     primaryScheduler = schedulerFactory.create();
     lanePool = new LanePool(actorSchedulingService, schedulerFactory, partitionId.id());
@@ -479,7 +484,13 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
           processPosition = position;
           if ((recordType == RecordType.COMMAND || recordType == RecordType.COMMAND_API)
               && !loggedEvent.isSkipProcessing()) {
-            processEvent(loggedEvent);
+            try {
+              processEvent(loggedEvent);
+            } finally {
+              // processEvent 返回时批次已提交或回滚；此刻才允许后续扫描重新触发同一 key。
+              // append 成功只代表定序，不能提前释放，否则下一轮会重复灌入相同调度命令。
+              pendingCommandRegistry.remove(metadata.getLifeCycle(), loggedEvent.getKey());
+            }
           }
           // 处理/跳过即释放: 推进流控在途水位（释放窗口占位与在途环槽位）
           logStream.getFlowControl().onProcessed(processPosition);

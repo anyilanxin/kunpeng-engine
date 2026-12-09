@@ -26,9 +26,9 @@ import static org.mockito.Mockito.when;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.BusinessTransitionContent;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.apipartition.impl.InterPartitionCommandReceiverActor;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.apipartition.impl.InterPartitionCommandSenderService;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

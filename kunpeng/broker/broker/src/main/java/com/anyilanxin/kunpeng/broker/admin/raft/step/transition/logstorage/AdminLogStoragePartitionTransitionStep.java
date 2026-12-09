@@ -19,12 +19,12 @@ package com.anyilanxin.kunpeng.broker.admin.raft.step.transition.logstorage;
 import static com.anyilanxin.kunpeng.utils.Either.left;
 import static com.anyilanxin.kunpeng.utils.Either.right;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.AdminTransitionContent;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionStep;
 import com.anyilanxin.kunpeng.cluster.raft.logentry.LogAppender;
 import com.anyilanxin.kunpeng.cluster.raft.partition.impl.RaftPartitionServer;
 import com.anyilanxin.kunpeng.cluster.raft.storage.log.entry.ApplicationEntry;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import com.anyilanxin.kunpeng.utils.Either;
 import java.util.function.LongSupplier;
 

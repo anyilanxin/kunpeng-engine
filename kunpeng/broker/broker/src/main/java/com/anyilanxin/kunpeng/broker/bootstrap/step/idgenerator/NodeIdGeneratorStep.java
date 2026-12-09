@@ -16,13 +16,13 @@
  */
 package com.anyilanxin.kunpeng.broker.bootstrap.step.idgenerator;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.startup.StartupStep;
 import com.anyilanxin.kunpeng.broker.bootstrap.BrokerStartupContext;
 import com.anyilanxin.kunpeng.cluster.cluster.AtomixCluster;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.leaderfound.ClusterLeaderFoundService;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.MessagingService;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.startup.StartupStep;
 
 /**
  * 节点 ID 生成器启动步骤。

@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.modules.gateway;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerClient;
 import com.anyilanxin.kunpeng.cluster.cluster.AtomixCluster;
 import com.anyilanxin.kunpeng.cluster.cluster.leaderfound.ClusterLeaderFoundService;
@@ -26,7 +27,6 @@ import com.anyilanxin.kunpeng.gateway.grpc.gatewaydiscover.GatewayTopologyManage
 import com.anyilanxin.kunpeng.gateway.job.GatewayJobHub;
 import com.anyilanxin.kunpeng.modules.gateway.configuration.GatewayPropertiesConfiguration;
 import com.anyilanxin.kunpeng.protocol.common.encoding.GatewayInfo;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Autowired;

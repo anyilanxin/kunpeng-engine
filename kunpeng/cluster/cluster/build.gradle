@@ -45,7 +45,7 @@ tasks.withType(Test).configureEach {
 dependencies {
     implementation project(':kunpeng:protocol:protocol-common')
     implementation project(':kunpeng:utils')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:structpack')
     // Aeron 通信底座: 仅需 client + 内嵌 driver(传递携带 aeron-client/agrona), 无需 archive/cluster 的全量聚合包 aeron-all
     implementation 'io.aeron:aeron-driver'

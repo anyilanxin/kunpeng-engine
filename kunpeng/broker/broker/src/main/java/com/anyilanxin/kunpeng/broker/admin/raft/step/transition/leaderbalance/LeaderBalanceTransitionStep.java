@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.broker.admin.raft.step.transition.leaderbalance;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.admin.raft.step.transition.AdminTransitionContent;
 import com.anyilanxin.kunpeng.broker.leaderbalance.LeaderBalanceService;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionStep;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 业务分区 Leader 动态自平衡迁移步骤：管理分区成为 leader 时创建并提交均衡器（开关关闭时零开销跳过）， 让出/失活时关闭。均衡器只应存在于管理分区 leader

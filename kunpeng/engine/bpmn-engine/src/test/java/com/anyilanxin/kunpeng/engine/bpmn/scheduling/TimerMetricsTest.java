@@ -18,7 +18,7 @@ package com.anyilanxin.kunpeng.engine.bpmn.scheduling;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.cache.RegistryMetrics;
+
 import com.anyilanxin.kunpeng.protocol.business.record.command.timer.TimerLifeCycle;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
@@ -29,15 +29,15 @@ class TimerMetricsTest {
   @Test
   void shouldExposeQueueLagAndDedupSizePerPartition() {
     final var registry = new SimpleMeterRegistry();
-    final var first = TimerMetrics.of(registry, 1);
-    final var second = TimerMetrics.of(registry, 2);
+    final var first = EngineTimerMetrics.of(registry, 1);
+    final var second = EngineTimerMetrics.of(registry, 2);
     first.onEnqueue();
     first.observeLag(10);
     second.onEnqueue();
     second.onEnqueue();
     second.observeLag(20);
-    final var firstDedup = new RegistryMetrics.BoundedRegistryMetrics(registry, 1);
-    final var secondDedup = new RegistryMetrics.BoundedRegistryMetrics(registry, 2);
+    final var firstDedup = new EngineRegistryMetrics(registry, 1);
+    final var secondDedup = new EngineRegistryMetrics(registry, 2);
     firstDedup.forLifeCycle(TimerLifeCycle.TRIGGER).accept(3);
     secondDedup.forLifeCycle(TimerLifeCycle.TRIGGER).accept(5);
 

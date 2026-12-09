@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.broker.business.raft;
 
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.BUSINESS_RAFT_GROUP;
 
+import com.anyilanxin.kunpeng.actor.runtime.startup.StartupProcess;
 import com.anyilanxin.kunpeng.broker.business.raft.step.*;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.BusinessPartitionTransitionStep;
 import com.anyilanxin.kunpeng.cluster.business.PartitionService;
@@ -26,7 +27,6 @@ import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.raft.RaftBusinessMetaListener;
 import com.anyilanxin.kunpeng.cluster.raft.RaftRoleChangeListener;
 import com.anyilanxin.kunpeng.cluster.utils.health.FailureListener;
-import com.anyilanxin.kunpeng.scheduler.startup.StartupProcess;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

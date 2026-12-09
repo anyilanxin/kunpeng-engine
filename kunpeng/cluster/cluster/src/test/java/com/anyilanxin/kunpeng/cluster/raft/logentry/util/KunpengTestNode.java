@@ -25,7 +25,7 @@ import com.anyilanxin.kunpeng.cluster.raft.partition.*;
 import com.anyilanxin.kunpeng.cluster.raft.partition.impl.DefaultPartitionManagementService;
 import com.anyilanxin.kunpeng.cluster.raft.partition.impl.RaftPartitionServer;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.constructable.RaftSnapshotProvider;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import io.micrometer.core.instrument.MeterRegistry;
 
 import java.io.File;

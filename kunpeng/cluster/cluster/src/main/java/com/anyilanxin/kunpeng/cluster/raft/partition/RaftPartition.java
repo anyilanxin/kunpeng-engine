@@ -19,6 +19,8 @@ package com.anyilanxin.kunpeng.cluster.raft.partition;
 
 import static com.google.common.base.MoreObjects.toStringHelper;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
 import com.anyilanxin.kunpeng.cluster.cluster.Member;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
@@ -50,8 +52,6 @@ import com.anyilanxin.kunpeng.cluster.utils.health.FailureListener;
 import com.anyilanxin.kunpeng.cluster.utils.health.HealthMonitorable;
 import com.anyilanxin.kunpeng.cluster.utils.health.HealthReport;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
-import com.anyilanxin.kunpeng.scheduler.Actor;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;

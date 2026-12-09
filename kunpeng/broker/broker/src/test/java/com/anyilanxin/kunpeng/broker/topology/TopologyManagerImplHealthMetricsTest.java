@@ -29,7 +29,7 @@ import com.anyilanxin.kunpeng.cluster.config.topology.PartitionHealth;
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer;
 import com.anyilanxin.kunpeng.cluster.utils.health.HealthReport;
 import com.anyilanxin.kunpeng.protocol.common.encoding.BrokerInfo;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;

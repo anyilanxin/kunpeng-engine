@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch.api;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionExecutionAckRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionRecordValue;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 集群调度客户端：对外发起调度计划创建、取消与查询的入口。

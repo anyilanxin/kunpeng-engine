@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.cluster.business.step.transition;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.raft.RaftRoleStateListener;
 import com.anyilanxin.kunpeng.cluster.raft.partition.RaftPartition;
-import com.anyilanxin.kunpeng.scheduler.Actor;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**

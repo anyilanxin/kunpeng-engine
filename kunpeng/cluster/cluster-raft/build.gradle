@@ -31,7 +31,7 @@ dependencies {
     implementation project(':kunpeng:cluster:cluster-config')
     implementation project(':kunpeng:repository:kvstore')
     implementation project(':kunpeng:repository:rocksdb')
-    implementation project(':kunpeng:scheduler')
+    implementation project(':kunpeng:actor:actor-runtime')
     implementation project(':kunpeng:structpack')
     implementation 'com.google.guava:guava'
     implementation 'org.agrona:agrona'

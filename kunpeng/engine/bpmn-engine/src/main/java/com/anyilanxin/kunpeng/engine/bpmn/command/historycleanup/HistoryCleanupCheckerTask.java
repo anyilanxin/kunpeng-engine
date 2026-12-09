@@ -16,10 +16,11 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn.command.historycleanup;
 
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandBatch;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.CommandCollector;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerJob;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandBatch;
+import com.anyilanxin.kunpeng.actor.scheduling.CommandCollector;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerJob;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.record.command.historycleanup.HistoryCleanupLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.historycleanup.ImmutableHistoryCleanupRepository;
 import java.time.Duration;
@@ -36,7 +37,7 @@ import org.agrona.collections.MutableInteger;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public final class HistoryCleanupCheckerTask implements TimerJob {
+public final class HistoryCleanupCheckerTask implements TimerJob<ValueLifeCycle> {
 
   /** 决定 TTL 检查器一次执行结束后空闲的时长。 */
   private final Duration executionInterval;
@@ -74,7 +75,7 @@ public final class HistoryCleanupCheckerTask implements TimerJob {
   }
 
   @Override
-  public CommandBatch run(final CommandCollector output) {
+  public CommandBatch run(final CommandCollector<ValueLifeCycle> output) {
     if (!schedulable) {
       // 停排后仍在飞行的当次执行：不再触碰仓库与命令批次
       return output.build();

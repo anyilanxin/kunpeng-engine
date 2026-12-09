@@ -26,7 +26,7 @@ import com.anyilanxin.kunpeng.cluster.raft.snapshot.SnapshotFileInfoProvider;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.DefaultSimpleFileVerificationStore;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.DefaultSnapshotFileInfoProvider;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.SnapshotChunkImpl;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

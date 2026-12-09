@@ -16,8 +16,9 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn.command.job;
 
-import com.anyilanxin.kunpeng.engine.bpmn.SchedulerCheckerAware;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.SchedulerContext;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerContext;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.job.ImmutableJobRepository;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -30,7 +31,7 @@ import org.slf4j.LoggerFactory;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public final class JobTimeoutChecker implements SchedulerCheckerAware {
+public final class JobTimeoutChecker implements SchedulerCheckerAware<ValueLifeCycle> {
   private static final Logger LOG = LoggerFactory.getLogger(JobTimeoutChecker.class);
   private final Duration idleInterval;
   private final JobTimeoutCheckerTask scanTask;
@@ -45,7 +46,7 @@ public final class JobTimeoutChecker implements SchedulerCheckerAware {
   }
 
   @Override
-  public void onRecovered(final SchedulerContext schedulerContext) {
+  public void onRecovered(final SchedulerContext<ValueLifeCycle> schedulerContext) {
     scanTask.bind(schedulerContext);
     startScan();
     LOG.debug("job 到期扫描器随分区恢复启动");

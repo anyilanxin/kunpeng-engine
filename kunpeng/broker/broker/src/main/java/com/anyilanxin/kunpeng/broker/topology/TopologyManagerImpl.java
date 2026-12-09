@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.broker.topology;
 
 import static com.anyilanxin.kunpeng.cluster.config.BusinessResourceMetaUtils.getResourceMeta;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.Member;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
@@ -30,7 +31,6 @@ import com.anyilanxin.kunpeng.cluster.config.topology.SwimPartitionMemberInfo;
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer;
 import com.anyilanxin.kunpeng.cluster.utils.health.HealthReport;
 import com.anyilanxin.kunpeng.protocol.common.encoding.BrokerInfo;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.List;

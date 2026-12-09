@@ -35,9 +35,9 @@ import com.anyilanxin.kunpeng.cluster.raft.snapshot.raft.RaftSnapshotStore;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.DefaultSimpleFileVerificationStore;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.DefaultSnapshotFileInfoProvider;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.impl.SnapshotChunkImpl;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -290,7 +290,7 @@ final class SnapshotPushServerTest {
     }
 
     @Override
-    public com.anyilanxin.kunpeng.scheduler.ScheduledTimer schedule(
+    public com.anyilanxin.kunpeng.actor.runtime.ScheduledTimer schedule(
         final Duration delay, final Runnable runnable) {
       throw new UnsupportedOperationException("Not used in these tests");
     }

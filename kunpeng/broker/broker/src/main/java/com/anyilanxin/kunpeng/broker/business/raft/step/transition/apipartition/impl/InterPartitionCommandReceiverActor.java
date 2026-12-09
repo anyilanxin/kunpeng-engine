@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.broker.business.raft.step.transition.apipartition
 
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.INNER_PARTITION_TOPIC_PREFIX;
 
+import com.anyilanxin.kunpeng.actor.runtime.Actor;
 import com.anyilanxin.kunpeng.broker.BrokerLoggers;
 import com.anyilanxin.kunpeng.broker.monitoring.DiskSpaceUsageListener;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
@@ -26,7 +27,6 @@ import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationServ
 import com.anyilanxin.kunpeng.cluster.utils.serializer.serializers.DefaultSerializers;
 import com.anyilanxin.kunpeng.eventlog.EventLogWriter;
 import com.anyilanxin.kunpeng.protocol.business.record.RecordValueMapper;
-import com.anyilanxin.kunpeng.scheduler.Actor;
 import java.util.Map;
 import org.slf4j.Logger;
 

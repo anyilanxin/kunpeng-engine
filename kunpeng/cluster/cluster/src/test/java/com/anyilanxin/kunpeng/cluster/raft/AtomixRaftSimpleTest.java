@@ -30,7 +30,7 @@ import com.anyilanxin.kunpeng.cluster.utils.Version;
 import com.anyilanxin.kunpeng.cluster.utils.concurrent.SingleThreadContext;
 import com.anyilanxin.kunpeng.cluster.utils.concurrent.ThreadContext;
 import com.anyilanxin.kunpeng.cluster.utils.net.Address;
-import com.anyilanxin.kunpeng.scheduler.ActorScheduler;
+import com.anyilanxin.kunpeng.actor.runtime.ActorScheduler;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.Ignore;
 import org.junit.Test;

@@ -19,10 +19,10 @@ package com.anyilanxin.kunpeng.cluster.business.step.transition;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer.Role;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
-import com.anyilanxin.kunpeng.scheduler.ScheduledTimer;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.ScheduledTimer;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;

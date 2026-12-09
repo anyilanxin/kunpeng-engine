@@ -16,8 +16,8 @@
  */
 package com.anyilanxin.kunpeng.cluster.business.step.transition;
 
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 
 /**
  * 分区角色切换服务接口，定义按 term 触发 leader/follower/inactive 切换及更新切换上下文的能力。

@@ -28,7 +28,7 @@ import static org.mockito.Mockito.when;
 
 import com.anyilanxin.kunpeng.broker.client.business.commandapi.CommandApiService;
 import com.anyilanxin.kunpeng.engine.bpmn.EngineProcessService;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;

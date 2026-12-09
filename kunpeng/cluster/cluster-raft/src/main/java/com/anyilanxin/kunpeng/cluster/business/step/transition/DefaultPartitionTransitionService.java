@@ -18,11 +18,11 @@ package com.anyilanxin.kunpeng.cluster.business.step.transition;
 
 import static java.util.Objects.requireNonNull;
 
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.business.ClusterRaftLoggers;
 import com.anyilanxin.kunpeng.cluster.business.exception.FailedPartitionTransitionPreparation;
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;

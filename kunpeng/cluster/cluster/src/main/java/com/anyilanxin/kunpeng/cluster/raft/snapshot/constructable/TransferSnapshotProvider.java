@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot.constructable;
 
+import com.anyilanxin.kunpeng.actor.runtime.CloseableSilently;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.raft.partition.RaftPartition;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.PersistedSnapshot;
-import com.anyilanxin.kunpeng.scheduler.CloseableSilently;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.nio.file.Path;
 import java.util.Map;
 

@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.modules.broker;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
 import com.anyilanxin.kunpeng.broker.Broker;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerClient;
 import com.anyilanxin.kunpeng.broker.monitoring.DefaultMonitoringSnapshotService;
@@ -26,7 +27,6 @@ import com.anyilanxin.kunpeng.gateway.grpc.gatewaydiscover.GatewayTopologyManage
 import com.anyilanxin.kunpeng.gateway.job.GatewayJobHub;
 import com.anyilanxin.kunpeng.modules.broker.configuration.BrokerPropertiesConfiguration;
 import com.anyilanxin.kunpeng.modules.common.configuration.ClusterPropertiesConfiguration;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;

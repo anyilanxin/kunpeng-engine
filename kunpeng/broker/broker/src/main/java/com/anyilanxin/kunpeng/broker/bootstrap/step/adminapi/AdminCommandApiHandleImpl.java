@@ -18,6 +18,7 @@ package com.anyilanxin.kunpeng.broker.bootstrap.step.adminapi;
 
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.ADMIN_PARTITION_SOURCE;
 
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
 import com.anyilanxin.kunpeng.broker.BrokerLoggers;
 import com.anyilanxin.kunpeng.broker.bootstrap.step.idgenerator.NodeIdGeneratorService;
 import com.anyilanxin.kunpeng.broker.client.admin.TopicUtils;
@@ -42,7 +43,6 @@ import com.anyilanxin.kunpeng.protocol.admin.record.RecordType;
 import com.anyilanxin.kunpeng.protocol.admin.record.RecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.protocol.common.VersionInfo;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
 import com.anyilanxin.kunpeng.utils.CloseableSilently;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
 import java.util.concurrent.CompletableFuture;

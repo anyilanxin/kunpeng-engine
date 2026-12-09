@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.kunpeng.cluster.raft.snapshot.receive;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.FileSnapshotStore;
 import com.anyilanxin.kunpeng.cluster.raft.snapshot.SnapshotException;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 接收式镜像存储入口：接收外部传入的镜像（install 复制 / 跨分区传输），逐分片写入后持久化。

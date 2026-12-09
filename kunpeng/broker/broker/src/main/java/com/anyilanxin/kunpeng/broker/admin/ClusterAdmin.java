@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.broker.admin;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.admin.raft.AdminRaftClientService;
 import com.anyilanxin.kunpeng.broker.business.raft.BusinessRaftClientService;
 import com.anyilanxin.kunpeng.cluster.raft.partition.PartitionManagementService;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 集群管理服务接口。

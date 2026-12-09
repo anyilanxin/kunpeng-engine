@@ -16,8 +16,8 @@
  */
 package com.anyilanxin.kunpeng.cluster.business.step.transition;
 
+import com.anyilanxin.kunpeng.actor.runtime.ConcurrencyControl;
 import com.anyilanxin.kunpeng.cluster.raft.RaftServer;
-import com.anyilanxin.kunpeng.scheduler.ConcurrencyControl;
 
 /**
  * 分区角色切换上下文接口，承载切换过程中的并发控制及当前 term 与角色信息。

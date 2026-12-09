@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.bootstrap.step.idgenerator;
 
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 
 /**
  * 节点 ID 生成服务：为 broker 分配唯一节点 ID。

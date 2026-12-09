@@ -16,10 +16,10 @@
  */
 package com.anyilanxin.kunpeng.broker.business.raft.step.transition.apicommand;
 
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 import com.anyilanxin.kunpeng.broker.business.raft.step.transition.BusinessTransitionContent;
 import com.anyilanxin.kunpeng.broker.commandapi.CommandApiServiceImpl;
 import com.anyilanxin.kunpeng.cluster.business.step.transition.TransitionStep;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 
 /**
  * 业务命令 API 的分区 transition 步骤：leader 分区把命令接收 handler 绑定到本分区事件日志（client 命令经 commandapi 直写 leader 日志）；

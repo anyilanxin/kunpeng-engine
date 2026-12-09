@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.client.admin;
 
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
 
 /**
  * 集群调度客户端：聚合管理面与业务面调度请求能力。

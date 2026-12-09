@@ -16,6 +16,9 @@
  */
 package com.anyilanxin.kunpeng.gateway;
 
+import com.anyilanxin.kunpeng.actor.runtime.ActorSchedulingService;
+import com.anyilanxin.kunpeng.actor.runtime.future.ActorFuture;
+import com.anyilanxin.kunpeng.actor.runtime.future.CompletableActorFuture;
 import com.anyilanxin.kunpeng.broker.client.core.BrokerClient;
 import com.anyilanxin.kunpeng.cluster.cluster.AtomixCluster;
 import com.anyilanxin.kunpeng.cluster.cluster.leaderfound.ClusterLeaderFoundService;
@@ -28,9 +31,6 @@ import com.anyilanxin.kunpeng.gateway.grpc.gatewaydiscover.GatewayTopologyManage
 import com.anyilanxin.kunpeng.gateway.job.GatewayJobHub;
 import com.anyilanxin.kunpeng.gateway.job.GatewayJobStreamClient;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayInfo;
-import com.anyilanxin.kunpeng.scheduler.ActorSchedulingService;
-import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
-import com.anyilanxin.kunpeng.scheduler.future.CompletableActorFuture;
 import com.anyilanxin.kunpeng.utils.CloseableSilently;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
 import io.micrometer.core.instrument.MeterRegistry;

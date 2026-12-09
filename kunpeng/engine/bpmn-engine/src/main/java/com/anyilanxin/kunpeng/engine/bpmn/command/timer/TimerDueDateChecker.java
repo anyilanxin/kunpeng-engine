@@ -16,13 +16,14 @@
  */
 package com.anyilanxin.kunpeng.engine.bpmn.command.timer;
 
-import com.anyilanxin.kunpeng.engine.bpmn.SchedulerCheckerAware;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.*;
-import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerScheduler.TimerHandle;
+import com.anyilanxin.kunpeng.actor.runtime.ActorControl;
+import com.anyilanxin.kunpeng.actor.scheduling.*;
+import com.anyilanxin.kunpeng.actor.scheduling.SchedulerCheckerAware;
+import com.anyilanxin.kunpeng.actor.scheduling.TimerScheduler.TimerHandle;
+import com.anyilanxin.kunpeng.protocol.business.ValueLifeCycle;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.timer.TimerEventRecord;
 import com.anyilanxin.kunpeng.protocol.business.record.command.timer.TimerLifeCycle;
 import com.anyilanxin.kunpeng.repository.business.modules.timer.ImmutableTimerEventRepository;
-import com.anyilanxin.kunpeng.scheduler.ActorControl;
 import com.anyilanxin.kunpeng.utils.AtomicUtil;
 import java.time.Duration;
 import java.time.InstantSource;
@@ -39,7 +40,7 @@ import org.slf4j.LoggerFactory;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public class TimerDueDateChecker implements SchedulerCheckerAware {
+public class TimerDueDateChecker implements SchedulerCheckerAware<ValueLifeCycle> {
   private static final Logger LOG = LoggerFactory.getLogger(TimerDueDateChecker.class);
   private volatile boolean shouldRescheduleChecker;
 
@@ -58,7 +59,7 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
   private static final long PHANTOM_STALENESS = Duration.ofMillis(500).toMillis();
   private ScheduleDelayed scheduleService;
   private final long minRescheduleInterval;
-  private final Function<CommandCollector, Long> visitor;
+  private final Function<CommandCollector<ValueLifeCycle>, Long> visitor;
   private final boolean yieldingDueDateChecker = true;
 
   /** 跟踪 checker 的下一次执行；没有已排程的执行时值为 None 哨兵。 */
@@ -79,7 +80,7 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
   }
 
   @Override
-  public void onRecovered(final SchedulerContext context) {
+  public void onRecovered(final SchedulerContext<ValueLifeCycle> context) {
     scheduleService = context.scheduler()::scheduleAt;
     shouldRescheduleChecker = true;
     schedule(-1);
@@ -180,7 +181,7 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
     schedule(-1);
   }
 
-  CommandBatch execute(final CommandCollector output) {
+  CommandBatch execute(final CommandCollector<ValueLifeCycle> output) {
     if (!shouldRescheduleChecker) {
       // 停排后仍在飞行的当次执行：跳过仓库扫描
       return output.build();
@@ -218,7 +219,8 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
     return batch;
   }
 
-  protected static final class TriggerTimersSideEffect implements Function<CommandCollector, Long> {
+  protected static final class TriggerTimersSideEffect
+      implements Function<CommandCollector<ValueLifeCycle>, Long> {
 
     private final InstantSource clock;
 
@@ -235,7 +237,7 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
     }
 
     @Override
-    public Long apply(final CommandCollector output) {
+    public Long apply(final CommandCollector<ValueLifeCycle> output) {
       final var now = clock.millis();
 
       final var yieldAfter = now + SCAN_BUDGET;
@@ -253,9 +255,9 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
 
   protected static final class WriteTriggerTimerCommandVisitor
       implements ImmutableTimerEventRepository.TimerVisitor {
-    private final CommandCollector output;
+    private final CommandCollector<ValueLifeCycle> output;
 
-    public WriteTriggerTimerCommandVisitor(final CommandCollector output) {
+    public WriteTriggerTimerCommandVisitor(final CommandCollector<ValueLifeCycle> output) {
       this.output = output;
     }
 
@@ -304,7 +306,7 @@ public class TimerDueDateChecker implements SchedulerCheckerAware {
   @FunctionalInterface
   interface ScheduleDelayed {
     /** 由 {@link TimerScheduler#scheduleAt(long, TimerJob)} 实现。 */
-    TimerHandle scheduleAt(long timestamp, final TimerJob task);
+    TimerHandle scheduleAt(long timestamp, final TimerJob<ValueLifeCycle> task);
   }
 
   interface NextExecution {
