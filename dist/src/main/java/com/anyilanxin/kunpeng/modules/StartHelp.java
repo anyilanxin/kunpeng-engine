@@ -40,40 +40,38 @@ import org.springframework.core.env.StandardEnvironment;
 public class StartHelp {
   public static final Logger LOGGER = LoggerFactory.getLogger("com.anyilanxin.kunpeng");
   private final SpringApplication application;
+  private final String[] args;
 
-  private StartHelp(final String[] args) {
-    application = createSpringApplication(args);
+  private StartHelp(final SpringApplication application, final String[] args) {
+    this.application = application;
+    this.args = args;
   }
 
   public static StartHelp builder(final String[] args) {
-    setDefaultGlobalConfiguration(args);
-    return new StartHelp(args);
+    final StartType startType = bindArgs(args, "start.type", StartType.class, StartType.BROKER);
+    setDefaultGlobalConfiguration(args, startType);
+    final SpringApplication application;
+    if (startType == StartType.GATEWAY) {
+      application = gateway(args);
+    } else {
+      application = broker(args);
+    }
+    return new StartHelp(application, args);
   }
 
-  private static SpringApplication createSpringApplication(final String[] args) {
-    final StartType startType = startType(args);
-    return switch (startType) {
-      case BROKER -> broker(args);
-      case GATEWAY -> gateway(args);
-    };
+  /** start（启动参数原样传给 SpringApplication，CLI 传入的 -- 参数不丢失） */
+  public void run() {
+    application.run(args);
   }
 
   /**
-   * 按 Spring 的优先级顺序解析启动类型：命令行参数 > 系统属性 > 环境变量。
+   * 解析 broker 进程的内嵌网关开关，命令行参数 &gt; 系统属性 &gt; 环境变量；独立 gateway 形态与此开关无关。
    *
-   * <p>支持 --start.type=gateway、-Dstart.type=gateway、环境变量 START_TYPE=gateway
+   * <p>支持 --kunpeng.broker.gateway.enable=false、-Dkunpeng.broker.gateway.enable=false、环境变量
+   * KUNPENG_BROKER_GATEWAY_ENABLE=false
    */
-  private static StartType startType(final String[] args) {
-    final StandardEnvironment environment = new StandardEnvironment();
-    environment.getPropertySources().addFirst(new SimpleCommandLinePropertySource(args));
-    return Binder.get(environment)
-        .bind("start.type", Bindable.of(StartType.class))
-        .orElse(StartType.BROKER);
-  }
-
-  /** start */
-  public void run() {
-    application.run();
+  private static boolean enableGateway(final String[] args) {
+    return bindArgs(args, "kunpeng.broker.gateway.enable", Boolean.class, true);
   }
 
   /** 仅broker */
@@ -94,15 +92,30 @@ public class StartHelp {
         .build(args);
   }
 
-  /** 设置默认全局配置 */
-  private static void setDefaultGlobalConfiguration(final String[] args) {
-    final String startTypeName = startType(args).getId();
-    putSystemPropertyIfAbsent("logging.file.name", "kunpeng-" + startTypeName);
-    putSystemPropertyIfAbsent("application.name", "kunpeng-" + startTypeName);
+  /**
+   * 设置默认全局配置：未捕获异常兜底与 grpc allocator 对所有进程形态生效（内嵌网关的 broker 同样跑 grpc
+   * server，缺兜底会退化为崩溃线程死掉、进程半死）；日志/应用名与 banner 按形态区分——内嵌形态承载两面服务用统一主名， 分离形态用类型后缀。
+   */
+  private static void setDefaultGlobalConfiguration(
+      final String[] args, final StartType startType) {
     Thread.setDefaultUncaughtExceptionHandler(FatalErrorHandler.uncaughtExceptionHandler(LOGGER));
     putSystemPropertyIfAbsent("io.grpc.netty.useCustomAllocator", Boolean.toString(false));
+    // enableGateway 仅在 broker 形态求值（短路），独立 gateway 不看 broker 内嵌开关
+    final boolean embeddedGateway = startType == StartType.BROKER && enableGateway(args);
+    final String processName = embeddedGateway ? "kunpeng" : "kunpeng-" + startType.getId();
+    final String bannerName = embeddedGateway ? "kunpeng" : startType.getId();
+    putSystemPropertyIfAbsent("logging.file.name", processName);
+    putSystemPropertyIfAbsent("application.name", processName);
     putSystemPropertyIfAbsent(
-        "spring.banner.location", "classpath:/banners/" + startTypeName + ".txt");
+        "spring.banner.location", "classpath:/banners/" + bannerName + ".txt");
+  }
+
+  /** 按命令行参数 &gt; 系统属性 &gt; 环境变量的优先级从启动参数绑定配置值，绑定失败取默认值。 */
+  private static <T> T bindArgs(
+      final String[] args, final String key, final Class<T> type, final T defaultValue) {
+    final StandardEnvironment environment = new StandardEnvironment();
+    environment.getPropertySources().addFirst(new SimpleCommandLinePropertySource(args));
+    return Binder.get(environment).bind(key, Bindable.of(type)).orElse(defaultValue);
   }
 
   /** 创建默认应用程序构建器 */
