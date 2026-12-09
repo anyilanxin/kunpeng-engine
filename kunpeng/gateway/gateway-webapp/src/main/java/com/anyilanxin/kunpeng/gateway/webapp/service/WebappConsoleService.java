@@ -38,10 +38,11 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.business.dis
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.business.query.BusinessDispatchQueryResponseRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionInfoMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionMemberMetaRecordValue;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceRecordValue;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.node.NodeOrdinalRecordValue;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayConnectorRecord;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayInfo;
 import com.anyilanxin.kunpeng.utils.VersionUtil;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 
 /**
- * 控制台数据聚合服务：拓扑/分区（含 sourceId 实时视图）/job 流/网关/调度查询读本进程运行时视图与既有管理面查询链路； 调度操作（重新负载/改副本/改分区）走既有
+ * 控制台数据聚合服务：拓扑/分区（含 resourceId 实时视图）/job 流/网关/调度查询读本进程运行时视图与既有管理面查询链路； 调度操作（重新负载/改副本/改分区）走既有
  * BusinessDispatchClient 管理面链路。
  *
  * @author zxuanhong
@@ -126,16 +127,16 @@ public class WebappConsoleService {
     final Map<String, List<PartitionRef>> ownership = partitionOwnership(admin, business);
     final List<BrokerSnapshotVo> snapshots = new ArrayList<>();
     final Set<String> listed = new HashSet<>();
-    // 权威清单：注册表成员（memberId + sourceId）；地址与可达性实时查 membership
-    for (final NodeSourceRecordValue source : registrySources(admin)) {
-      final String memberId = source.getMemberId();
+    // 权威清单：注册表成员（memberId + nodeOrdinal）；地址与可达性实时查 membership
+    for (final NodeOrdinalRecordValue ordinal : registryOrdinals(admin)) {
+      final String memberId = ordinal.getMemberId();
       final Member member = members.get(memberId);
       final boolean reachable = member != null && member.isReachable();
       snapshots.add(
           new BrokerSnapshotVo(
               memberId,
               member == null ? null : member.address().toString(),
-              source.getSourceId(),
+              ordinal.getNodeOrdinal(),
               reachable ? STATE_ONLINE : STATE_OFFLINE,
               memberPartitions(memberId, reachable, ownership, topologyByMember)));
       listed.add(memberId);
@@ -148,26 +149,26 @@ public class WebappConsoleService {
       }
       final Member member = members.get(memberId);
       final boolean reachable = member != null && member.isReachable();
-      final String nodeSource =
+      final String nodeOrdinal =
           member == null ? null : member.properties().getProperty(NODE_SOURCE_PROPERTY_KEY);
       snapshots.add(
           new BrokerSnapshotVo(
               memberId,
               member == null ? null : member.address().toString(),
-              nodeSource == null ? -1 : Integer.parseInt(nodeSource),
+              nodeOrdinal == null ? -1 : Integer.parseInt(nodeOrdinal),
               reachable ? STATE_UNREGISTERED : STATE_OFFLINE,
               memberPartitions(memberId, reachable, ownership, topologyByMember)));
     }
-    snapshots.sort(Comparator.comparingInt(BrokerSnapshotVo::nodeSourceId));
+    snapshots.sort(Comparator.comparingInt(BrokerSnapshotVo::nodeOrdinal));
     return snapshots;
   }
 
-  private List<NodeSourceRecordValue> registrySources(
+  private List<NodeOrdinalRecordValue> registryOrdinals(
       final BrokerResponse<AdminDispatchQueryResponseRecord> admin) {
     if (admin.isSuccess()
         && admin.getValue() != null
-        && admin.getValue().getNodeSourceMeta() != null) {
-      return admin.getValue().getNodeSourceMeta().getSources();
+        && admin.getValue().getNodeOrdinalMeta() != null) {
+      return admin.getValue().getNodeOrdinalMeta().getNodeOrdinals();
     }
     return List.of();
   }
@@ -248,8 +249,10 @@ public class WebappConsoleService {
         info.getRole().name(),
         reachable ? info.getHealth().name() : "UNHEALTHY",
         info.getTerm(),
-        info.getSourceId(),
-        info.getAgentSourceIds() == null ? List.of() : List.copyOf(info.getAgentSourceIds()));
+        info.getResourceId(),
+        info.getProxiedResourceIds() == null
+            ? List.of()
+            : List.copyOf(info.getProxiedResourceIds()));
   }
 
   /** 集群事件流（membership 增删/可达性变化），SSE 推送用 */
@@ -293,11 +296,11 @@ public class WebappConsoleService {
     }
     return List.of(
         new JobWorkerSnapshotVo(
-            new GatewaySnapshotVo(memberId, address, nodeSourceId(local), connections),
+            new GatewaySnapshotVo(memberId, address, nodeOrdinal(local), connections),
             subscriptions));
   }
 
-  private static int nodeSourceId(final Member member) {
+  private static int nodeOrdinal(final Member member) {
     final String value = member.properties().getProperty(NODE_SOURCE_PROPERTY_KEY);
     if (value == null) {
       throw new IllegalStateException("Node source id not initialized for member " + member.id());
@@ -324,7 +327,7 @@ public class WebappConsoleService {
         frozen);
   }
 
-  /** 拓扑矩阵：broker 维度 + 分区维度（含 raft 成员、leader、sourceId） */
+  /** 拓扑矩阵：broker 维度 + 分区维度（含 raft 成员、leader、resourceId） */
   public TopologyVo topology() {
     final Map<String, List<BrokerPartitionRef>> brokers = new TreeMap<>();
     for (final var entry : topologyService.getMemberPartitions().entrySet()) {
@@ -353,7 +356,7 @@ public class WebappConsoleService {
         partitions);
   }
 
-  /** 分区详情：raft 成员/leader/业务地址/sourceId/agentSourceIds/冻结态/任期 */
+  /** 分区详情：raft 成员/leader/业务地址/resourceId/proxiedResourceIds/冻结态/任期 */
   public PartitionVo partition(final String group, final int id) {
     return partitionDetail(PartitionId.from(group, id));
   }
@@ -428,13 +431,13 @@ public class WebappConsoleService {
       final Member local = atomixCluster.getMembershipService().getLocalMember();
       gateway =
           new GatewaySnapshotVo(
-              local.id().id(), local.address().toString(), nodeSourceId(local), List.of());
+              local.id().id(), local.address().toString(), nodeOrdinal(local), List.of());
     }
     return new JobStreamsVo(
         new GatewaySnapshotVo(
             gateway.memberId(),
             gateway.address(),
-            gateway.nodeSourceId(),
+            gateway.nodeOrdinal(),
             connectionsByType.entrySet().stream()
                 .map(entry -> new GatewayConnectionVo(entry.getKey(), entry.getValue()))
                 .toList()),
@@ -515,10 +518,10 @@ public class WebappConsoleService {
                         info.getRole().name(),
                         info.getHealth().name(),
                         info.getTerm(),
-                        info.getSourceId(),
-                        info.getAgentSourceIds() == null
+                        info.getResourceId(),
+                        info.getProxiedResourceIds() == null
                             ? List.of()
-                            : List.copyOf(info.getAgentSourceIds())))
+                            : List.copyOf(info.getProxiedResourceIds())))
             .sorted(Comparator.comparing(PartitionMemberVo::memberId))
             .toList();
     final var leader = topologyService.getPartitionLeader(id);
@@ -528,7 +531,7 @@ public class WebappConsoleService {
         id.id(),
         leader == null ? null : leader.id(),
         members,
-        topologyService.getPartitionSource(id),
+        topologyService.getPartitionResourceId(id),
         topologyService.getActivityPartitionIds().contains(id.id()),
         topologyService.isPartitionFrozen(id),
         address == null ? null : address.toString());
@@ -555,7 +558,7 @@ public class WebappConsoleService {
   public record BrokerSnapshotVo(
       String memberId,
       String address,
-      int nodeSourceId,
+      @JsonProperty("nodeSourceId") int nodeOrdinal,
       String state,
       List<PartitionSnapshotVo> partitions) {}
 
@@ -566,8 +569,8 @@ public class WebappConsoleService {
       String role,
       String health,
       long term,
-      int sourceId,
-      List<Integer> agentSourceIds) {}
+      @JsonProperty("sourceId") int resourceId,
+      @JsonProperty("agentSourceIds") List<Integer> proxiedResourceIds) {}
 
   /** 前端 Worker 页快照：网关与其订阅镜像 */
   public record JobWorkerSnapshotVo(
@@ -575,7 +578,10 @@ public class WebappConsoleService {
 
   /** 前端 Worker 页快照：网关 */
   public record GatewaySnapshotVo(
-      String memberId, String address, int nodeSourceId, List<GatewayConnectionVo> connections) {}
+      String memberId,
+      String address,
+      @JsonProperty("nodeSourceId") int nodeOrdinal,
+      List<GatewayConnectionVo> connections) {}
 
   /** 前端 Worker 页快照：按 jobType 分组的连接 */
   public record GatewayConnectionVo(String jobType, List<WorkerSessionVo> sessions) {}
@@ -620,19 +626,19 @@ public class WebappConsoleService {
       int partitionId,
       String leader,
       List<PartitionMemberVo> members,
-      int sourceId,
+      @JsonProperty("sourceId") int resourceId,
       boolean active,
       boolean frozen,
       String businessAddress) {}
 
-  /** 分区 raft 成员明细（含成员侧 sourceId/agentSourceIds 视角） */
+  /** 分区 raft 成员明细（含成员侧 resourceId/proxiedResourceIds 视角） */
   public record PartitionMemberVo(
       String memberId,
       String role,
       String health,
       long term,
-      int sourceId,
-      List<Integer> agentSourceIds) {}
+      @JsonProperty("sourceId") int resourceId,
+      @JsonProperty("agentSourceIds") List<Integer> proxiedResourceIds) {}
 
   /** 网关接入信息 */
   public record GatewayVo(
@@ -745,7 +751,7 @@ public class WebappConsoleService {
       List<DispatchExecutionVo> executionPlan,
       List<PartitionInfoMetaVo> meta,
       List<PartitionInfoMetaVo> oldMeta,
-      List<Integer> transferSourceId) {
+      @JsonProperty("transferSourceId") List<Integer> transferResourceId) {
     static DispatchPlanVo of(final BusinessDispatchPlanRecord record) {
       return new DispatchPlanVo(
           record.getDispatchPlanId(),
@@ -760,7 +766,7 @@ public class WebappConsoleService {
           record.executionPlan().stream().map(DispatchExecutionVo::of).toList(),
           record.meta().stream().map(PartitionInfoMetaVo::of).toList(),
           record.getOldMeta().stream().map(PartitionInfoMetaVo::of).toList(),
-          record.getTransferSourceId());
+          record.getTransferResourceId());
     }
   }
 

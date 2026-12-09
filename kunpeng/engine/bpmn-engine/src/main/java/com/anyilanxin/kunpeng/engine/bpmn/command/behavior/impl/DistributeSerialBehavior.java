@@ -95,9 +95,9 @@ public class DistributeSerialBehavior {
         processor.processRecordDistributeCompleteConfirmLifeCycle());
     distributeRecord.setDistributeRecordId(record.getKey());
     distributeRecord.setDistributeId(record.getOperationReferenceKey());
-    // 摘除编号与索引列族的计账体系一致：目标列表存分区 id，ACK 必须回填分区 id（ getSourceId 是
-    // source 编号，两个体系错位会让 ackDistribute 永远摘不掉目标）
-    distributeRecord.setCurrentDistributeSourceId(writer.getPartitionId());
+    // 摘除编号与索引列族的计账体系一致：目标列表存分区 id，ACK 必须回填分区 id（ getResourceId 是
+    // resource 编号，两个体系错位会让 ackDistribute 永远摘不掉目标）
+    distributeRecord.setCurrentDistributeResourceId(writer.getPartitionId());
     distributeRecord.setDistributeAckRecord(recordValue);
     distributeRecord.setDistributeAckSuccess(true);
     commandSender.sendCommand(
@@ -121,7 +121,7 @@ public class DistributeSerialBehavior {
     distributeRecord.setDistributeRecordId(record.getKey());
     distributeRecord.setDistributeId(record.getOperationReferenceKey());
     // 同 distributeSerialOkAck：摘除编号与计账体系（分区 id）保持一致
-    distributeRecord.setCurrentDistributeSourceId(writer.getPartitionId());
+    distributeRecord.setCurrentDistributeResourceId(writer.getPartitionId());
     distributeRecord.setDistributeAckSuccess(false);
     commandSender.sendCommand(
         resourceId,
@@ -131,9 +131,9 @@ public class DistributeSerialBehavior {
   }
 
   public void distributeSerial(final DistributeSerialRecord record, final int partitionId) {
-    final int partitionSource = commandSender.getPartitionSource(partitionId);
+    final int partitionResourceId = commandSender.getPartitionResourceId(partitionId);
     commandSender.sendCommand(
-        partitionSource,
+        partitionResourceId,
         record.getDistributeRecordLifeCycle(),
         record.getDistributeRecordId(),
         record.getDistributeId(),

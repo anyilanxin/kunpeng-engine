@@ -30,7 +30,7 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionRe
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.ImmutableSourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -44,27 +44,29 @@ import org.agrona.concurrent.UnsafeBuffer;
  * 调度计划生成策略的公共基类，封装拓扑读取、执行明细构造与新旧拓扑 diff 翻译等各类型共享的逻辑。
  *
  * <p>基类持有 {@link ImmutableKeyRepository}（执行明细 ID 生成）、{@link ClusterTopologyService} （运行时分区 Leader
- * 查询）与 {@link ImmutableSourceRepository}（管理仓库分区来源标识只读视图）。 历史拓扑一律取自计划记录（oldMeta），生成器不读取业务仓库，
- * 仅有的仓库读取是按需查询分区来源标识（如缩容合并时填充来源信息）； 各策略只负责计算目标拓扑（缩容多阶段编排时直接构造执行明细、不走 diff 翻译）， 操作序列统一由 {@link
- * PartitionTopologyDiff} 按新旧拓扑差异推导后经 {@link #assembleFromDiff} / {@link #appendDiff} 翻译为执行明细。
+ * 查询）与 {@link ImmutablePartitionResourceRepository}（管理仓库分区资源标识符只读视图）。
+ * 历史拓扑一律取自计划记录（oldMeta），生成器不读取业务仓库， 仅有的仓库读取是按需查询分区资源标识符（如缩容合并时填充资源信息）；
+ * 各策略只负责计算目标拓扑（缩容多阶段编排时直接构造执行明细、不走 diff 翻译）， 操作序列统一由 {@link PartitionTopologyDiff} 按新旧拓扑差异推导后经
+ * {@link #assembleFromDiff} / {@link #appendDiff} 翻译为执行明细。
  *
  * @author zxuanhong
  * @since 2026.9.0
  */
 public abstract class AbstractDispatchPlanGenerator implements DispatchPlanGenerator {
   protected final ImmutableKeyRepository repositoryKey;
-  protected final ImmutableSourceRepository repositorySource;
+  protected final ImmutablePartitionResourceRepository partitionResourceRepository;
   private final PartitionDistributor partitionDistributor = new RoundRobinPartitionDistributor();
   private final ClusterTopologyService clusterTopologyService;
 
   protected AbstractDispatchPlanGenerator(
       final ImmutableKeyRepository repositoryKey,
       final ClusterTopologyService clusterTopologyService,
-      final ImmutableSourceRepository repositorySource) {
+      final ImmutablePartitionResourceRepository partitionResourceRepository) {
     this.repositoryKey = Objects.requireNonNull(repositoryKey, "repositoryKey is null");
     this.clusterTopologyService =
         Objects.requireNonNull(clusterTopologyService, "clusterTopologyService is null");
-    this.repositorySource = Objects.requireNonNull(repositorySource, "repositorySource is null");
+    this.partitionResourceRepository =
+        Objects.requireNonNull(partitionResourceRepository, "partitionResourceRepository is null");
   }
 
   /** 生成下一个执行明细 ID */

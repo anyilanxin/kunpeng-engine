@@ -92,7 +92,7 @@ class UserTaskAddSignBeforeProcessorTest {
     when(behavior.addSignBehavior()).thenReturn(addSignBehavior);
     when(writer.behavior()).thenReturn(behavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.nextCurrentSourceKey(PROCESS_INSTANCE_ID)).thenReturn(11L, 12L, 13L);
+    when(writer.nextResourceKey(PROCESS_INSTANCE_ID)).thenReturn(11L, 12L, 13L);
     // 深桩对 List 返回会给出 mock 列表（isEmpty 默认 false），显式置空列表保证"无在途组"
     when(repository.instanceRepository().getChildRecord(anyLong(), anyInt(), any(Predicate.class)))
         .thenReturn(List.of());

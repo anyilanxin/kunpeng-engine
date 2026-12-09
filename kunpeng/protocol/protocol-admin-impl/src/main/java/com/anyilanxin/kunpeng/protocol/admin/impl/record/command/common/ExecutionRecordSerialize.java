@@ -19,6 +19,13 @@ package com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common;
 import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.fromBytes;
 import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.toBytes;
 
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalApplyRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceTransferRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import java.util.function.Supplier;
@@ -42,17 +49,17 @@ public class ExecutionRecordSerialize {
     recordValues[PartitionExecutionType.CONFIG_CHANGE.getValue()] =
         PartitionConfigChangeRecord::new;
     recordValues[PartitionExecutionType.LEAVE_SOURCE_DATA_TRANSFER.getValue()] =
-        PartitionLeaveSourceDataTransferRecord::new;
+        PartitionLeaveResourceDataTransferRecord::new;
     recordValues[PartitionExecutionType.LEAVE_SOURCE_TRANSFER.getValue()] =
-        PartitionLeaveSourceTransferRecord::new;
+        PartitionLeaveResourceTransferRecord::new;
     recordValues[PartitionExecutionType.BOOTSTRAP_SOURCE_DATA_TRANSFER.getValue()] =
-        PartitionBootstrapSourceDataTransferRecord::new;
+        PartitionBootstrapResourceDataTransferRecord::new;
     recordValues[PartitionExecutionType.BOOTSTRAP_SOURCE_TRANSFER.getValue()] =
-        PartitionBootstrapSourceTransferRecord::new;
+        PartitionBootstrapResourceTransferRecord::new;
     recordValues[PartitionExecutionType.SOURCE_DATA_TRANSFER.getValue()] =
-        PartitionSourceDataTransferRecord::new;
+        PartitionResourceDataTransferRecord::new;
     recordValues[PartitionExecutionType.SOURCE_TRANSFER.getValue()] =
-        PartitionSourceTransferRecord::new;
+        PartitionResourceTransferRecord::new;
     recordValues[PartitionExecutionType.FREEZE.getValue()] = PartitionFreezeRecord::new;
     recordValues[PartitionExecutionType.RESUME.getValue()] = PartitionResumeRecord::new;
   }
@@ -79,8 +86,8 @@ public class ExecutionRecordSerialize {
     return fromBytes(bytes, unifiedRecordValue);
   }
 
-  public static NodeSourceApplyRecord decodeNodeSourceApply(final byte[] bytes) {
-    final NodeSourceApplyRecord unifiedRecordValue = new NodeSourceApplyRecord();
+  public static NodeOrdinalApplyRecord decodeNodeOrdinalApply(final byte[] bytes) {
+    final NodeOrdinalApplyRecord unifiedRecordValue = new NodeOrdinalApplyRecord();
     return fromBytes(bytes, unifiedRecordValue);
   }
 }

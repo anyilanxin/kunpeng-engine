@@ -36,7 +36,7 @@ public class UserTaskOwnProcessor extends UserTaskApiAbstractProcessor<UserTaskO
   final LogEventWriter writer;
   private final BpmnTransformer bpmnTransformer;
   private final ImmutableKeyGeneratorRepository keyGenerator;
-  private final int sourceId;
+  private final int resourceId;
   private final VariableBehavior variableBehavior;
 
   public UserTaskOwnProcessor(final LogEventWriter writer) {
@@ -44,7 +44,7 @@ public class UserTaskOwnProcessor extends UserTaskApiAbstractProcessor<UserTaskO
     this.writer = writer;
     keyGenerator = writer.getRepository().keyGeneratorRepository();
     bpmnTransformer = writer.getBpmnTransformer();
-    sourceId = writer.getSourceId();
+    resourceId = writer.getResourceId();
     variableBehavior = writer.behavior().variableBehavior();
   }
 

@@ -64,7 +64,7 @@ class BusinessPlanCreationResponseTest {
     when(writer.getRepository()).thenReturn(repository);
     when(repository.businessRepository()).thenReturn(repositoryBusiness);
     when(repository.keyRepository()).thenReturn(mock());
-    when(repository.sourceRepository()).thenReturn(mock());
+    when(repository.partitionResourceRepository()).thenReturn(mock());
     when(writer.getClusterTopologyService()).thenReturn(mock());
     when(writer.getMembershipService()).thenReturn(membershipService);
     when(writer.getDelayChecker()).thenReturn(mock());

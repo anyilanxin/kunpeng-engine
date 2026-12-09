@@ -55,9 +55,9 @@ public class DistributeSerialAckProcessor extends AbstractDistributeSerialProces
     if (distributeRecord == null) {
       return;
     }
-    distributeRecord.setCurrentDistributeSourceId(value.getCurrentDistributeSourceId());
+    distributeRecord.setCurrentDistributeResourceId(value.getCurrentDistributeResourceId());
 
-    LOG.debug("distributeAckProcessor fromSourceId:{}", value.getCurrentDistributeSourceId());
+    LOG.debug("distributeAckProcessor fromSourceId:{}", value.getCurrentDistributeResourceId());
     writer.addEvent(
         value.getDistributeId(),
         DistributeSerialLifeCycle.DISTRIBUTE_ACKED,

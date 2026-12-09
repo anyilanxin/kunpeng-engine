@@ -132,7 +132,7 @@ public class DeploymentCreateProcessor extends LogEventDistributeProcessor<Deplo
 
   @Override
   public void processRecordDistribute(final BusinessLogRecord<DeploymentRecord> record) {
-    LOG.debug("processRecordDistribute source {}", writer.getSourceId());
+    LOG.debug("processRecordDistribute source {}", writer.getResourceId());
     final DeploymentRecord deploymentRecord = record.getValue();
     writer.addEvent(
         deploymentRecord.getDeploymentId(),

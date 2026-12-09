@@ -24,7 +24,7 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.Busine
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionInfoMetaRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.ImmutableSourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -44,8 +44,8 @@ public class ClusterBalanceDispatchPlanGenerator extends AbstractDispatchPlanGen
   public ClusterBalanceDispatchPlanGenerator(
       final ImmutableKeyRepository repositoryKey,
       final ClusterTopologyService clusterTopologyService,
-      final ImmutableSourceRepository repositorySource) {
-    super(repositoryKey, clusterTopologyService, repositorySource);
+      final ImmutablePartitionResourceRepository partitionResourceRepository) {
+    super(repositoryKey, clusterTopologyService, partitionResourceRepository);
   }
 
   @Override

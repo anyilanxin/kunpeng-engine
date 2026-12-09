@@ -43,7 +43,7 @@ public class UserTaskCancelProcessor
   private final BpmnTransformer bpmnTransformer;
   private final ImmutableKeyGeneratorRepository keyGenerator;
   private final ImmutableActivityInstanceRepository activityInstance;
-  private final int sourceId;
+  private final int resourceId;
   private final VariableBehavior variableBehavior;
   private final UserTaskCancelResponseRecord response = new UserTaskCancelResponseRecord();
 
@@ -53,7 +53,7 @@ public class UserTaskCancelProcessor
     activityInstance = writer.getRepository().instanceRepository();
     keyGenerator = writer.getRepository().keyGeneratorRepository();
     bpmnTransformer = writer.getBpmnTransformer();
-    sourceId = writer.getSourceId();
+    resourceId = writer.getResourceId();
     variableBehavior = writer.behavior().variableBehavior();
   }
 

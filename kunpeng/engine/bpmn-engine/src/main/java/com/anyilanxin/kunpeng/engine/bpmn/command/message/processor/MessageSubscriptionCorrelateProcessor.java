@@ -238,7 +238,7 @@ public class MessageSubscriptionCorrelateProcessor
   private void processMessage(final MessageSubscriptionRecord value, final long requestId) {
     final MessageSubscriptionType messageType = value.getMessageType();
     if (messageType == MessageSubscriptionType.PROCESS_START_EVENT) {
-      final long processInstanceId = writer.nextCurrentSourceKey();
+      final long processInstanceId = writer.nextResourceKey();
       final ProcessInstanceRecord instanceRecord =
           new ProcessInstanceRecord()
               .setProcessInstanceId(processInstanceId)
@@ -284,7 +284,7 @@ public class MessageSubscriptionCorrelateProcessor
         newActivityInstanceRecord.setStartActivityInstanceId(
             instanceRecord.getActivityInstanceId());
         newActivityInstanceRecord.setActivityInstanceId(
-            writer.nextCurrentSourceKey(instanceRecord.getProcessInstanceId()));
+            writer.nextResourceKey(instanceRecord.getProcessInstanceId()));
         newActivityInstanceRecord.setActivityDefinitionKey(value.getActivityDefinitionKeyBuffer());
         newActivityInstanceRecord.setActivityDefinitionName(catchEvent.getName());
         newActivityInstanceRecord.setActivityDefinitionType(catchEvent.getElementType());

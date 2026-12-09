@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.admin;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
 import io.micrometer.core.instrument.MeterRegistry;
 
@@ -28,20 +28,20 @@ import io.micrometer.core.instrument.MeterRegistry;
  */
 public final class RocksdbAdminRepositoryFactory implements AdminRepositoryFactory {
   private final KvStore<AdminRepositoryColumnFamilies> db;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final MeterRegistry meterRegistry;
 
   public RocksdbAdminRepositoryFactory(
       final KvStore<AdminRepositoryColumnFamilies> db,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final MeterRegistry meterRegistry) {
     this.db = db;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.meterRegistry = meterRegistry;
   }
 
   @Override
   public AdminRepository create() {
-    return new RocksdbAdminRepository(partitionSource, db, meterRegistry);
+    return new RocksdbAdminRepository(partitionResources, db, meterRegistry);
   }
 }

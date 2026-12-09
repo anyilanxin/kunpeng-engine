@@ -547,7 +547,7 @@ class SinkServiceTest {
     }
 
     @Override
-    public org.agrona.collections.IntHashSet getActivitySourceIds() {
+    public org.agrona.collections.IntHashSet getActivityResourceIds() {
       throw new UnsupportedOperationException();
     }
 
@@ -557,12 +557,12 @@ class SinkServiceTest {
     }
 
     @Override
-    public PartitionId getPartitionBySourceId(final int sourceId) {
+    public PartitionId getPartitionByResourceId(final int resourceId) {
       throw new UnsupportedOperationException();
     }
 
     @Override
-    public int getPartitionSource(final PartitionId partitionId) {
+    public int getPartitionResourceId(final PartitionId partitionId) {
       throw new UnsupportedOperationException();
     }
   }

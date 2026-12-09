@@ -104,7 +104,7 @@ class UserTaskCompleteDelegationTest {
     when(behavior.variableBehavior()).thenReturn(variableBehavior);
     when(writer.behavior()).thenReturn(behavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.getSourceId()).thenReturn(0);
+    when(writer.getResourceId()).thenReturn(0);
     completeProcessor = new UserTaskCompleteProcessor(writer);
   }
 

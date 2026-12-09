@@ -75,7 +75,7 @@ public final class TimerTriggerProcessor extends TimerAbstractProcessor {
     value.setState(TimerState.TRIGGERED);
     writer.addEvent(value.getTimerId(), TimerLifeCycle.TRIGGERED, record.getRequestId(), value);
     if (timerElementType == TimerElementType.PROCESS_START_EVENT) {
-      final long processInstanceId = writer.nextCurrentSourceKey();
+      final long processInstanceId = writer.nextResourceKey();
       final ProcessInstanceRecord instanceRecord =
           new ProcessInstanceRecord()
               .setProcessInstanceId(processInstanceId)
@@ -111,7 +111,7 @@ public final class TimerTriggerProcessor extends TimerAbstractProcessor {
           instanceRecord.getActivityDefinitionKey());
       newActivityInstanceRecord.setStartActivityInstanceId(instanceRecord.getActivityInstanceId());
       newActivityInstanceRecord.setActivityInstanceId(
-          writer.nextCurrentSourceKey(instanceRecord.getProcessInstanceId()));
+          writer.nextResourceKey(instanceRecord.getProcessInstanceId()));
       newActivityInstanceRecord.setActivityDefinitionKey(catchEvent.getId());
       newActivityInstanceRecord.setActivityDefinitionName(catchEvent.getName());
       newActivityInstanceRecord.setActivityDefinitionType(catchEvent.getElementType());

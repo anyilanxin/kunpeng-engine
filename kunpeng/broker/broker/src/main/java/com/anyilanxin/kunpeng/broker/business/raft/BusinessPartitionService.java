@@ -120,10 +120,10 @@ public final class BusinessPartitionService
       final BusinessPartitionStartupContext context) {
     final List<RaftBusinessMetaListener> businessMetaListeners = new CopyOnWriteArrayList<>();
     businessMetaListeners.add(context.getBrokerTopologyService());
-    final BusinessRaftPartitionSource partitionSource =
-        new BusinessRaftPartitionSource(() -> context.getRaftPartition().id());
-    context.setPartitionSource(partitionSource);
-    businessMetaListeners.add(partitionSource);
+    final BusinessRaftPartitionResources partitionResources =
+        new BusinessRaftPartitionResources(() -> context.getRaftPartition().id());
+    context.setPartitionResources(partitionResources);
+    businessMetaListeners.add(partitionResources);
     return new BusinessBusinessMetaListenerStep(businessMetaListeners);
   }
 }

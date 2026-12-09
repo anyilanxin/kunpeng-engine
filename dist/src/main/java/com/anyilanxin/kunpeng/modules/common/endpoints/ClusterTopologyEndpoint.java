@@ -65,15 +65,15 @@ public class ClusterTopologyEndpoint {
           new MemberPartitions(
               member.id().id(),
               member.address().toString(),
-              nodeSourceId(member),
+              nodeOrdinal(member),
               PartitionState.of(infos)));
     }
     result.sort(Comparator.comparing(MemberPartitions::memberId));
     return result;
   }
 
-  /** 节点 sourceId：读成员广播属性，未初始化或解析失败时返回 0 兜底 */
-  private int nodeSourceId(final Member member) {
+  /** 节点序号：读成员广播属性，未初始化或解析失败时返回 0 */
+  private int nodeOrdinal(final Member member) {
     final String value = member.properties().getProperty(NODE_SOURCE_PROPERTY_KEY);
     if (value == null) {
       return INITIAL_NODE_SOURCE;
@@ -87,7 +87,7 @@ public class ClusterTopologyEndpoint {
 
   /** 节点信息与其下分区状态 */
   public record MemberPartitions(
-      String memberId, String address, int nodeSourceId, List<PartitionState> partitions) {}
+      String memberId, String address, int nodeOrdinal, List<PartitionState> partitions) {}
 
   /** 单个分区的拓扑状态 */
   public record PartitionState(
@@ -96,8 +96,8 @@ public class ClusterTopologyEndpoint {
       String role,
       String health,
       long term,
-      int sourceId,
-      List<Integer> agentSourceIds) {
+      int resourceId,
+      List<Integer> proxiedResourceIds) {
 
     static List<PartitionState> of(final List<PartitionMemberInfo> infos) {
       final List<PartitionState> states = new ArrayList<>(infos.size());
@@ -109,10 +109,10 @@ public class ClusterTopologyEndpoint {
                 info.getRole().name(),
                 info.getHealth().name(),
                 info.getTerm(),
-                info.getSourceId(),
-                info.getAgentSourceIds() == null
+                info.getResourceId(),
+                info.getProxiedResourceIds() == null
                     ? List.of()
-                    : List.copyOf(info.getAgentSourceIds())));
+                    : List.copyOf(info.getProxiedResourceIds())));
       }
       states.sort(Comparator.comparing(PartitionState::group).thenComparingInt(PartitionState::id));
       return states;

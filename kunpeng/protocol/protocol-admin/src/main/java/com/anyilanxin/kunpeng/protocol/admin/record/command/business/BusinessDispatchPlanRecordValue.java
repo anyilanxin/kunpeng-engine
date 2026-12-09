@@ -49,5 +49,5 @@ public interface BusinessDispatchPlanRecordValue extends RecordValue {
 
   List<PartitionInfoMetaRecordValue> getMeta();
 
-  List<Integer> getTransferSourceId();
+  List<Integer> getTransferResourceId();
 }

@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.client.business.commandapi;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.eventlog.EventLog;
 import com.anyilanxin.kunpeng.scheduler.future.ActorFuture;
 import java.util.function.LongSupplier;
@@ -39,9 +39,9 @@ public interface CommandApiService {
   void onPausedResource(final int resourceId);
 
   ActorFuture<Void> registerHandlers(
-      final RaftPartitionSource partitionSource, final EventLog logStream);
+      final RaftPartitionResources partitionResources, final EventLog logStream);
 
-  ActorFuture<Void> unregisterHandlers(final RaftPartitionSource partitionSource);
+  ActorFuture<Void> unregisterHandlers(final RaftPartitionResources partitionResources);
 
   /**
    * 绑定分区 sink 最低确认位 supplier（sink 滞后背压闸门信号源，与日志压缩门槛同源）：repository 就绪后由 transition 步骤装配， 未绑定/无

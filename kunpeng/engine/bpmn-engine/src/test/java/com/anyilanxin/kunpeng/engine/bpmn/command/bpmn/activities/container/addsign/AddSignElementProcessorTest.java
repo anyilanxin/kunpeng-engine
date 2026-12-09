@@ -100,8 +100,8 @@ class AddSignElementProcessorTest {
     when(behavior.batchBehavior()).thenReturn(batchBehavior);
     when(writer.behavior()).thenReturn(behavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.getSourceId()).thenReturn(0);
-    when(writer.nextCurrentSourceKey(PROCESS_INSTANCE_ID)).thenReturn(11L, 12L, 13L);
+    when(writer.getResourceId()).thenReturn(0);
+    when(writer.nextResourceKey(PROCESS_INSTANCE_ID)).thenReturn(11L, 12L, 13L);
 
     anchorTask =
         new UserTaskRecord()

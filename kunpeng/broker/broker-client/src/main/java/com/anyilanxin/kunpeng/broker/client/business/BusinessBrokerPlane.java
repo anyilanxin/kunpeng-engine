@@ -95,10 +95,10 @@ public class BusinessBrokerPlane implements BrokerPlane {
       if (key == -1) {
         throw new BrokerException(10, "Invalid key or no target partition specified");
       }
-      final int sourceId = Protocol.decodeResourceId(key);
-      final PartitionId partition = topologyService.getPartitionBySourceId(sourceId);
+      final int resourceId = Protocol.decodeResourceId(key);
+      final PartitionId partition = topologyService.getPartitionByResourceId(resourceId);
       if (partition == null) {
-        throw new BrokerException(10, "No partition found for source " + sourceId);
+        throw new BrokerException(10, "No partition found for source " + resourceId);
       }
       return partitionDestination(partition);
     }

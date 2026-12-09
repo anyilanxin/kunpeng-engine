@@ -87,7 +87,7 @@ public final class RocksdbPartitionTransitionStep
               context.setRocksdb(db);
               context.setRepositoryFactory(
                   new RocksdbAdminRepositoryFactory(
-                      db, context.getPartitionSource(), context.getMeterRegistry()));
+                      db, context.getPartitionResources(), context.getMeterRegistry()));
               transitionFuture.complete(null);
             }
           });

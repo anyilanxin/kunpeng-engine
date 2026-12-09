@@ -79,7 +79,7 @@ public class BpmnJobDeliveryBehavior {
     // 激活租期来源=流注册声明的处理超时（与上游语义一致）：丢失推送最迟在该租期内被到期扫描回收回 READY
     final long deadline = clock.millis() + stream.get().timeoutMillis();
     final JobBatchRecord jobBatchRecord = new JobBatchRecord();
-    jobBatchRecord.setBatchJobId(writer.nextCurrentSourceKey(jobKey));
+    jobBatchRecord.setBatchJobId(writer.nextResourceKey(jobKey));
     jobBatchRecord.setJobType(jobType);
     jobBatchRecord.setMaxJobsActivate(1);
     // 消费归属：推送目标（聚合数组下标）选定的 worker 随事件落 lockOwner——记住谁消费的

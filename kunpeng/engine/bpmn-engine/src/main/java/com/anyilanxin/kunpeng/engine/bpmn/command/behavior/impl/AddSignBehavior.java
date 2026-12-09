@@ -130,7 +130,7 @@ public class AddSignBehavior {
       final long requestId) {
     final ActivityInstanceRecord group = anchorActivity.copy();
     group
-        .setActivityInstanceId(writer.nextCurrentSourceKey(anchorActivity.getProcessInstanceId()))
+        .setActivityInstanceId(writer.nextResourceKey(anchorActivity.getProcessInstanceId()))
         .setParentActivityInstanceId(anchorActivity.getActivityInstanceId())
         .setFeedBackParentActivityInstanceId(anchorActivity.getActivityInstanceId())
         .setStartActivityInstanceId(anchorActivity.getActivityInstanceId())
@@ -275,7 +275,7 @@ public class AddSignBehavior {
     final UserTaskRecord signTask = new UserTaskRecord();
     signTask.wrap(groupSnapshot);
     signTask
-        .setTaskId(writer.nextCurrentSourceKey(groupSnapshot.getProcessInstanceId()))
+        .setTaskId(writer.nextResourceKey(groupSnapshot.getProcessInstanceId()))
         .setTaskDefinitionKey(groupSnapshot.getActivityDefinitionKey())
         .setTaskDefinitionName(payload.taskName)
         .setAssignee(payload.assignees.get(index))

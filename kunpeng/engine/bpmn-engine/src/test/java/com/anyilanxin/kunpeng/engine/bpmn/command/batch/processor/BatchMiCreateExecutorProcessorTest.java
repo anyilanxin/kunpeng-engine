@@ -86,7 +86,7 @@ class BatchMiCreateExecutorProcessorTest {
     when(behavior.multiInstanceBehavior()).thenReturn(multiInstanceBehavior);
     when(writer.behavior()).thenReturn(behavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.nextCurrentSourceKey(PROCESS_INSTANCE_ID)).thenReturn(101L, 102L, 103L);
+    when(writer.nextResourceKey(PROCESS_INSTANCE_ID)).thenReturn(101L, 102L, 103L);
 
     instanceRecord =
         new ActivityInstanceRecord()

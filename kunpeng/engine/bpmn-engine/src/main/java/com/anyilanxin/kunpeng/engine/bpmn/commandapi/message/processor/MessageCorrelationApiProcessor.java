@@ -41,7 +41,7 @@ public class MessageCorrelationApiProcessor
   final LogEventWriter writer;
   private final BpmnTransformer bpmnTransformer;
   private final ImmutableKeyGeneratorRepository keyGenerator;
-  private final int sourceId;
+  private final int resourceId;
   private final MessageDistributeCorrelateRecord correlateRecord;
 
   public MessageCorrelationApiProcessor(final LogEventWriter writer) {
@@ -50,7 +50,7 @@ public class MessageCorrelationApiProcessor
     final ImmutableBusinessRepository repository = writer.getRepository();
     keyGenerator = writer.getRepository().keyGeneratorRepository();
     bpmnTransformer = writer.getBpmnTransformer();
-    sourceId = writer.getSourceId();
+    resourceId = writer.getResourceId();
     correlateRecord = new MessageDistributeCorrelateRecord();
   }
 
@@ -61,7 +61,7 @@ public class MessageCorrelationApiProcessor
 
     correlateRecord
         .setCorrelationKey(value.getCorrelationKeyBuffer())
-        .setDistributeMessageSubscriptionId(writer.nextCurrentSourceKey())
+        .setDistributeMessageSubscriptionId(writer.nextResourceKey())
         .setMessageName(value.getMessageNameBuffer())
         .setVariables(value.getVariablesBuffer())
         .setTenantId(value.getTenantIdBuffer());

@@ -92,7 +92,7 @@ class BpmnUserTaskCreatingProcessorTest {
     when(behavior.incidentBehavior()).thenReturn(incidentBehavior);
     when(writer.behavior()).thenReturn(behavior);
     when(writer.millis()).thenReturn(1L);
-    when(writer.nextCurrentSourceKey(TASK_ID)).thenReturn(INCIDENT_ID);
+    when(writer.nextResourceKey(TASK_ID)).thenReturn(INCIDENT_ID);
 
     element = new BpmnUserTask("task1");
     final BpmnProcess process = new BpmnProcess("p1");

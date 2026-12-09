@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.business;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.eventlog.BatchEntryReader;
 import com.anyilanxin.kunpeng.eventlog.EventLog;
@@ -54,7 +54,7 @@ public class BusinessRepositoryProcessService extends Actor implements RecordAva
   private MutableKeyGeneratorRepository repositoryKey;
   private final RecordMetadata metadata = new RecordMetadata();
   private RepositoryTransaction currentTransaction;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final PartitionId partitionId;
   private final BusinessRepositoryAppliers applier;
   private final BusinessRepository repository;
@@ -65,7 +65,7 @@ public class BusinessRepositoryProcessService extends Actor implements RecordAva
   public BusinessRepositoryProcessService(
       final EventLog logStream,
       final BusinessRepository repository,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final MeterRegistry meterRegistry) {
     this.meterRegistry = meterRegistry;
     applier = repository.getAppliers();
@@ -73,8 +73,8 @@ public class BusinessRepositoryProcessService extends Actor implements RecordAva
     this.logStream = logStream;
     this.repository = repository;
     context = repository.getContext();
-    this.partitionSource = partitionSource;
-    partitionId = partitionSource.getPartitionId();
+    this.partitionResources = partitionResources;
+    partitionId = partitionResources.getPartitionId();
   }
 
   @Override

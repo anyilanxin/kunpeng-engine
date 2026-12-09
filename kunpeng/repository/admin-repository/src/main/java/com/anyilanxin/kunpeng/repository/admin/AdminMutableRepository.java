@@ -20,11 +20,12 @@ import com.anyilanxin.kunpeng.repository.admin.modules.admin.MutableAdminReposit
 import com.anyilanxin.kunpeng.repository.admin.modules.business.MutableBusinessRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.delayed.MutableDelayedRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.MutableKeyRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.node.MutableNodeOrdinalRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.MutablePartitionResourceRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.MutablePositionRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.MutableSourceRepository;
 
 /**
- * 管理面可写仓储接口：source 等模块的写入能力聚合。
+ * 管理面可写仓储接口：node/partition 等模块的写入能力聚合。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -41,5 +42,7 @@ public interface AdminMutableRepository {
 
   MutablePositionRepository positionRepository();
 
-  MutableSourceRepository sourceRepository();
+  MutableNodeOrdinalRepository nodeOrdinalRepository();
+
+  MutablePartitionResourceRepository partitionResourceRepository();
 }

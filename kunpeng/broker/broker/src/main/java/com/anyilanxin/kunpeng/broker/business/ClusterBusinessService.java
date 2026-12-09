@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.business;
 
-import static com.anyilanxin.kunpeng.cluster.config.BusinessSourceMetaUtils.*;
+import static com.anyilanxin.kunpeng.cluster.config.BusinessResourceMetaUtils.*;
 import static com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize.decode;
 import static com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType.getTopic;
 
@@ -58,6 +58,10 @@ import com.anyilanxin.kunpeng.engine.bpmn.EngineProcessService;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.*;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionFreezeRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionResumeRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionType;
@@ -319,19 +323,19 @@ public class ClusterBusinessService extends Actor
         actor);
     messagingService.registerHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.LEAVE_SOURCE_TRANSFER),
-        this::handleLeaveSourceTransfer,
+        this::handleLeaveResourceTransfer,
         actor);
     messagingService.registerHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.LEAVE_SOURCE_DATA_TRANSFER),
-        this::handleLeaveDataSourceTransfer,
+        this::handleLeaveResourceDataTransfer,
         actor);
     messagingService.registerHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.BOOTSTRAP_SOURCE_TRANSFER),
-        this::handleBootstrapSourceTransfer,
+        this::handleBootstrapResourceTransfer,
         actor);
     messagingService.registerHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.BOOTSTRAP_SOURCE_DATA_TRANSFER),
-        this::handleBootstrapDataSourceTransfer,
+        this::handleBootstrapResourceDataTransfer,
         actor);
     messagingService.registerHandler(
         getTopic(PartitionType.BUSINESS, PartitionExecutionType.FREEZE), this::handleFreeze, actor);
@@ -425,7 +429,7 @@ public class ClusterBusinessService extends Actor
                         dispatchFailed(throwable);
                       } else {
                         final RaftPartition raftPartition = bootstrapping.raftPartition();
-                        addSourceInfo(record.getSourceId(), raftPartition);
+                        addResourceInfo(record.getResourceId(), raftPartition);
                         dispatchComplete(targetMetadata);
                       }
                     });
@@ -574,15 +578,15 @@ public class ClusterBusinessService extends Actor
         });
   }
 
-  private void handleBootstrapSourceTransfer(final Address address, final byte[] bytes) {
-    final PartitionBootstrapSourceTransferRecord record =
+  private void handleBootstrapResourceTransfer(final Address address, final byte[] bytes) {
+    final PartitionBootstrapResourceTransferRecord record =
         decodeBytes(bytes, PartitionExecutionType.BOOTSTRAP_SOURCE_TRANSFER);
     actor.submit(
         () -> {
           final BusinessPartitionService businessPartitionService =
               raftPartitionMap.get(record.getPartitionId());
           final RaftPartition raftPartition = businessPartitionService.raftPartition();
-          // 拆分安装已确认（明细序保证 DATA_TRANSFER 先于本明细）：删除 donor 被移走数据（幂等），再移除来源台账
+          // 拆分安装已确认（明细序保证 DATA_TRANSFER 先于本明细）：删除 donor 被移走数据（幂等），再移除资源台账
           final PartitionTransition<BusinessTransitionContent> transition =
               businessPartitionService.context().getPartitionTransition();
           if (transition == null || transition.content() == null) {
@@ -597,8 +601,8 @@ public class ClusterBusinessService extends Actor
               .content()
               .getRepositoryFactory()
               .create()
-              .removeResourceData(record.getSourceId());
-          removeAgentSourceIds(Set.of(record.getSourceId()), raftPartition);
+              .removeResourceData(record.getResourceId());
+          removeProxiedResources(Set.of(record.getResourceId()), raftPartition);
           final ClusterRaftConfiguration raftConfiguration =
               clusterMetaStore.getRaftConfiguration();
           raftConfiguration.setVersion(raftConfiguration.getVersion() + 1);
@@ -611,8 +615,8 @@ public class ClusterBusinessService extends Actor
    * 扩容资源拆分数据转移（拉模式）：新分区按资源 id 从捐赠分区拉取拆分镜像并合并安装（donor 侧拍摄按 resourceId 过滤，见
    * BusinessRaftSnapshotProvider#takeMergeSnapshot）；在飞守卫防看门狗重发重入。
    */
-  private void handleBootstrapDataSourceTransfer(final Address address, final byte[] bytes) {
-    final PartitionBootstrapSourceDataTransferRecord record =
+  private void handleBootstrapResourceDataTransfer(final Address address, final byte[] bytes) {
+    final PartitionBootstrapResourceDataTransferRecord record =
         decodeBytes(bytes, PartitionExecutionType.BOOTSTRAP_SOURCE_DATA_TRANSFER);
     actor.submit(
         () -> {
@@ -648,7 +652,7 @@ public class ClusterBusinessService extends Actor
                   sourceMember,
                   Map.of(
                       BusinessRaftSnapshotProvider.RESOURCE_ID_PARAMETER,
-                      String.valueOf(record.getSourceId())))
+                      String.valueOf(record.getResourceId())))
               .whenComplete(
                   (unused, error) ->
                       actor.submit(
@@ -668,15 +672,15 @@ public class ClusterBusinessService extends Actor
   }
 
   /** 配置资源转移调度 */
-  private void handleLeaveSourceTransfer(final Address address, final byte[] bytes) {
-    final PartitionLeaveSourceTransferRecord record =
+  private void handleLeaveResourceTransfer(final Address address, final byte[] bytes) {
+    final PartitionLeaveResourceTransferRecord record =
         decodeBytes(bytes, PartitionExecutionType.LEAVE_SOURCE_TRANSFER);
     actor.submit(
         () -> {
           final BusinessPartitionService businessPartitionService =
               raftPartitionMap.get(record.getPartitionId());
           final RaftPartition raftPartition = businessPartitionService.raftPartition();
-          mergeSourceInfo(record.getAgentSourceIds(), raftPartition);
+          mergeProxiedResources(record.getProxiedResourceIds(), raftPartition);
           final ClusterRaftConfiguration raftConfiguration =
               clusterMetaStore.getRaftConfiguration();
           raftConfiguration.setVersion(raftConfiguration.getVersion() + 1);
@@ -789,8 +793,8 @@ public class ClusterBusinessService extends Actor
   }
 
   /** 数据合并调度（在飞守卫：看门狗重发不重入，回 IN_PROGRESS 续期） */
-  private void handleLeaveDataSourceTransfer(final Address address, final byte[] bytes) {
-    final PartitionLeaveSourceDataTransferRecord record =
+  private void handleLeaveResourceDataTransfer(final Address address, final byte[] bytes) {
+    final PartitionLeaveResourceDataTransferRecord record =
         decodeBytes(bytes, PartitionExecutionType.LEAVE_SOURCE_DATA_TRANSFER);
     actor.submit(
         () -> {
@@ -926,10 +930,10 @@ public class ClusterBusinessService extends Actor
           case LEAVE -> handleLeave(null, bytes);
           case STOP -> handleStop(null, bytes);
           case CONFIG_CHANGE -> handleConfigChange(null, bytes);
-          case LEAVE_SOURCE_TRANSFER -> handleLeaveSourceTransfer(null, bytes);
-          case LEAVE_SOURCE_DATA_TRANSFER -> handleLeaveDataSourceTransfer(null, bytes);
-          case BOOTSTRAP_SOURCE_TRANSFER -> handleBootstrapSourceTransfer(null, bytes);
-          case BOOTSTRAP_SOURCE_DATA_TRANSFER -> handleBootstrapDataSourceTransfer(null, bytes);
+          case LEAVE_SOURCE_TRANSFER -> handleLeaveResourceTransfer(null, bytes);
+          case LEAVE_SOURCE_DATA_TRANSFER -> handleLeaveResourceDataTransfer(null, bytes);
+          case BOOTSTRAP_SOURCE_TRANSFER -> handleBootstrapResourceTransfer(null, bytes);
+          case BOOTSTRAP_SOURCE_DATA_TRANSFER -> handleBootstrapResourceDataTransfer(null, bytes);
           case FREEZE -> handleFreeze(null, bytes);
           case RESUME -> handleResume(null, bytes);
         }

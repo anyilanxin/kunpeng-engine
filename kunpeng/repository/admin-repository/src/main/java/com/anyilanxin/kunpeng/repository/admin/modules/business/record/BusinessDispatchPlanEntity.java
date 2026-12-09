@@ -60,7 +60,7 @@ public class BusinessDispatchPlanEntity extends UnpackedObject implements StoreV
       new IntegerProperty(11, "OLD_REPLICATION_FACTOR", 0);
   private final ArrayProperty<PartitionInfoMetaRecord> oldMetaProp =
       new ArrayProperty<>(12, "OLD_META", PartitionInfoMetaRecord::new);
-  private final ArrayProperty<IntegerValue> transferSourceIdProp =
+  private final ArrayProperty<IntegerValue> transferResourceIdProp =
       new ArrayProperty<>(13, "TRANSFER_SOURCE_ID", IntegerValue::new);
 
   public BusinessDispatchPlanEntity() {
@@ -77,7 +77,7 @@ public class BusinessDispatchPlanEntity extends UnpackedObject implements StoreV
       .declareProperty(oldPartitionsCountProp)
       .declareProperty(oldReplicationFactorProp)
       .declareProperty(oldMetaProp)
-      .declareProperty(transferSourceIdProp);
+      .declareProperty(transferResourceIdProp);
     // formatting:on
   }
 
@@ -92,7 +92,7 @@ public class BusinessDispatchPlanEntity extends UnpackedObject implements StoreV
         .setExpectReplicationFactor(record.getExpectReplicationFactor())
         .setOldPartitionsCount(record.getOldPartitionsCount())
         .setOldReplicationFactor(record.getOldReplicationFactor())
-        .setTransferSourceId(record.getTransferSourceId());
+        .setTransferResourceId(record.getTransferResourceId());
     for (final PartitionInfoMetaRecord meta : record.meta()) {
       final UnsafeBuffer buffer = new UnsafeBuffer(new byte[meta.getLength()]);
       meta.write(buffer, 0);
@@ -119,7 +119,7 @@ public class BusinessDispatchPlanEntity extends UnpackedObject implements StoreV
         .setOldReplicationFactor(getOldReplicationFactor())
         .setMeta(getMeta())
         .setOldMeta(getOldMeta())
-        .setTransferSourceId(getTransferSourceId());
+        .setTransferResourceId(getTransferResourceId());
     return record;
   }
 
@@ -231,19 +231,19 @@ public class BusinessDispatchPlanEntity extends UnpackedObject implements StoreV
     return list;
   }
 
-  /** 计划中转移的来源 ID 列表 */
-  public List<Integer> getTransferSourceId() {
-    final List<Integer> list = new ArrayList<>(transferSourceIdProp.size());
-    for (final IntegerValue sourceId : transferSourceIdProp) {
-      list.add(sourceId.getValue());
+  /** 计划中转移的资源标识符列表 */
+  public List<Integer> getTransferResourceId() {
+    final List<Integer> list = new ArrayList<>(transferResourceIdProp.size());
+    for (final IntegerValue resourceId : transferResourceIdProp) {
+      list.add(resourceId.getValue());
     }
     return list;
   }
 
-  public BusinessDispatchPlanEntity setTransferSourceId(final List<Integer> transferSourceIds) {
-    if (transferSourceIds != null) {
-      for (final Integer sourceId : transferSourceIds) {
-        transferSourceIdProp.add().setValue(sourceId);
+  public BusinessDispatchPlanEntity setTransferResourceId(final List<Integer> transferResourceIds) {
+    if (transferResourceIds != null) {
+      for (final Integer resourceId : transferResourceIds) {
+        transferResourceIdProp.add().setValue(resourceId);
       }
     }
     return this;

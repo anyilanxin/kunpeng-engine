@@ -41,14 +41,14 @@ public class DistributeSerialCreateProcessor extends AbstractDistributeSerialPro
   @Override
   public void processRecord(final BusinessLogRecord<DistributeSerialRecord> record) {
     final DistributeSerialRecord value = record.getValue();
-    value.setDistributeId(writer.nextCurrentSourceKey());
+    value.setDistributeId(writer.nextResourceKey());
     value.setStartTime(writer.millis());
     final int partitionId = writer.getPartitionId();
     final IntHashSet activityPartitionIds = writer.getActivityPartitionIds();
     final List<Integer> distributeIndexSet =
         new ArrayList<>(activityPartitionIds.stream().toList());
     distributeIndexSet.remove(partitionId);
-    value.setDistributeSourceId(distributeIndexSet);
+    value.setDistributeResourceId(distributeIndexSet);
     writer.addEvent(
         value.getDistributeId(),
         DistributeSerialLifeCycle.CREATE_DISTRIBUTED,

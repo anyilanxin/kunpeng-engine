@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.repository.admin;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
 import com.anyilanxin.kunpeng.kvstore.TransactionContext;
 import com.anyilanxin.kunpeng.repository.admin.modules.admin.AdminRepository;
@@ -27,10 +27,12 @@ import com.anyilanxin.kunpeng.repository.admin.modules.delayed.DelayedRepository
 import com.anyilanxin.kunpeng.repository.admin.modules.delayed.MutableDelayedRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.KeyRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.MutableKeyRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.node.MutableNodeOrdinalRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.node.NodeOrdinalRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.MutablePartitionResourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.PartitionResourceRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.MutablePositionRepository;
 import com.anyilanxin.kunpeng.repository.admin.modules.position.PositionRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.MutableSourceRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.SourceRepository;
 import io.micrometer.core.instrument.MeterRegistry;
 
 /**
@@ -47,30 +49,32 @@ final class RocksdbAdminRepository
   private final MutableKeyRepository repositoryKey;
   private final MutablePositionRepository repositoryPosition;
   private final MutableDelayedRepository repositoryDelayed;
-  private final MutableSourceRepository repositorySource;
+  private final MutableNodeOrdinalRepository repositoryNodeOrdinal;
+  private final MutablePartitionResourceRepository repositoryPartitionResource;
   private final AdminRepositoryAppliers appliers;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
 
   public RocksdbAdminRepository(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final KvStore<AdminRepositoryColumnFamilies> db,
       final MeterRegistry meterRegistry) {
-    this(partitionSource, db, db.createTransactionContext(), meterRegistry);
+    this(partitionResources, db, db.createTransactionContext(), meterRegistry);
   }
 
   public RocksdbAdminRepository(
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final KvStore<AdminRepositoryColumnFamilies> db,
       final TransactionContext transaction,
       final MeterRegistry meterRegistry) {
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.transaction = transaction;
     repositoryAdmin = new AdminRepository(db, transaction);
     repositoryBusiness = new BusinessRepository(db, transaction);
     repositoryKey = new KeyRepository(db, transaction);
     repositoryPosition = new PositionRepository(db, transaction);
     repositoryDelayed = new DelayedRepository(db, transaction);
-    repositorySource = new SourceRepository(db, transaction);
+    repositoryNodeOrdinal = new NodeOrdinalRepository(db, transaction);
+    repositoryPartitionResource = new PartitionResourceRepository(db, transaction);
     appliers = new RocksdbAdminRepositoryApplierAdmin(this);
   }
 
@@ -110,7 +114,12 @@ final class RocksdbAdminRepository
   }
 
   @Override
-  public MutableSourceRepository sourceRepository() {
-    return repositorySource;
+  public MutableNodeOrdinalRepository nodeOrdinalRepository() {
+    return repositoryNodeOrdinal;
+  }
+
+  @Override
+  public MutablePartitionResourceRepository partitionResourceRepository() {
+    return repositoryPartitionResource;
   }
 }

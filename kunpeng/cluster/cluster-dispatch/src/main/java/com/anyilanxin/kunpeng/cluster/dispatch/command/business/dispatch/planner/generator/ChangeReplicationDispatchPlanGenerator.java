@@ -24,7 +24,7 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.Busine
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionInfoMetaRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.repository.admin.modules.key.ImmutableKeyRepository;
-import com.anyilanxin.kunpeng.repository.admin.modules.source.ImmutableSourceRepository;
+import com.anyilanxin.kunpeng.repository.admin.modules.partition.ImmutablePartitionResourceRepository;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -45,8 +45,8 @@ public class ChangeReplicationDispatchPlanGenerator extends AbstractDispatchPlan
   public ChangeReplicationDispatchPlanGenerator(
       final ImmutableKeyRepository repositoryKey,
       final ClusterTopologyService clusterTopologyService,
-      final ImmutableSourceRepository repositorySource) {
-    super(repositoryKey, clusterTopologyService, repositorySource);
+      final ImmutablePartitionResourceRepository partitionResourceRepository) {
+    super(repositoryKey, clusterTopologyService, partitionResourceRepository);
   }
 
   @Override

@@ -59,5 +59,5 @@ public interface InterPartitionCommandSender {
       final Long operationReference,
       final UnifiedRecordValue command);
 
-  Set<Integer> getActivitySourceIds();
+  Set<Integer> getActivityResourceIds();
 }

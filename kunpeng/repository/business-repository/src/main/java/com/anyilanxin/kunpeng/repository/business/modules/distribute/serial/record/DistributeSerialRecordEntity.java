@@ -60,9 +60,9 @@ public class DistributeSerialRecordEntity extends UnpackedObject implements Stor
       new ObjectProperty<>(8, "DISTRIBUTE_RECORD", new UnifiedRecordValue(10));
   private final EnumProperty<ValueType> distributeRecordValueTypeProp =
       new EnumProperty<>(9, "DISTRIBUTE_RECORD_VALUE_TYPE", ValueType.class, ValueType.UNKNOW);
-  private final ArrayProperty<IntegerValue> distributeSourceIdProp =
+  private final ArrayProperty<IntegerValue> distributeResourceIdProp =
       new ArrayProperty<>(10, "DISTRIBUTE_SOURCE_ID", IntegerValue::new);
-  private final IntegerProperty currentDistributeSourceIdProp =
+  private final IntegerProperty currentDistributeResourceIdProp =
       new IntegerProperty(11, "CURRENT_DISTRIBUTE_SOURCE_ID", -1);
   private final ShortProperty distributeRecordLifeCycleProp =
       new ShortProperty(12, "DISTRIBUTE_RECORD_LIFE_CYCLE", (short) -1);
@@ -89,8 +89,8 @@ public class DistributeSerialRecordEntity extends UnpackedObject implements Stor
         .declareProperty(distributeRecordIdProp)
         .declareProperty(distributeRecordProp)
         .declareProperty(distributeRecordValueTypeProp)
-        .declareProperty(distributeSourceIdProp)
-        .declareProperty(currentDistributeSourceIdProp)
+        .declareProperty(distributeResourceIdProp)
+        .declareProperty(currentDistributeResourceIdProp)
         .declareProperty(distributeRecordLifeCycleProp)
         .declareProperty(needDistributeAckConfirmProp)
         .declareProperty(distributeRecordAckConfirmLifeCycleProp)
@@ -108,8 +108,8 @@ public class DistributeSerialRecordEntity extends UnpackedObject implements Stor
         .setDistributeRecordId(record.getDistributeRecordId())
         .setDistributeRecord(record.getDistributeRecord())
         .setDistributeRecordValueType(record.getDistributeRecordValueType())
-        .setDistributeSourceId(record.getDistributeSourceId())
-        .setCurrentDistributeSourceId(record.getCurrentDistributeSourceId())
+        .setDistributeResourceId(record.getDistributeResourceId())
+        .setCurrentDistributeResourceId(record.getCurrentDistributeResourceId())
         .setDistributeRecordLifeCycle(record.getDistributeRecordLifeCycle())
         .setNeedDistributeAckConfirm(record.needDistributeAckConfirm())
         .setDistributeRecordAckConfirmLifeCycle(record.getDistributeRecordAckConfirmLifeCycle())
@@ -130,8 +130,8 @@ public class DistributeSerialRecordEntity extends UnpackedObject implements Stor
         .setDistributeRecordId(getDistributeRecordId())
         .setDistributeRecord(getDistributeRecord())
         .setDistributeRecordValueType(getDistributeRecordValueType())
-        .setDistributeSourceId(getDistributeSourceId())
-        .setCurrentDistributeSourceId(getCurrentDistributeSourceId())
+        .setDistributeResourceId(getDistributeResourceId())
+        .setCurrentDistributeResourceId(getCurrentDistributeResourceId())
         .setDistributeRecordLifeCycle(getDistributeRecordLifeCycle())
         .setNeedDistributeAckConfirm(needDistributeAckConfirm())
         .setDistributeRecordAckConfirmLifeCycle(getDistributeRecordAckConfirmLifeCycle())
@@ -241,30 +241,30 @@ public class DistributeSerialRecordEntity extends UnpackedObject implements Stor
     return this;
   }
 
-  public List<Integer> getDistributeSourceId() {
-    return StreamSupport.stream(distributeSourceIdProp.spliterator(), false)
+  public List<Integer> getDistributeResourceId() {
+    return StreamSupport.stream(distributeResourceIdProp.spliterator(), false)
         .map(IntegerValue::getValue)
         .collect(Collectors.toList());
   }
 
-  public DistributeSerialRecordEntity setDistributeSourceId(
-      final List<Integer> distributeSourceIdSet) {
-    final List<Integer> sourceIdList = new ArrayList<>(distributeSourceIdSet);
-    sourceIdList.sort(Integer::compareTo);
-    distributeSourceIdProp.reset();
-    for (final Integer sourceId : sourceIdList) {
-      distributeSourceIdProp.add().setValue(sourceId);
+  public DistributeSerialRecordEntity setDistributeResourceId(
+      final List<Integer> distributeResourceIdSet) {
+    final List<Integer> resourceIdList = new ArrayList<>(distributeResourceIdSet);
+    resourceIdList.sort(Integer::compareTo);
+    distributeResourceIdProp.reset();
+    for (final Integer resourceId : resourceIdList) {
+      distributeResourceIdProp.add().setValue(resourceId);
     }
     return this;
   }
 
-  public int getCurrentDistributeSourceId() {
-    return currentDistributeSourceIdProp.getValue();
+  public int getCurrentDistributeResourceId() {
+    return currentDistributeResourceIdProp.getValue();
   }
 
-  public DistributeSerialRecordEntity setCurrentDistributeSourceId(
-      final int currentDistributeSourceId) {
-    currentDistributeSourceIdProp.setValue(currentDistributeSourceId);
+  public DistributeSerialRecordEntity setCurrentDistributeResourceId(
+      final int currentDistributeResourceId) {
+    currentDistributeResourceIdProp.setValue(currentDistributeResourceId);
     return this;
   }
 

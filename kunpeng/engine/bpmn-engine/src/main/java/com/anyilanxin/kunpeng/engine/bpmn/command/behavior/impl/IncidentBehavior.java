@@ -53,7 +53,7 @@ public class IncidentBehavior {
     incidentRecord.reset();
     incidentRecord
         .setIncidentType(IncidentType.ACTIVITY)
-        .setIncidentId(writer.nextCurrentSourceKey(activityContext.getActivityInstanceId()))
+        .setIncidentId(writer.nextResourceKey(activityContext.getActivityInstanceId()))
         .setIncidentRecordValueType(ValueType.ACTIVITY)
         .setIncidentRecordLifeCycle(lifeCycle)
         .setProcessDefinitionKey(activityContext.getProcessDefinitionKeyBuffer())
@@ -78,7 +78,7 @@ public class IncidentBehavior {
     incidentRecord.reset();
     incidentRecord
         .setIncidentType(IncidentType.PROCESS_INSTANCE)
-        .setIncidentId(writer.nextCurrentSourceKey(instanceRecord.getProcessInstanceId()))
+        .setIncidentId(writer.nextResourceKey(instanceRecord.getProcessInstanceId()))
         .setIncidentRecordValueType(ValueType.PROCESS_INSTANCE)
         .setIncidentRecordLifeCycle(lifeCycle)
         .setProcessDefinitionKey(instanceRecord.getProcessDefinitionKeyBuffer())
@@ -98,7 +98,7 @@ public class IncidentBehavior {
     incidentRecord.reset();
     incidentRecord
         .setIncidentType(IncidentType.USER_TASK)
-        .setIncidentId(writer.nextCurrentSourceKey(userTaskRecord.getTaskId()))
+        .setIncidentId(writer.nextResourceKey(userTaskRecord.getTaskId()))
         .setIncidentRecordValueType(ValueType.USER_TASK)
         .setIncidentRecordLifeCycle(lifeCycle)
         .setProcessDefinitionKey(userTaskRecord.getProcessDefinitionKeyBuffer())

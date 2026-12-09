@@ -28,7 +28,7 @@ import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.configuration.broker.rocksdb.RocksdbConfiguration;
 import com.anyilanxin.kunpeng.engine.bpmn.scheduling.TimerClock;
@@ -108,11 +108,12 @@ class EngineProcessServiceFreezeRecoveryTest {
     when(logStream.getLastCommittedPosition()).thenReturn(0L);
     when(logStream.getLastWrittenPosition()).thenReturn(0L);
     when(logStream.getFlowControl()).thenReturn(mock(LogFlowControl.class));
-    final RaftPartitionSource partitionSource = mock(RaftPartitionSource.class);
-    when(partitionSource.getPartitionId()).thenReturn(PartitionId.from("business-raft", 1));
+    final RaftPartitionResources partitionResources = mock(RaftPartitionResources.class);
+    when(partitionResources.getPartitionId()).thenReturn(PartitionId.from("business-raft", 1));
     // BeanFactory 仅部署解析使用，本测试不处理真实部署记录（null 与 dmn-engine 测试先例一致）
     final BusinessRepositoryFactory repositoryFactory =
-        new RocksdbBusinessRepositoryFactory(db, partitionSource, null, new SimpleMeterRegistry());
+        new RocksdbBusinessRepositoryFactory(
+            db, partitionResources, null, new SimpleMeterRegistry());
     repository = repositoryFactory.create();
 
     scheduler =
@@ -129,7 +130,7 @@ class EngineProcessServiceFreezeRecoveryTest {
             logStream,
             repositoryFactory,
             mock(CommandApiHandle.class),
-            partitionSource,
+            partitionResources,
             mock(InterPartitionCommandSender.class),
             new SimpleMeterRegistry(),
             TimerClock.passthrough(InstantSource.system()),

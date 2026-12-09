@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.CommandProcessorRegister;
 import com.anyilanxin.kunpeng.cluster.dispatch.commandapi.ApiCommandProcessorRegister;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
@@ -42,7 +42,7 @@ public class ClusterDispatchEngine {
   public ClusterDispatchEngine(
       final LogEventProcessors processors,
       final AdminRepository repository,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final MeterRegistry meterRegistry,
       final LogEventWriter logEventWriter,
       final ProcessingCollectSupplier collectSupplier) {

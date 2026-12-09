@@ -26,7 +26,7 @@ import com.anyilanxin.kunpeng.bpm.parse.bpmn.transformation.BpmnTransformer;
 import com.anyilanxin.kunpeng.bpm.parse.dmn.DmnFactory;
 import com.anyilanxin.kunpeng.bpm.parse.dmn.DmnValidator;
 import com.anyilanxin.kunpeng.bpm.parse.dmn.transformation.DmnTransformer;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.engine.bpmn.command.behavior.Behavior;
 import com.anyilanxin.kunpeng.engine.bpmn.command.behavior.impl.BehaviorImpl;
 import com.anyilanxin.kunpeng.engine.bpmn.command.distribute.parallel.DistributeParallelChecker;
@@ -86,7 +86,7 @@ public class LogEventWriter {
   private final BusinessRepository repository;
   private final ProcessingCollectSupplier collectSupplier;
   private final int partitionId;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final BeanFactory beanFactory;
   private final BpmnTransformer bpmnTransformer;
   private final BpmnValidator bpmnValidator;
@@ -111,13 +111,13 @@ public class LogEventWriter {
       final TimerClock clock,
       final BusinessRepository repository,
       final ProcessingCollectSupplier collectSupplier,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final int partitionId,
       final BeanFactory beanFactory,
       final InterPartitionCommandSender commandSender,
       final JobDeliveryPort deliveryPort,
       final MeterRegistry meterRegistry) {
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.repository = repository;
     this.deliveryPort = deliveryPort;
     this.meterRegistry = meterRegistry;
@@ -361,8 +361,8 @@ public class LogEventWriter {
     return commandSender;
   }
 
-  public int getSourceId() {
-    return partitionSource.getSource();
+  public int getResourceId() {
+    return partitionResources.getResourceId();
   }
 
   /** 本分区编号（job 可消费广播等按分区寻址的出口使用） */
@@ -370,8 +370,8 @@ public class LogEventWriter {
     return partitionId;
   }
 
-  public IntHashSet getAgentSourceId() {
-    return partitionSource.getAgentSources();
+  public IntHashSet getProxiedResourceIds() {
+    return partitionResources.getProxiedResourceIds();
   }
 
   public BeanFactory getBeanFactory() {
@@ -398,8 +398,8 @@ public class LogEventWriter {
     return dmnEngine;
   }
 
-  public IntHashSet getActivitySourceIds() {
-    return commandSender.getActivitySourceIds();
+  public IntHashSet getActivityResourceIds() {
+    return commandSender.getActivityResourceIds();
   }
 
   public IntHashSet getActivityPartitionIds() {
@@ -414,18 +414,18 @@ public class LogEventWriter {
     return keyGenerator.nextKey(resourceId);
   }
 
-  public long nextCurrentSourceKey() {
-    return keyGenerator.nextKey(getSourceId());
+  public long nextResourceKey() {
+    return keyGenerator.nextKey(getResourceId());
   }
 
   public boolean isLeaderPartition() {
     return isLeaderPartition;
   }
 
-  public long nextCurrentSourceKey(final long key) {
+  public long nextResourceKey(final long key) {
     final int resourceId = Protocol.decodeResourceId(key);
     if (resourceId == 1) {
-      return keyGenerator.nextKey(getSourceId());
+      return keyGenerator.nextKey(getResourceId());
     } else {
       return keyGenerator.nextKey(resourceId);
     }

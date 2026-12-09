@@ -172,7 +172,7 @@ class DefaultClusterTopologyServiceTest {
     entry.groupName = PARTITION.group();
     entry.role = com.anyilanxin.kunpeng.protocol.common.member.PartitionRole.LEADER;
     entry.term = 2L;
-    entry.sourceId = -1;
+    entry.resourceId = -1;
     localBroker.addPartition(entry);
     localBroker.writeIntoProperties(localMember.properties());
 
@@ -234,7 +234,7 @@ class DefaultClusterTopologyServiceTest {
     entry.role = com.anyilanxin.kunpeng.protocol.common.member.PartitionRole.valueOf(role.name());
     entry.health = com.anyilanxin.kunpeng.protocol.common.member.PartitionHealth.UNHEALTHY;
     entry.term = term;
-    entry.sourceId = -1;
+    entry.resourceId = -1;
     brokerInfo.addPartition(entry);
     if (businessPort > 0) {
       brokerInfo.addPort(CommPortType.BUSINESS, businessPort);

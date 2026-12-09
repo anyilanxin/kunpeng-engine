@@ -42,7 +42,7 @@ public class DistributeParallelCreateProcessor extends AbstractDistributeParalle
   @Override
   public void processRecord(final BusinessLogRecord<DistributeParallelRecord> record) {
     final DistributeParallelRecord value = record.getValue();
-    value.setDistributeId(writer.nextCurrentSourceKey());
+    value.setDistributeId(writer.nextResourceKey());
     value.setStartTime(writer.millis());
     final int partitionId = writer.getPartitionId();
     final IntHashSet activityPartitionIds = writer.getActivityPartitionIds();

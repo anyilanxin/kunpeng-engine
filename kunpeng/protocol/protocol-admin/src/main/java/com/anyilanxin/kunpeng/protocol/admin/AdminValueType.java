@@ -36,10 +36,10 @@ public enum AdminValueType {
 
   DELAYED((short) 8),
 
-  NODE_SOURCE_META((short) 9),
-  NODE_SOURCE((short) 10),
-  PARTITION_SOURCE_META((short) 11),
-  PARTITION_SOURCE((short) 12),
+  NODE_ORDINAL_META((short) 9),
+  NODE_ORDINAL((short) 10),
+  PARTITION_RESOURCE_META((short) 11),
+  PARTITION_RESOURCE((short) 12),
   ;
 
   private final short value;

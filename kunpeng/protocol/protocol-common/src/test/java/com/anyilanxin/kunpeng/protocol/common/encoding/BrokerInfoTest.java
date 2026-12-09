@@ -44,10 +44,10 @@ class BrokerInfoTest {
     leader.role = PartitionRole.LEADER;
     leader.health = PartitionHealth.HEALTHY;
     leader.term = 3L;
-    leader.sourceId = 7;
+    leader.resourceId = 7;
     leader.frozen = true;
-    leader.agentSourceIds.add(11);
-    leader.agentSourceIds.add(12);
+    leader.proxiedResourceIds.add(11);
+    leader.proxiedResourceIds.add(12);
     info.addPartition(leader);
 
     final BrokerInfo.PartitionEntry follower = new BrokerInfo.PartitionEntry();
@@ -56,7 +56,7 @@ class BrokerInfoTest {
     follower.role = PartitionRole.FOLLOWER;
     follower.health = PartitionHealth.UNHEALTHY;
     follower.term = 5L;
-    follower.sourceId = -1;
+    follower.resourceId = -1;
     info.addPartition(follower);
 
     final Properties properties = new Properties();
@@ -74,9 +74,9 @@ class BrokerInfoTest {
     assertEquals(PartitionRole.LEADER, decodedLeader.role);
     assertEquals(PartitionHealth.HEALTHY, decodedLeader.health);
     assertEquals(3L, decodedLeader.term);
-    assertEquals(7, decodedLeader.sourceId);
+    assertEquals(7, decodedLeader.resourceId);
     assertTrue(decodedLeader.frozen, "冻结通告（数据手术）应随实体往返保留");
-    assertEquals(2, decodedLeader.agentSourceIds.size());
+    assertEquals(2, decodedLeader.proxiedResourceIds.size());
 
     final BrokerInfo.PartitionEntry decodedFollower = decoded.getPartitions().get(1);
     assertEquals(PartitionRole.FOLLOWER, decodedFollower.role);

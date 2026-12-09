@@ -38,7 +38,7 @@ public class CommandApiServiceTransitionStep implements TransitionStep<BusinessT
       return null;
     }
     return commandApiService.registerHandlers(
-        context.getRaftPartitionSource(), context.getEventLog());
+        context.getRaftPartitionResources(), context.getEventLog());
   }
 
   @Override
@@ -58,7 +58,7 @@ public class CommandApiServiceTransitionStep implements TransitionStep<BusinessT
     if (commandApiService == null) {
       return null;
     }
-    return commandApiService.unregisterHandlers(context.getRaftPartitionSource());
+    return commandApiService.unregisterHandlers(context.getRaftPartitionResources());
   }
 
   @Override

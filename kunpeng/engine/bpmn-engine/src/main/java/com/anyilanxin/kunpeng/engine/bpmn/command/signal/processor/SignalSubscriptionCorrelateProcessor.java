@@ -221,7 +221,7 @@ public class SignalSubscriptionCorrelateProcessor
   private void processSignal(final SignalSubscriptionRecord value, final long requestId) {
     final SignalSubscriptionType signalType = value.getSignalType();
     if (signalType == SignalSubscriptionType.PROCESS_START_EVENT) {
-      final long processInstanceId = writer.nextCurrentSourceKey();
+      final long processInstanceId = writer.nextResourceKey();
       final ProcessInstanceRecord instanceRecord =
           new ProcessInstanceRecord()
               .setProcessInstanceId(processInstanceId)
@@ -268,7 +268,7 @@ public class SignalSubscriptionCorrelateProcessor
         newActivityInstanceRecord.setStartActivityInstanceId(
             instanceRecord.getActivityInstanceId());
         newActivityInstanceRecord.setActivityInstanceId(
-            writer.nextCurrentSourceKey(instanceRecord.getProcessInstanceId()));
+            writer.nextResourceKey(instanceRecord.getProcessInstanceId()));
         newActivityInstanceRecord.setActivityDefinitionKey(value.getActivityDefinitionKeyBuffer());
         newActivityInstanceRecord.setActivityDefinitionName(catchEvent.getName());
         newActivityInstanceRecord.setActivityDefinitionType(catchEvent.getElementType());

@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch;
 
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.config.ClusterMetaStore;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
@@ -59,7 +59,7 @@ public class LogEventWriter {
   public static final VersionInfo BROKER_VERSION = VersionInfo.parse(VersionUtil.getVersion());
   private final AdminRepository repository;
   private final ProcessingCollectSupplier collectSupplier;
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final ImmutableKeyRepository repositoryKey;
   private final MeterRegistry meterRegistry;
   private final RecordValueMapper valueMapper = DefaultRecordValueMapper.getInstance();
@@ -78,7 +78,7 @@ public class LogEventWriter {
       final TimerClock clock,
       final AdminRepository repository,
       final ProcessingCollectSupplier collectSupplier,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final MeterRegistry meterRegistry,
       final ClusterMetaStore clusterMetaStore,
       final ClusterMembershipService membershipService,
@@ -97,7 +97,7 @@ public class LogEventWriter {
     this.repositoryFactory = repositoryFactory;
     this.clock = clock;
     this.collectSupplier = collectSupplier;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
 
     initCheckerAware(repositoryFactory);
     repositoryKey = repository.keyRepository();

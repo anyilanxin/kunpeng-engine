@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.kunpeng.broker.admin;
 
-import static com.anyilanxin.kunpeng.cluster.config.BusinessSourceMetaUtils.addSourceInfo;
+import static com.anyilanxin.kunpeng.cluster.config.BusinessResourceMetaUtils.addResourceInfo;
 import static com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize.decode;
 import static com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType.getTopic;
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.ADMIN_PARTITION_SOURCE;
@@ -269,7 +269,7 @@ public class ClusterAdminService extends Actor implements ClusterAdmin, AdminExe
             (_, throwable) -> {
               if (throwable == null) {
                 final RaftPartition raftPartition = service.raftPartition();
-                addSourceInfo(ADMIN_PARTITION_SOURCE, raftPartition);
+                addResourceInfo(ADMIN_PARTITION_SOURCE, raftPartition);
                 future.complete(null);
               } else {
                 if (partitionService == service) {

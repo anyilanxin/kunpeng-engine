@@ -20,7 +20,7 @@ import static com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter.BROKER_VERS
 import static com.anyilanxin.kunpeng.protocol.common.ClusterCommonConstant.*;
 
 import com.anyilanxin.kunpeng.broker.client.admin.commandapi.AdminCommandApiHandle;
-import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionSource;
+import com.anyilanxin.kunpeng.cluster.business.step.RaftPartitionResources;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.cluster.messaging.ClusterCommunicationService;
@@ -52,10 +52,10 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.admin.AdminClus
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.admin.AdminDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionInfoMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.NodeSourceMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.NodeSourceRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceMetaRecord;
-import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.source.PartitionSourceRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.node.NodeOrdinalRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceRecord;
 import com.anyilanxin.kunpeng.protocol.admin.record.RecordType;
 import com.anyilanxin.kunpeng.protocol.admin.record.RecordValueMapper;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminClusterMetaLifeCycle;
@@ -64,10 +64,10 @@ import com.anyilanxin.kunpeng.protocol.admin.record.command.admin.AdminDispatchT
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchPlanLifeCycle;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.business.BusinessDispatchType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.delayed.DelayedLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.NodeSourceMetaLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceLifeCycle;
-import com.anyilanxin.kunpeng.protocol.admin.record.command.source.PartitionSourceMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.node.NodeOrdinalLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.node.NodeOrdinalMetaLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.partition.PartitionResourceLifeCycle;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.partition.PartitionResourceMetaLifeCycle;
 import com.anyilanxin.kunpeng.protocol.common.UnifiedRecordValue;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepository;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepositoryAppliers;
@@ -105,7 +105,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   private ImmutablePositionRepository immutableRepositoryPosition;
   private final AdminCommandApiHandle commandApiHandle;
   private final AdminRecordMetadata metadata = new AdminRecordMetadata();
-  private final RaftPartitionSource partitionSource;
+  private final RaftPartitionResources partitionResources;
   private final PartitionId partitionId;
   private ImmutableKeyRepository keyGenerator;
   private MutableKeyRepository mutableKeyGenerator;
@@ -155,7 +155,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
       final EventLog logStream,
       final AdminRepositoryFactory repositoryFactory,
       final AdminCommandApiHandle commandApiHandle,
-      final RaftPartitionSource partitionSource,
+      final RaftPartitionResources partitionResources,
       final PartitionId partitionId,
       final MeterRegistry meterRegistry,
       final TimerClock clock,
@@ -168,7 +168,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
       final ClusterCommunicationService communicationService) {
     this.communicationService = communicationService;
     this.brokerCfg = brokerCfg;
-    this.partitionSource = partitionSource;
+    this.partitionResources = partitionResources;
     this.partitionId = partitionId;
     this.clusterMetaStore = clusterMetaStore;
     this.dispatchClient = dispatchClient;
@@ -266,7 +266,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
             clock,
             repository,
             collectSupplier,
-            partitionSource,
+            partitionResources,
             meterRegistry,
             clusterMetaStore,
             membershipService,
@@ -279,7 +279,7 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
         new ClusterDispatchEngine(
             logEventProcessors,
             repository,
-            partitionSource,
+            partitionResources,
             meterRegistry,
             logEventWriter,
             collectSupplier);
@@ -584,55 +584,55 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
   private void adminInit() {
     final ClusterAdminConfiguration adminConfiguration = clusterMetaStore.getAdminConfiguration();
     if (!adminConfiguration.isInitiator()) {
-      final AdminRecordMetadata nodeSourceMetaMetadata =
+      final AdminRecordMetadata nodeOrdinalMetaMetadata =
           new AdminRecordMetadata()
               .recordType(RecordType.COMMAND)
               .recordVersion(1)
               .brokerVersion(BROKER_VERSION)
-              .valueLifeCycle(NodeSourceMetaLifeCycle.CREATING)
-              .valueType(AdminValueType.NODE_SOURCE_META);
-      final NodeSourceMetaRecord nodeSourceMetaRecord =
-          new NodeSourceMetaRecord().setVersion(1).setMaxNodeSourceId(INITIAL_NODE_SOURCE);
-      final AppendEntry nodeSourceMetaAppendEntry =
-          RecordAppendEntryFactory.of(nodeSourceMetaMetadata, nodeSourceMetaRecord);
+              .valueLifeCycle(NodeOrdinalMetaLifeCycle.CREATING)
+              .valueType(AdminValueType.NODE_ORDINAL_META);
+      final NodeOrdinalMetaRecord nodeOrdinalMetaRecord =
+          new NodeOrdinalMetaRecord().setVersion(1).setMaxNodeOrdinal(INITIAL_NODE_SOURCE);
+      final AppendEntry nodeOrdinalMetaAppendEntry =
+          RecordAppendEntryFactory.of(nodeOrdinalMetaMetadata, nodeOrdinalMetaRecord);
 
-      final AdminRecordMetadata nodeSourceMetadata =
+      final AdminRecordMetadata nodeOrdinalMetadata =
           new AdminRecordMetadata()
               .recordType(RecordType.COMMAND)
               .recordVersion(1)
               .brokerVersion(BROKER_VERSION)
-              .valueLifeCycle(NodeSourceLifeCycle.APPLYING)
-              .valueType(AdminValueType.NODE_SOURCE);
-      final NodeSourceRecord nodeSourceRecord =
-          new NodeSourceRecord().setMemberId(membershipService.getLocalMember().id().id());
-      final AppendEntry nodeSourceAppendEntry =
-          RecordAppendEntryFactory.of(nodeSourceMetadata, nodeSourceRecord);
+              .valueLifeCycle(NodeOrdinalLifeCycle.APPLYING)
+              .valueType(AdminValueType.NODE_ORDINAL);
+      final NodeOrdinalRecord nodeOrdinalRecord =
+          new NodeOrdinalRecord().setMemberId(membershipService.getLocalMember().id().id());
+      final AppendEntry nodeOrdinalAppendEntry =
+          RecordAppendEntryFactory.of(nodeOrdinalMetadata, nodeOrdinalRecord);
 
-      final AdminRecordMetadata partitionSourceMetaMetadata =
+      final AdminRecordMetadata partitionResourceMetaMetadata =
           new AdminRecordMetadata()
               .recordType(RecordType.COMMAND)
               .recordVersion(1)
               .brokerVersion(BROKER_VERSION)
-              .valueLifeCycle(PartitionSourceMetaLifeCycle.CREATING)
-              .valueType(AdminValueType.PARTITION_SOURCE_META);
-      final PartitionSourceMetaRecord partitionSourceMetaRecord =
-          new PartitionSourceMetaRecord().setMaxPartitionSourceId(INITIAL_PARTITION_SOURCE);
+              .valueLifeCycle(PartitionResourceMetaLifeCycle.CREATING)
+              .valueType(AdminValueType.PARTITION_RESOURCE_META);
+      final PartitionResourceMetaRecord partitionResourceMetaRecord =
+          new PartitionResourceMetaRecord().setMaxPartitionResourceId(INITIAL_PARTITION_SOURCE);
 
-      final AppendEntry partitionSourceMetaAppendEntry =
-          RecordAppendEntryFactory.of(partitionSourceMetaMetadata, partitionSourceMetaRecord);
+      final AppendEntry partitionResourceMetaAppendEntry =
+          RecordAppendEntryFactory.of(partitionResourceMetaMetadata, partitionResourceMetaRecord);
 
-      final AdminRecordMetadata partitionSourceMetadata =
+      final AdminRecordMetadata partitionResourceMetadata =
           new AdminRecordMetadata()
               .recordType(RecordType.COMMAND)
               .recordVersion(1)
               .brokerVersion(BROKER_VERSION)
-              .valueLifeCycle(PartitionSourceLifeCycle.APPLYING)
-              .valueType(AdminValueType.PARTITION_SOURCE);
-      final PartitionSourceRecord partitionSourceRecord =
-          new PartitionSourceRecord().setPartitionId(1).setPartitionGroup(ADMIN_RAFT_GROUP);
+              .valueLifeCycle(PartitionResourceLifeCycle.APPLYING)
+              .valueType(AdminValueType.PARTITION_RESOURCE);
+      final PartitionResourceRecord partitionResourceRecord =
+          new PartitionResourceRecord().setPartitionId(1).setPartitionGroup(ADMIN_RAFT_GROUP);
 
-      final AppendEntry partitionSourceAppendEntry =
-          RecordAppendEntryFactory.of(partitionSourceMetadata, partitionSourceRecord);
+      final AppendEntry partitionResourceAppendEntry =
+          RecordAppendEntryFactory.of(partitionResourceMetadata, partitionResourceRecord);
 
       // 初始化管理节点调度
       final ManageRaftCfg manage = brokerCfg.getManage();
@@ -695,10 +695,10 @@ public class DispatchProcessService extends Actor implements RecordAvailableList
       logStreamWriter.tryAppend(
           WriteContext.INTERNAL,
           List.of(
-              nodeSourceMetaAppendEntry,
-              nodeSourceAppendEntry,
-              partitionSourceMetaAppendEntry,
-              partitionSourceAppendEntry,
+              nodeOrdinalMetaAppendEntry,
+              nodeOrdinalAppendEntry,
+              partitionResourceMetaAppendEntry,
+              partitionResourceAppendEntry,
               adminAppendEntry,
               adminPlanAppendEntry,
               businessAppendEntry));
