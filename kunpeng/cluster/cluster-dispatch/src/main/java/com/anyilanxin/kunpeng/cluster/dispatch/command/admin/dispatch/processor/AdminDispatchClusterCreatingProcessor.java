@@ -22,6 +22,7 @@ import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.copyInto;
 import com.anyilanxin.kunpeng.cluster.cluster.ClusterMembershipService;
 import com.anyilanxin.kunpeng.cluster.cluster.MemberId;
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.admin.dispatch.AbstractAdminDispatchProcessor;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.admin.dispatch.planner.AdminDispatchPlanMaker;
@@ -92,6 +93,7 @@ public class AdminDispatchClusterCreatingProcessor extends AbstractAdminDispatch
           AdminDispatchPlanLifeCycle.PLAN_DELAYED,
           record.getRequestId(),
           value);
+      writer.announceDispatch(DispatchEventBroadcaster.ADMIN, value.getDispatchPlanId());
       delayChecker.schedule(delayedRecord.getDueDate());
       writer.adErrorResponse(record.getRequestId(), -1, "集群成员不足，管理面调度进入延迟等待，成员满足后自动生成计划");
       return;
@@ -104,6 +106,7 @@ public class AdminDispatchClusterCreatingProcessor extends AbstractAdminDispatch
         AdminDispatchPlanLifeCycle.PLAN_CREATED,
         record.getRequestId(),
         plan);
+    writer.announceDispatch(DispatchEventBroadcaster.ADMIN, plan.getDispatchPlanId());
     // 计划生成即响应：请求方拿到生成的计划与集群元数据，不再挂到客户端超时
     final AdminChangeResponseRecord response = new AdminChangeResponseRecord();
     copyInto(plan, response.getDispatchPlan());

@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.processor;
 
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.AbstractBusinessDispatchProcessor;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
@@ -78,7 +79,7 @@ public class BusinessDispatchCompleteProcessor extends AbstractBusinessDispatchP
     }
     writer.addCommand(-1, metaLifeCycle, record.getRequestId(), clusterMeta);
     value.setDispatchState(DispatchPlanState.SUCCEED);
-    writer.announceDispatch(value.getDispatchPlanId(), "COMPLETED", -1);
+    writer.announceDispatch(DispatchEventBroadcaster.BUSINESS, value.getDispatchPlanId());
     writer.addEvent(
         record.getKey(), BusinessDispatchPlanLifeCycle.COMPLETED, record.getRequestId(), value);
   }

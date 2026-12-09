@@ -24,6 +24,7 @@ All notable changes to this project are documented in this file. The format foll
 
 ### Changed
 
+- The dispatch center page is now event-driven: every dispatch plan change on either plane (business and admin) broadcasts a lightweight {plane, planId} notification across the cluster, the console pushes it over SSE, and the browser re-queries the dispatch state on receipt (events within 200ms are merged into one query). The page previously refreshed on a 15-second polling loop; a 30-second fallback poll now only covers lost notifications. Admin-plane plans previously produced no notifications at all
 - The actor dispatcher module is renamed `kunpeng/scheduler` → `kunpeng/actor/actor-runtime` (package `com.anyilanxin.kunpeng.actor.runtime`); class names are unchanged
 - The timer-scheduling framework is extracted into the new module `kunpeng/actor/actor-scheduling`, now shared by the engine and the cluster dispatch subsystem: the two previously held same-origin copies that had drifted apart, so engine-side fixes were missing on the dispatch side. Each side now keeps only its domain adapters (command metadata envelope, metrics implementation, due-date checker, main-actor wiring)
 - The cluster dispatch subsystem's scheduling metrics are renamed from the engine's `kunpeng.engine.timers.*` names (which they published without a partition tag, colliding with the engine's own series) to `kunpeng.cluster.timers.*` with a `partition` tag: `queued`, `lag`, `duration`, `dedup.size`

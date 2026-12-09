@@ -17,6 +17,7 @@
 package com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.processor;
 
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.AbstractBusinessDispatchProcessor;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
@@ -52,7 +53,7 @@ public class BusinessDispatchFailProcessor extends AbstractBusinessDispatchProce
       SurgeryCompensator.compensate(writer, dispatchPlan);
     }
     value.setDispatchState(DispatchPlanState.FAILED);
-    writer.announceDispatch(value.getDispatchPlanId(), "FAILED", -1);
+    writer.announceDispatch(DispatchEventBroadcaster.BUSINESS, value.getDispatchPlanId());
     writer.addEvent(
         value.getDispatchPlanId(),
         BusinessDispatchPlanLifeCycle.FAILED,

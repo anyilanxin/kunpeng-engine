@@ -29,6 +29,8 @@ import { shortNodeName } from '../utils/cluster';
 
 /** 执行终态（明细级）：已完结的执行不再点亮 */
 const TERMINAL_EXEC_STATES = new Set(['SUCCEED', 'FAILED']);
+/** SSE 事件合并窗口：同窗到达的调度通知合并为一次查询刷新（防 STEP 连发惊群） */
+const EVENT_MERGE_WINDOW_MS = 200;
 /** 计划终态 */
 const TERMINAL_PLAN_STATES = new Set(['SUCCEED', 'FAILED']);
 /** 执行操作类型 → 徽章色族：扩容/解冻蓝、缩减/冻结橙、资源迁移紫、配置青 */
@@ -216,7 +218,8 @@ interface NetGeo {
 
 export default function DispatchGraphPage() {
   const { t } = useTranslation();
-  const { data, error, refresh } = usePolling<DispatchVo>(() => api<DispatchVo>('/dispatch'), 15_000);
+  /* 主数据通道事件驱动：SSE 通知触发刷新；此处轮询仅作丢事件兜底（30s）+ 挂载首拉 */
+  const { data, error, refresh } = usePolling<DispatchVo>(() => api<DispatchVo>('/dispatch'), 30_000);
   const { pageRef, fillHeight } = useFillHeight();
   const [plane, setPlane] = useState<DispatchPlane>('business');
   const [metaOpen, setMetaOpen] = useState(false);
@@ -248,13 +251,22 @@ export default function DispatchGraphPage() {
     setFollow(true);
   }, [plane]);
 
-  /* 调度事件 SSE：管理分区广播的状态变化到达即刷新（慢轮询兜底） */
+  /* 调度事件 SSE（主刷新通道）：通知只作「有变动」信号，不携带渲染数据——到达即触发 /dispatch 查询刷新。
+   * 同窗事件合并 200ms（STEP 连发只查一次）；连接/重连（onopen）同样触发刷新对齐最新（服务端 replay(1)
+   * 也会立即补发最近一条信号）；丢事件由 30s 兜底轮询自愈 */
   useEffect(() => {
     const source = new EventSource('/api/v1/webapp/dispatch/events');
-    source.addEventListener('dispatch', () => {
-      void refresh();
-    });
-    return () => source.close();
+    let pending: number | undefined;
+    const scheduleRefresh = () => {
+      window.clearTimeout(pending);
+      pending = window.setTimeout(() => void refresh(), EVENT_MERGE_WINDOW_MS);
+    };
+    source.onopen = scheduleRefresh;
+    source.addEventListener('dispatch', scheduleRefresh);
+    return () => {
+      source.close();
+      window.clearTimeout(pending);
+    };
   }, [refresh]);
 
   const model = useMemo(() => buildGraphModel(data, plane), [data, plane]);

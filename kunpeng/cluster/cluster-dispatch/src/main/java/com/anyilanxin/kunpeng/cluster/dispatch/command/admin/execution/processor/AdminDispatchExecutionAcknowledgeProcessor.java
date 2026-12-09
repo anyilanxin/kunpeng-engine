@@ -17,6 +17,7 @@
 package com.anyilanxin.kunpeng.cluster.dispatch.command.admin.execution.processor;
 
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.admin.execution.AbstractAdminDispatchExecutionProcessor;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
@@ -71,6 +72,7 @@ public class AdminDispatchExecutionAcknowledgeProcessor
     if (value.getDispatchExecutionState() == DispatchExecutionState.FAILED) {
       // 成员执行失败不终止计划：注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
       LOGGER.info("\n\n----->收到管理面失败 ack，安排延迟重试<-----\n{}\n", value);
+      writer.announceDispatch(DispatchEventBroadcaster.ADMIN, value.getDispatchPlanId());
       scheduleExecutionRetry(record.getRequestId(), value);
       return;
     }
@@ -80,6 +82,7 @@ public class AdminDispatchExecutionAcknowledgeProcessor
         AdminDispatchPlanExecutionLifeCycle.SUCCEED,
         record.getRequestId(),
         value);
+    writer.announceDispatch(DispatchEventBroadcaster.ADMIN, value.getDispatchPlanId());
     final AdminDispatchPlanExecutionRecord nextDispatchPlanExecution =
         repositoryAdmin.getNextDispatchPlanExecution();
     if (nextDispatchPlanExecution == null) {

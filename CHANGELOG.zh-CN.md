@@ -24,6 +24,7 @@
 
 ### 变更
 
+- 调度中心页改为事件驱动：业务面与管理面的每一次调度计划变化都向全集群广播轻量 `{plane, planId}` 通知，控制台经 SSE 推送，浏览器收到后重新查询调度状态（200ms 内到达的事件合并为一次查询）。此前页面为 15 秒轮询刷新；现仅保留 30 秒兜底轮询覆盖丢通知。管理面调度此前完全没有通知
 - Actor 调度器模块改名：`kunpeng/scheduler` → `kunpeng/actor/actor-runtime`（包 `com.anyilanxin.kunpeng.actor.runtime`）；类名不变
 - 定时调度框架抽离为独立模块 `kunpeng/actor/actor-scheduling`，由引擎与集群调度子系统共用：此前两侧各持一份同源分叉副本且已漂移，引擎侧的修复未同步到调度子系统侧。两侧各自只保留域适配件（命令元数据信封、指标实现、到期检查器、主 actor 接线）
 - 集群调度子系统的调度指标自引擎的 `kunpeng.engine.timers.*` 名族（此前不带分区标签发布，与引擎自身序列撞名）改名到 `kunpeng.cluster.timers.*` 并带 `partition` 标签：`queued`、`lag`、`duration`、`dedup.size`

@@ -17,6 +17,7 @@
 package com.anyilanxin.kunpeng.cluster.dispatch.command.admin.dispatch.processor;
 
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.admin.dispatch.AbstractAdminDispatchProcessor;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
@@ -48,6 +49,7 @@ public class AdminDispatchFailProcessor extends AbstractAdminDispatchProcessor {
     value.setDispatchState(DispatchPlanState.FAILED);
     writer.addEvent(
         value.getDispatchPlanId(), AdminDispatchPlanLifeCycle.FAILED, record.getRequestId(), value);
+    writer.announceDispatch(DispatchEventBroadcaster.ADMIN, value.getDispatchPlanId());
   }
 
   @Override

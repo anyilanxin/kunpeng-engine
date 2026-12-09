@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.cluster.dispatch.command.business.execution.proce
 import static com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize.decode;
 
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.business.execution.AbstractBusinessDispatchExecutionProcessor;
 import com.anyilanxin.kunpeng.protocol.admin.impl.eventlog.AdminLogRecord;
@@ -98,7 +99,7 @@ public class BusinessDispatchExecutionAcknowledgeProcessor
     if (value.getDispatchExecutionState() == DispatchExecutionState.FAILED) {
       // 成员执行失败不终止计划：注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
       LOGGER.info("\n\n----->收到失败 ack，安排延迟重试<-----\n{}\n", value);
-      writer.announceDispatch(value.getDispatchPlanId(), "STEP_FAILED", value.getExecutionOrder());
+      writer.announceDispatch(DispatchEventBroadcaster.BUSINESS, value.getDispatchPlanId());
       scheduleExecutionRetry(record.getRequestId(), value);
       return;
     }
@@ -108,7 +109,7 @@ public class BusinessDispatchExecutionAcknowledgeProcessor
         BusinessDispatchPlanExecutionLifeCycle.SUCCEED,
         record.getRequestId(),
         value);
-    writer.announceDispatch(value.getDispatchPlanId(), "STEP", value.getExecutionOrder());
+    writer.announceDispatch(DispatchEventBroadcaster.BUSINESS, value.getDispatchPlanId());
     if (value.getExecutionType() == PartitionExecutionType.LEAVE_SOURCE_TRANSFER) {
       // 修改元数据
       final byte[] planData = stored.getPlanData();

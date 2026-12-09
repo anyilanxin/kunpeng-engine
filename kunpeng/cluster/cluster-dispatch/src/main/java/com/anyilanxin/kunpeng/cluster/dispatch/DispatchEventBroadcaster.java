@@ -34,6 +34,12 @@ import java.util.stream.Collectors;
  * @since 2026.12
  */
 public final class DispatchEventBroadcaster {
+  /** 调度面标识：业务面调度计划 */
+  public static final String BUSINESS = "business";
+
+  /** 调度面标识：管理面调度计划 */
+  public static final String ADMIN = "admin";
+
   private final ClusterCommunicationService communicationService;
   private final ClusterMembershipService membershipService;
 
@@ -44,18 +50,9 @@ public final class DispatchEventBroadcaster {
     this.membershipService = membershipService;
   }
 
-  /** 广播一次调度状态变化：state ∈ EXECUTED / STEP / STEP_FAILED / COMPLETED / FAILED */
-  public void announce(final long planId, final String state, final long order) {
-    final String json =
-        "{\"planId\":"
-            + planId
-            + ",\"state\":\""
-            + state
-            + "\",\"order\":"
-            + order
-            + ",\"ts\":"
-            + System.currentTimeMillis()
-            + "}";
+  /** 广播一次调度变化通知：载荷固定 {plane, planId}——只作「有变动」信号，前端收到后自行查询，不携带渲染数据 */
+  public void announce(final String plane, final long planId) {
+    final String json = "{\"plane\":\"" + plane + "\",\"planId\":" + planId + "}";
     communicationService.multicast(
         DispatchEventSubjects.EVENT,
         json,

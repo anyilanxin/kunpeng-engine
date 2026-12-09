@@ -25,6 +25,7 @@ import com.anyilanxin.kunpeng.cluster.cluster.PartitionId;
 import com.anyilanxin.kunpeng.cluster.config.topology.PartitionMemberInfo;
 import com.anyilanxin.kunpeng.cluster.config.topology.cluster.ClusterTopologyService;
 import com.anyilanxin.kunpeng.cluster.dispatch.ClusterDispatchLoggers;
+import com.anyilanxin.kunpeng.cluster.dispatch.DispatchEventBroadcaster;
 import com.anyilanxin.kunpeng.cluster.dispatch.LogEventWriter;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.AbstractBusinessDispatchProcessor;
 import com.anyilanxin.kunpeng.cluster.dispatch.command.business.dispatch.planner.ExecutionRecordFactory;
@@ -123,10 +124,7 @@ public class BusinessDispatchClusterExecutingProcessor extends AbstractBusinessD
           BusinessDispatchPlanLifeCycle.EXECUTED,
           record.getRequestId(),
           dispatchPlan);
-      writer.announceDispatch(
-          dispatchPlan.getDispatchPlanId(),
-          "EXECUTED",
-          dispatchPlan.executionPlan().get(0).getExecutionOrder());
+      writer.announceDispatch(DispatchEventBroadcaster.BUSINESS, dispatchPlan.getDispatchPlanId());
       final BusinessDispatchPlanExecutionRecord planExecutionRecord =
           dispatchPlan.executionPlan().get(0);
       writer.addCommand(

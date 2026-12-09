@@ -161,9 +161,9 @@ public class LogEventWriter {
     collectSupplier.get().addSideEffect(producer);
   }
 
-  /** 广播一次调度状态变化（fire-and-forget）：state ∈ EXECUTED / STEP / STEP_FAILED / COMPLETED / FAILED */
-  public void announceDispatch(final long planId, final String state, final long order) {
-    dispatchEventBroadcaster.announce(planId, state, order);
+  /** 广播一次调度变化通知（fire-and-forget）：载荷 {plane, planId} 只作「有变动」信号，business 与 admin 两面共用 */
+  public void announceDispatch(final String plane, final long planId) {
+    dispatchEventBroadcaster.announce(plane, planId);
   }
 
   public void addEvent(

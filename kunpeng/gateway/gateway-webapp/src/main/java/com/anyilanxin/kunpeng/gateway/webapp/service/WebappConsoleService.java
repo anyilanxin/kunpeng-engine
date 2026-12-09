@@ -107,7 +107,7 @@ public class WebappConsoleService {
             Runnable::run);
   }
 
-  /** 调度事件 SSE 数据流（管理分区广播原样转发，载荷 = {planId,state,order,ts} 轻量 JSON） */
+  /** 调度事件 SSE 数据流（管理分区广播原样转发，载荷 = {plane,planId} 变动信号，前端收到后自行查询） */
   public Flux<String> dispatchEvents() {
     return dispatchEventSink.asFlux();
   }
