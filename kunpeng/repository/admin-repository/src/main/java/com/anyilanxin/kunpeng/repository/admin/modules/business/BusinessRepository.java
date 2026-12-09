@@ -29,6 +29,7 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.Busine
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionInfoMetaRecord;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.DispatchExecutionState;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepositoryColumnFamilies;
 import com.anyilanxin.kunpeng.repository.admin.AdminRepositoryLoggers;
 import com.anyilanxin.kunpeng.repository.admin.modules.business.record.BusinessClusterMetaEntity;
@@ -198,6 +199,15 @@ public class BusinessRepository implements MutableBusinessRepository {
   public void dispatchPlanExecutionFail(
       final long key, final BusinessDispatchPlanExecutionRecord dispatchPlanExecution) {
     saveFinishedDispatchPlanExecution(dispatchPlanExecution);
+    if (dispatchPlanExecution.getDispatchExecutionState() != DispatchExecutionState.FAILED) {
+      // 失败待重试（明细回退 WAIT）：回插 ORDER 索引，串行链头保持在重试执行上直至终态；
+      // 终态 FAILED 值不回插，避免已完结明细被 getNext 再次取到
+      dispatchPlanIdDbKey.wrapLong(dispatchPlanExecution.getDispatchPlanId());
+      dispatchPlanExecutionOrderDbKey.wrapInt(dispatchPlanExecution.getExecutionOrder());
+      dispatchPlanExecutionIdDbKey.wrapLong(dispatchPlanExecution.getDispatchPlanExecutionId());
+      dispatchPlanExecutionOrderColumnFamily.put(
+          dispatchPlanOrderCompositeKey, dispatchPlanExecutionIdDbKey);
+    }
   }
 
   @Override
@@ -245,6 +255,13 @@ public class BusinessRepository implements MutableBusinessRepository {
         (_, _) -> {
           if (dispatchPlanExecutionColumnFamily.get(dispatchPlanExecutionCompositeKey) != null) {
             dispatchPlanExecutionValueType.unwrap(dispatchPlanExecutionBuffer);
+            final DispatchExecutionState state =
+                dispatchPlanExecutionBuffer.getDispatchExecutionState();
+            if (state == DispatchExecutionState.SUCCEED || state == DispatchExecutionState.FAILED) {
+              // 终态明细的残留索引条目（正常流程在派发时即删；迟到终态 ack 与失败重注册交错时会留下）：
+              // 跳过不返回——串行队列只产出非终态执行，否则链头会派发已完结明细且 ack 被幂等守卫跳过、链路停摆
+              return true;
+            }
             reference.set(dispatchPlanExecutionBuffer);
             return false;
           }

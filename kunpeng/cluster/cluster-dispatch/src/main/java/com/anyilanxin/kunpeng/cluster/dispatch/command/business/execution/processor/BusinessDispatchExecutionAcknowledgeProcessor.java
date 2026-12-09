@@ -40,6 +40,9 @@ import org.slf4j.Logger;
 /**
  * 业务面执行明细 ACK 命令处理器。
  *
+ * <p>串行推进铁律：只有终态 ack（SUCCEED/FAILED）才推进状态机；进行中 ack（WAIT 态探针/续期）不置终态不推进； 失败明细回退 WAIT 经 FAILED 事件回插
+ * ORDER 索引，链头停在重试执行上直至终态，杜绝后继越过未完成的执行（数据手术的 FREEZE/RESUME 顺序依赖此保证）。
+ *
  * @author zxuanhong
  * @since 2026.9.0
  */
@@ -81,24 +84,40 @@ public class BusinessDispatchExecutionAcknowledgeProcessor
           stored.getDispatchExecutionState());
       return;
     }
-    if (value.getDispatchRemaining() >= 0) {
-      // 长时明细（冻结排干/数据传输）进度续期：不置终态、不推进状态机，进度附着明细记录（可查询）
-      LOGGER.info(
-          "\n\n----->收到进度续期<-----\nplan id:{}，execution id:{}，remaining:{}\n",
-          value.getDispatchPlanId(),
-          value.getDispatchPlanExecutionId(),
-          value.getDispatchRemaining());
-      writer.addEvent(
-          value.getDispatchPlanExecutionId(),
-          BusinessDispatchPlanExecutionLifeCycle.PROGRESSING,
-          record.getRequestId(),
-          value);
+    if (value.getDispatchExecutionState() != DispatchExecutionState.SUCCEED
+        && value.getDispatchExecutionState() != DispatchExecutionState.FAILED) {
+      // 进行中 ack（冻结排干探针/数据传输在飞续期）：不置终态、不推进状态机，携带剩余量时附着进度
+      if (value.getDispatchRemaining() >= 0) {
+        LOGGER.info(
+            "\n\n----->收到进度续期<-----\nplan id:{}，execution id:{}，remaining:{}\n",
+            value.getDispatchPlanId(),
+            value.getDispatchPlanExecutionId(),
+            value.getDispatchRemaining());
+        writer.addEvent(
+            value.getDispatchPlanExecutionId(),
+            BusinessDispatchPlanExecutionLifeCycle.PROGRESSING,
+            record.getRequestId(),
+            value);
+      } else {
+        // 冻结（不排干）在途探针无剩余量可附着：仅观测，等执行端终态 ack
+        LOGGER.info(
+            "\n\n----->收到进行中 ack（无剩余量），跳过<-----\nplan id:{}，execution id:{}\n",
+            value.getDispatchPlanId(),
+            value.getDispatchPlanExecutionId());
+      }
       return;
     }
     value.setDispatchEndTime(writer.millis());
     if (value.getDispatchExecutionState() == DispatchExecutionState.FAILED) {
-      // 成员执行失败不终止计划：注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
+      // 成员执行失败不终止计划：明细回退 WAIT 经 FAILED 事件回插串行链头（链路停在重试执行上直至终态），
+      // 并注册延迟重试任务，到期由 DelayedTriggerProcessor 重新下发
       LOGGER.info("\n\n----->收到失败 ack，安排延迟重试<-----\n{}\n", value);
+      value.setDispatchExecutionState(DispatchExecutionState.WAIT);
+      writer.addEvent(
+          value.getDispatchPlanExecutionId(),
+          BusinessDispatchPlanExecutionLifeCycle.FAILED,
+          record.getRequestId(),
+          value);
       writer.announceDispatch(DispatchEventBroadcaster.BUSINESS, value.getDispatchPlanId());
       scheduleExecutionRetry(record.getRequestId(), value);
       return;

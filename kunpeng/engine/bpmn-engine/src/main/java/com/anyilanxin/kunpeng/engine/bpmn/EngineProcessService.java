@@ -547,6 +547,14 @@ public class EngineProcessService extends Actor implements RecordAvailableListen
     return freezeFuture != null && freezeReason == FreezeReason.DATA_SURGERY;
   }
 
+  /**
+   * 数据手术冻结是否已落定：冻结 future 已完成（引擎静止、drain=true 时排干完毕），冻结仍在生效等待 RESUME。 未冻结或在途排干（含重启恢复冻结的排干期）返回
+   * false——调用方据此区分"再等终态 ack"与"冻结前置条件已满足"。
+   */
+  public boolean isFreezeSettled() {
+    return freezeFuture != null && freezeFuture.isDone();
+  }
+
   /** 冻结排干剩余量（final − 全部 sink 最低确认位）；未冻结或不排干返回 -1，已静止待排干为非负 */
   public long freezeRemaining() {
     if (freezeFuture == null || !drainAfterQuiesce) {

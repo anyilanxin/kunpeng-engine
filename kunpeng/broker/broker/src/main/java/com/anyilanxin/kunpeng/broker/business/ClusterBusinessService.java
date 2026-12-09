@@ -720,8 +720,16 @@ public class ClusterBusinessService extends Actor
           }
           // 只认手术自己的冻结：leader 转移冻结进行中时不算手术在途，交给 freezeAndDrain 按互斥失败、走手术的重试链
           if (engineProcessService.isFrozenForDataSurgery()) {
-            // 看门狗重试探：回 IN_PROGRESS 进度 ack（调度侧不落日志不置终态，观测续期）
-            ackInProgress(record, engineProcessService.freezeRemaining());
+            if (engineProcessService.isFreezeSettled()) {
+              // 冻结已落定（重启标记恢复/上游残留，本执行无从在途）：手术要求的冻结态已满足，直接完成；
+              // 不留等待中的终态 ack，避免链路停在无人应答的执行上
+              clusterPartitionTopology.markPartitionFrozen(
+                  PartitionId.from(record.getPartitionGroup(), record.getPartitionId()), true);
+              dispatchComplete();
+            } else {
+              // 看门狗重试探：回 IN_PROGRESS 进度 ack（调度侧不落日志不置终态，观测续期）
+              ackInProgress(record, engineProcessService.freezeRemaining());
+            }
             return;
           }
           // freezeAndDrain 幂等：看门狗重发复用在途 future，ack 只在两段排水全清后发出
@@ -764,6 +772,16 @@ public class ClusterBusinessService extends Actor
             dispatchFailed(
                 new IllegalStateException(
                     "partition " + record.getPartitionId() + " has no engine process service"));
+            return;
+          }
+          if (!engineProcessService.isFrozenForDataSurgery()) {
+            // 未处于数据手术冻结即 RESUME 属乱序（FREEZE 未完成或被越位跳过）：显式失败走重试链，
+            // 不幂等吞掉——静默成功会掩盖串行链路缺陷并把分区留在无人解冻的冻结态
+            dispatchFailed(
+                new IllegalStateException(
+                    "partition "
+                        + record.getPartitionId()
+                        + " is not frozen for data surgery when resuming"));
             return;
           }
           clusterPartitionTopology.markPartitionFrozen(
