@@ -55,7 +55,7 @@ public final class SchedulerImpl {
     this.cpuPool =
         new RunnerPool(
             cpuThreads,
-            schedulerName + "-cpu-scheduler",
+            schedulerName + "-cpu-runner",
             threadFactory,
             blockingRunner,
             sharedClock,
@@ -63,7 +63,7 @@ public final class SchedulerImpl {
     this.ioPool =
         new RunnerPool(
             ioThreads,
-            schedulerName + "-io-scheduler",
+            schedulerName + "-io-runner",
             threadFactory,
             blockingRunner,
             sharedClock,
@@ -82,7 +82,7 @@ public final class SchedulerImpl {
     metrics.incActorSubmitted();
     switch (hints) {
       case IO_BOUND -> {
-        requireRunners(ioPool, "-io-scheduler");
+        requireRunners(ioPool, "-io-runner");
         cell.onScheduled(ioPool, metrics);
         // 必须经调度门 CAS（WAITING→WAKING_UP）后再入队: 首次调度若绕过 CAS 直接入队,
         // gate 停留 WAITING, 后续提交者在 runner 取走-接管窗口内 CAS 成功会再次入队同一 cell
@@ -90,7 +90,7 @@ public final class SchedulerImpl {
       }
       case VIRTUAL_THREAD -> virtualPool.submitTask(cell);
       default -> {
-        requireRunners(cpuPool, "-cpu-scheduler");
+        requireRunners(cpuPool, "-cpu-runner");
         cell.onScheduled(cpuPool, metrics);
         cell.wakeSignal();
       }

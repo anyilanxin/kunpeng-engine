@@ -50,7 +50,7 @@ class EmptyPoolSubmissionTest {
               IllegalStateException.class,
               () -> scheduler.submitActor(named("io"), SchedulingHints.IO_BOUND));
       assertThat(error)
-          .hasMessageContaining("empty-pool-io-scheduler")
+          .hasMessageContaining("empty-pool-io-runner")
           .hasMessageContaining("no runner threads");
 
       scheduler.submitActor(named("cpu"), SchedulingHints.CPU_BOUND).get(10, TimeUnit.SECONDS);

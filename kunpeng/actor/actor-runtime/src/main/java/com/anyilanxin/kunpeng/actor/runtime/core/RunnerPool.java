@@ -61,11 +61,11 @@ public final class RunnerPool implements CellPool {
         });
   }
 
-  /** "{scheduler}-cpu-scheduler" → "cpu" */
+  /** "{scheduler}-cpu-runner" → "cpu" */
   private static String derivePoolName(final String namePrefix) {
     final String stripped =
-        namePrefix.endsWith("-scheduler")
-            ? namePrefix.substring(0, namePrefix.length() - "-scheduler".length())
+        namePrefix.endsWith("-runner")
+            ? namePrefix.substring(0, namePrefix.length() - "-runner".length())
             : namePrefix;
     final int dash = stripped.lastIndexOf('-');
     return dash > 0 ? stripped.substring(dash + 1) : stripped;
