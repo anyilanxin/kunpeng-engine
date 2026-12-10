@@ -42,6 +42,18 @@ constrained by the upstream release cadence.
    were not included). The former external `connector-http-base` references in the
    element-template-generator modules (`http-dsl`, `openapi-parser`, `postman-collections-parser`)
    now point at the local `:connector:connector-commons:http-base` project.
+7. **Renamed `connectors/` to `connector-bounds/`**: the directory holding the connector
+   implementations is now `connector/connector-bounds/` — the set of connector implementations
+   organized by bound (direction, per the connector-standards spec: `xxx-inbound-connector` /
+   `xxx-outbound-connector` / `xxx-inbound-outbound-connector`). `settings.gradle` and the
+   runtime-bundle build file follow; the Gradle project paths are
+   `:connector:connector-bounds:<module>`.
+8. **Fixed the connector aggregation in the runtime bundle**: the aggregation loop in
+   `connector-runtime-bundle/build.gradle` (translated from Maven at the Gradle migration) never
+   matched — it built project references as `:connector:connector:${name}` and compared Groovy
+   GString paths against the included-project list (GString never equals String), so the bundle
+   never actually carried the connector implementations. It now aggregates every `connector-bounds`
+   module directly (verified in the published POM).
 
 ## Copyright and License Notes
 
