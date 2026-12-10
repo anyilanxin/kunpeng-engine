@@ -24,7 +24,7 @@ package com.anyilanxin.kunpeng.engine.query;
  */
 public final class QueryTypes {
 
-  /** 流程定义分页（部署分区，定义 id 升序 cursor 续扫） */
+  /** 流程定义分页（任意分区可执行——定义经分发全分区可得，消费方随机路由分摊读负载；定义 id 升序 cursor 续扫） */
   public static final String PROCESS_DEFINITION_PAGE = "process-definition-page";
 
   /** 流程定义详情（部署分区，含 BPMN XML） */
@@ -41,6 +41,12 @@ public final class QueryTypes {
 
   /** job 分页（显式分区，只查活跃 job） */
   public static final String JOB_PAGE = "job-page";
+
+  /** 流程元素分页（任意分区可执行——元素静态信息随定义分发全分区可得；单定义内元素 id 字典序 cursor 续扫） */
+  public static final String PROCESS_ELEMENT_PAGE = "process-element-page";
+
+  /** 活动实例分页（按流程定义 + 活动定义 key 滚动扫描；实例按 key 分区分布，消费方拓扑轮询全分区聚合） */
+  public static final String ACTIVITY_INSTANCE_PAGE = "activity-instance-page";
 
   private QueryTypes() {}
 }

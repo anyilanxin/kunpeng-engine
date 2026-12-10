@@ -23,8 +23,10 @@ import com.anyilanxin.kunpeng.broker.bootstrap.BrokerStartupContext;
 import com.anyilanxin.kunpeng.broker.query.BusinessPartitionQueryExecutor;
 import com.anyilanxin.kunpeng.engine.query.DefaultEngineQueryService;
 import com.anyilanxin.kunpeng.engine.query.EngineQueryService;
+import com.anyilanxin.kunpeng.engine.query.business.activityinstance.ActivityInstancePageProcessor;
 import com.anyilanxin.kunpeng.engine.query.business.definition.ProcessDefinitionDetailProcessor;
 import com.anyilanxin.kunpeng.engine.query.business.definition.ProcessDefinitionPageProcessor;
+import com.anyilanxin.kunpeng.engine.query.business.definition.ProcessElementPageProcessor;
 import com.anyilanxin.kunpeng.engine.query.business.instance.ProcessInstanceDetailProcessor;
 import com.anyilanxin.kunpeng.engine.query.business.instance.ProcessInstancePageProcessor;
 import com.anyilanxin.kunpeng.engine.query.business.job.JobPageProcessor;
@@ -34,9 +36,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * 引擎查询服务的 broker 启动步骤：装配统一查询通道（单一 subject，六类查询处理器经引擎查询模块注入——新增查询即新增处理器，本步骤零改动）， 分区路由执行面由本步骤提供（分区归属是
- * broker 内部事实）。读路径经各分区 transition actor 串行，依赖分区启动后置本步骤 （ClusterRaftStep 之后）；停机逆序先于分区停止，摘 subject
- * 处理器时分区仓储仍可用，在途回包自然完成。
+ * 引擎查询服务的 broker 启动步骤：装配统一查询通道（单一 subject，八类查询处理器经引擎查询模块注入——新增查询即新增处理器并在本步骤登记一行），
+ * 分区路由执行面由本步骤提供（分区归属是 broker 内部事实）。读路径经各分区 transition actor 串行，依赖分区启动后置本步骤 （ClusterRaftStep
+ * 之后）；停机逆序先于分区停止，摘 subject 处理器时分区仓储仍可用，在途回包自然完成。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -67,10 +69,12 @@ public final class BusinessQueryServiceStep extends AbstractBrokerStartupStep {
                         List.of(
                             new ProcessDefinitionPageProcessor(),
                             new ProcessDefinitionDetailProcessor(),
+                            new ProcessElementPageProcessor(),
                             new ProcessInstancePageProcessor(),
                             new ProcessInstanceDetailProcessor(),
                             new UserTaskPageProcessor(),
-                            new JobPageProcessor()),
+                            new JobPageProcessor(),
+                            new ActivityInstancePageProcessor()),
                         new BusinessPartitionQueryExecutor(
                             brokerStartupContext.getClusterBusinessService()));
                 queryService.register(brokerStartupContext.getAtomixCluster());

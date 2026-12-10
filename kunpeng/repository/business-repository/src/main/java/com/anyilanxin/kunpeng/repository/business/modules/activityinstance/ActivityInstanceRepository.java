@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.repository.business.modules.activityinstance;
 import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.bufferAsString;
 
 import com.anyilanxin.kunpeng.kvstore.ColumnFamily;
+import com.anyilanxin.kunpeng.kvstore.KeyValuePairVisitor;
 import com.anyilanxin.kunpeng.kvstore.KvStore;
 import com.anyilanxin.kunpeng.kvstore.TransactionContext;
 import com.anyilanxin.kunpeng.kvstore.types.CompositeKeyType;
@@ -32,6 +33,7 @@ import com.anyilanxin.kunpeng.repository.business.RockResourceDataSplit;
 import com.anyilanxin.kunpeng.repository.business.modules.activityinstance.record.ActivityInstanceRecordEntity;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 import org.agrona.collections.MutableBoolean;
 
@@ -59,6 +61,16 @@ public class ActivityInstanceRepository
   private final CompositeKeyType<LongType, LongType> processInstanceActivityIdDbCompositeKey;
   private final ColumnFamily<CompositeKeyType<LongType, LongType>, StringType>
       processInstanceActivityColumnFamily;
+
+  private final LongType processDefinitionIdIndexDbKey;
+  private final StringType activityDefinitionKeyIndexDbValue;
+  private final CompositeKeyType<LongType, StringType> activityDefinitionInnerDbCompositeKey;
+  private final LongType activityInstanceIdIndexDbKey;
+  private final CompositeKeyType<CompositeKeyType<LongType, StringType>, LongType>
+      activityDefinitionIndexDbCompositeKey;
+  private final ColumnFamily<
+          CompositeKeyType<CompositeKeyType<LongType, StringType>, LongType>, NilType>
+      activityDefinitionIndexColumnFamily;
 
   public ActivityInstanceRepository(
       final KvStore<BusinessRepositoryColumnFamilies> db,
@@ -95,10 +107,35 @@ public class ActivityInstanceRepository
             transaction,
             processInstanceActivityIdDbCompositeKey,
             activityDefinitionKeyDbValue);
+
+    processDefinitionIdIndexDbKey = new LongType();
+    activityDefinitionKeyIndexDbValue = new StringType();
+    activityDefinitionInnerDbCompositeKey =
+        new CompositeKeyType<>(processDefinitionIdIndexDbKey, activityDefinitionKeyIndexDbValue);
+    activityInstanceIdIndexDbKey = new LongType();
+    activityDefinitionIndexDbCompositeKey =
+        new CompositeKeyType<>(activityDefinitionInnerDbCompositeKey, activityInstanceIdIndexDbKey);
+    activityDefinitionIndexColumnFamily =
+        db.createColumnFamily(
+            BusinessRepositoryColumnFamilies.ACTIVITY_DEFINITION_INDEX,
+            transaction,
+            activityDefinitionIndexDbCompositeKey,
+            NilType.INSTANCE);
   }
 
   @Override
   public void delete(final long processInstanceId, final long parentKey, final long key) {
+    // 索引行的键含定义 id 与活动定义 key，主表删除前先读实体构造索引键
+    activityInstanceIdDbKey.wrapLong(key);
+    entityDbValue.reset();
+    final var deleted = activityInstanceColumnFamily.get(activityInstanceIdDbKey);
+    if (deleted != null) {
+      processDefinitionIdIndexDbKey.wrapLong(deleted.getProcessDefinitionId());
+      activityDefinitionKeyIndexDbValue.wrapBuffer(deleted.getActivityDefinitionKeyBuffer());
+      activityInstanceIdIndexDbKey.wrapLong(key);
+      activityDefinitionIndexColumnFamily.delete(activityDefinitionIndexDbCompositeKey);
+    }
+
     activityInstanceIdDbKey.wrapLong(key);
     activityInstanceColumnFamily.delete(activityInstanceIdDbKey);
 
@@ -123,6 +160,12 @@ public class ActivityInstanceRepository
     activityDefinitionKeyDbValue.wrapBuffer(record.getActivityDefinitionKeyBuffer());
     processInstanceActivityColumnFamily.put(
         processInstanceActivityIdDbCompositeKey, activityDefinitionKeyDbValue);
+
+    processDefinitionIdIndexDbKey.wrapLong(record.getProcessDefinitionId());
+    activityDefinitionKeyIndexDbValue.wrapBuffer(record.getActivityDefinitionKeyBuffer());
+    activityInstanceIdIndexDbKey.wrapLong(key);
+    activityDefinitionIndexColumnFamily.put(
+        activityDefinitionIndexDbCompositeKey, NilType.INSTANCE);
   }
 
   @Override
@@ -175,6 +218,15 @@ public class ActivityInstanceRepository
                     processInstanceActivityIdDbCompositeKey,
                     BusinessRepositoryColumnFamilies.PROCESS_INSTANCE_CHILDREN),
                 writeValue(activityDefinitionKeyDbValue));
+
+            processDefinitionIdIndexDbKey.wrapLong(entityDbValue.getProcessDefinitionId());
+            activityDefinitionKeyIndexDbValue.wrapBuffer(
+                entityDbValue.getActivityDefinitionKeyBuffer());
+            visitor.visit(
+                writeKey(
+                    activityDefinitionIndexDbCompositeKey,
+                    BusinessRepositoryColumnFamilies.ACTIVITY_DEFINITION_INDEX),
+                writeValue(NilType.INSTANCE));
           }
         });
   }
@@ -203,6 +255,33 @@ public class ActivityInstanceRepository
       return entityDbValue.unwrap(recordBuffer);
     }
     return null;
+  }
+
+  @Override
+  public void whileActivityInstance(
+      final long processDefinitionId,
+      final String activityDefinitionKey,
+      final long afterActivityInstanceId,
+      final BiFunction<Long, ActivityInstanceRecord, Boolean> callback) {
+    processDefinitionIdIndexDbKey.wrapLong(processDefinitionId);
+    activityDefinitionKeyIndexDbValue.wrapString(activityDefinitionKey);
+    final KeyValuePairVisitor<
+            CompositeKeyType<CompositeKeyType<LongType, StringType>, LongType>, NilType>
+        visitor =
+            (key, value) -> {
+              final long activityInstanceId = key.getSecond().getValue();
+              final ActivityInstanceRecord record = getRecord(activityInstanceId);
+              return record != null && callback.apply(activityInstanceId, record);
+            };
+    if (afterActivityInstanceId > 0) {
+      // 起始键含起点行语义：游标置起点 +1 起扫实现严格大于（long 键无中间值，续扫无重漏）
+      activityInstanceIdIndexDbKey.wrapLong(afterActivityInstanceId + 1);
+      activityDefinitionIndexColumnFamily.whileEqualPrefix(
+          activityDefinitionInnerDbCompositeKey, activityDefinitionIndexDbCompositeKey, visitor);
+    } else {
+      activityDefinitionIndexColumnFamily.whileEqualPrefix(
+          activityDefinitionInnerDbCompositeKey, visitor);
+    }
   }
 
   @Override

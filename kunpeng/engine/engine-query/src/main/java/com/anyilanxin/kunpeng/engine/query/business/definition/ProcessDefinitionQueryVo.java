@@ -19,7 +19,7 @@ package com.anyilanxin.kunpeng.engine.query.business.definition;
 /**
  * 流程定义分页查询请求（跨进程 JSON 契约，字段名即契约）。
  *
- * @param partitionId 目标分区，流程定义查询固定传部署分区（1），非法值直接抛异常
+ * @param partitionId 目标分区（任意分区可执行——定义经分发全分区可得；分页期间由消费方 cursor 钉住同一分区）
  * @param afterDefinitionId cursor：上一页最后一条定义 id，0 表示首页
  * @param limit 页大小，0 取默认 50，上限 200，超上限直接抛异常
  * @param tenantId 可选等值过滤（null 或空串为不过滤）
