@@ -37,7 +37,7 @@
       <requiresOnline>false</requiresOnline>
       <inheritedByDefault>true</inheritedByDefault>
       <phase>process-classes</phase>
-      <implementation>io.camunda.connector.generator.ElementTemplateGeneratorMojo</implementation>
+      <implementation>com.anyilanxin.connector.generator.ElementTemplateGeneratorMojo</implementation>
       <language>java</language>
       <instantiationStrategy>per-lookup</instantiationStrategy>
       <executionStrategy>once-per-session</executionStrategy>
@@ -45,7 +45,7 @@
       <parameters>
         <parameter>
           <name>connectors</name>
-          <type>io.camunda.connector.generator.ConnectorConfig[]</type>
+          <type>com.anyilanxin.connector.generator.ConnectorConfig[]</type>
           <required>true</required>
           <editable>true</editable>
           <description>Connector definitions: the annotated connector class to generate templates for, together with its file name mapping, hybrid switch and generation features.</description>
@@ -87,7 +87,7 @@
         </parameter>
       </parameters>
       <configuration>
-        <connectors implementation="io.camunda.connector.generator.ConnectorConfig[]">${connectorClasses}</connectors>
+        <connectors implementation="com.anyilanxin.connector.generator.ConnectorConfig[]">${connectorClasses}</connectors>
         <project implementation="org.apache.maven.project.MavenProject" default-value="${project}"/>
         <includeDependencies implementation="java.lang.String[]">${includeDependencies}</includeDependencies>
         <outputDirectory implementation="java.lang.String" default-value="${project.basedir}/element-templates">${outputDirectory}</outputDirectory>

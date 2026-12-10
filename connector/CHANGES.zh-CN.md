@@ -56,6 +56,18 @@
    `licenseType = 'apache'`（构建发布插件相应增补了 `apache` 分支，使 POM 协议声明与
    Apache 2.0 源码头一致）。对外接入指南见 `docs/element-template-generation.md`。
 
+10. **全树包名前缀统一为 `com.anyilanxin.connector`** 并修整版权头：原 fork 层 `io.camunda.*`
+   包（connector SDK、commons、runtime、element-template-generator，660+ 文件）与连接器实现包
+   （`com.anyilanxin.kunpeng.connector.*`）统一收敛到单一前缀 `com.anyilanxin.connector.*`；
+   物理目录、`META-INF/services` 文件名与内容、Gradle 插件描述符（`implementation-class`、
+   runner `MAIN_CLASS`）、maven-plugin 描述符（`plugin.xml` 的 implementation/type）、Spring
+   自动配置注册、bean validation 约束定义与树内 README 同步跟进。对外契约（连接器 type、
+   element-template id）零触碰。版权头按来源如实修正：上游文件本身带
+   camunda 版权行的保留该行并在其后追加 anyilanxin 行（共 29 个，含 rest 与 http-base 中此前
+   一直漏加 anyilanxin 行的文件）；上游文件无版权头的（camunda-community-hub 社区贡献者代码）
+   第一行写 `Copyright camunda-community-hub contributors`——**并非 camunda services GmbH 的
+   代码**；原本完全无头的文件补完整 Apache 2.0 头。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，

@@ -50,6 +50,14 @@ files — without being constrained by the upstream release cadence.
    package (`EmailWatchProperties`, `EmailWatchEvent`, `…emailwatch.subscription.*`); the service
    registration follows the new FQCN. The connector type and annotation values are unchanged.
 
+7. Package prefix unified across the connector tree: the implementation package moved from
+   `com.anyilanxin.kunpeng.connector.emailwatch` to
+   `com.anyilanxin.connector.emailwatch` (directory, SPI service
+   file names and contents follow). Copyright lines follow upstream provenance: files whose upstream carries the 2017 camunda line keep it
+   with the anyilanxin line appended; community-contributed files without an upstream header carry
+   `Copyright camunda-community-hub contributors` first (not camunda Services GmbH code); headerless
+   files received the full Apache 2.0 header.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0.

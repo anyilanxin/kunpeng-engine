@@ -87,8 +87,8 @@ takes priority. Otherwise, the standard variables above are used as a fallback.
 #### JDK HttpClient proxy setup
 
 ```java
-import io.camunda.connector.http.client.client.jdk.proxy.JdkHttpClientProxyConfigurator;
-import io.camunda.connector.http.client.proxy.EnvironmentProxyConfiguration;
+import com.anyilanxin.connector.http.client.client.jdk.proxy.JdkHttpClientProxyConfigurator;
+import com.anyilanxin.connector.http.client.proxy.EnvironmentProxyConfiguration;
 
 // Standard proxy vars only
 HttpClient client = JdkHttpClientProxyConfigurator.newHttpClient(EnvironmentProxyConfiguration.withDefaults());
