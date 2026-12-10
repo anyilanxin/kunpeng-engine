@@ -1,0 +1,19 @@
+plugins {
+    id 'kunpeng.build-publish'
+}
+
+description = "Email Watch Inbound Connector"
+
+configure(jarInfo) {
+    archiveName = "kunpeng-inbound-connector-email-watch"
+}
+
+
+dependencies {
+    compileOnly project(':connector:connector-sdk:core')
+    implementation 'org.slf4j:slf4j-api'
+
+    implementation 'org.eclipse.angus:imap'
+    runtimeOnly 'org.eclipse.angus:angus-mail'
+    implementation 'org.awaitility:awaitility'
+}
