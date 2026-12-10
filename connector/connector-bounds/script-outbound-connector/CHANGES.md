@@ -38,6 +38,12 @@ constrained by the upstream release cadence.
    `ScriptConnectorLegacy` → `ScriptLegacyOutboundFunction`, service registrations follow); the SPI
    service file names follow the new package. The connector type, element-template ids and
    annotation values are unchanged.
+4. Element templates are now generated from the `@ElementTemplate` annotations with the repository
+   Gradle plugin (`kunpeng.element-template`, task `generateElementTemplates`); the committed
+   `element-templates/script-connector.json` was regenerated accordingly and now matches the current
+   sources: the `jobTimeout` property was added, the `resultExpression`/`resultVariable`
+   descriptions and the `retryBackoff` default (`PT30S`) follow the current code, and the empty
+   `metadata.keywords` block is omitted.
 
 ## Copyright and License Notes
 

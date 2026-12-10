@@ -6,6 +6,7 @@ description = "Connector Utils"
 
 configure(jarInfo) {
     archiveName = "kunpeng-connector-utils"
+    licenseType = 'apache'
 }
 
 

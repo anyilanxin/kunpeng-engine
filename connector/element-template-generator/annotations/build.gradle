@@ -6,6 +6,7 @@ description = "Element Template Generator Annotations"
 
 configure(jarInfo) {
     archiveName = "kunpeng-connector-element-template-annotations"
+    licenseType = 'apache'
 }
 
 

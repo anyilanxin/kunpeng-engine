@@ -42,6 +42,20 @@
    GString 与工程清单比较（GString 与 String 恒不等），bundle 从未真正携带连接器实现。现直接
    聚合全部 connector-bounds 模块（发布 POM 已验证）。
 
+9. **element-template 生成器以 Maven 与 Gradle 双插件形态对外发布**（面向第三方连接器工程）：
+   `maven-plugin` 模块随包附带手写的 `META-INF/maven/plugin.xml` 描述符（goal
+   `generate-templates`，绑定 `process-classes` 阶段，坐标经构建期 token 模板注入——本仓不
+   经 Maven 工具链生成描述符）；`gradle-plugin` 模块新增插件实现（插件 id
+   `com.anyilanxin.kunpeng.element-template`，`elementTemplate` 扩展，显式执行任务
+   `generateElementTemplates`；生成器运行时经插件自身发布坐标解析，版本在构建期烘焙进 jar），
+   并额外发布 POM-only 的 plugin marker 制品（`<插件id>:<插件id>.gradle.plugin`）。两个插件均
+   以最小外部 Maven / Gradle 工程实测验证，产物逐字节一致。发布构件集按插件 POM 传递依赖取
+   闭包：`element-template-generator` 四模块（annotations、generator-core、maven-plugin、
+   gradle-plugin）与 `connector-sdk:core`、`connector-commons:connector-object-mapper`、
+   `connector-commons:connector-utils`、`connector-runtime:connector-feel`；上述模块声明
+   `licenseType = 'apache'`（构建发布插件相应增补了 `apache` 分支，使 POM 协议声明与
+   Apache 2.0 源码头一致）。对外接入指南见 `docs/element-template-generation.md`。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，

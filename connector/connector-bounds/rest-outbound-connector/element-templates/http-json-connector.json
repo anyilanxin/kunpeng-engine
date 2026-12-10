@@ -76,9 +76,8 @@
                 "name": "authentication.type",
                 "type": "zeebe:input"
             },
-            "id": "authentication.type",
             "label": "Type",
-            "type": "Dropdown",
+            "id": "authentication.type",
             "choices": [
                 {
                     "name": "API key",
@@ -101,6 +100,7 @@
                     "value": "oauth-client-credentials-flow"
                 }
             ],
+            "type": "Dropdown",
             "value": "noAuth",
             "group": "authentication"
         },
@@ -116,9 +116,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.apiKeyLocation",
             "label": "Api key location",
-            "type": "Dropdown",
+            "id": "authentication.apiKeyLocation",
             "choices": [
                 {
                     "name": "Headers",
@@ -129,6 +128,7 @@
                     "value": "query"
                 }
             ],
+            "type": "Dropdown",
             "value": "headers",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -145,8 +145,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.name",
             "label": "API key name",
+            "id": "authentication.name",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -163,8 +163,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.value",
             "label": "API key value",
+            "id": "authentication.value",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -181,8 +181,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.username",
             "label": "Username",
+            "id": "authentication.username",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -199,8 +199,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.password",
             "label": "Password",
+            "id": "authentication.password",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -217,8 +217,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.token",
             "label": "Bearer token",
+            "id": "authentication.token",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -236,8 +236,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.oauthTokenEndpoint",
             "label": "OAuth 2.0 token endpoint",
+            "id": "authentication.oauthTokenEndpoint",
             "type": "String",
             "constraints": {
                 "pattern": {
@@ -261,8 +261,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.clientId",
             "label": "Client ID",
+            "id": "authentication.clientId",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -280,8 +280,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.clientSecret",
             "label": "Client secret",
+            "id": "authentication.clientSecret",
             "type": "String",
             "constraints": {"notEmpty": true},
             "group": "authentication"
@@ -299,8 +299,8 @@
                 "type": "zeebe:input"
             },
             "optional": true,
-            "id": "authentication.audience",
             "label": "Audience",
+            "id": "authentication.audience",
             "type": "String",
             "group": "authentication"
         },
@@ -316,9 +316,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "authentication.clientAuthentication",
             "label": "Client authentication",
-            "type": "Dropdown",
+            "id": "authentication.clientAuthentication",
             "choices": [
                 {
                     "name": "Send client credentials in body",
@@ -329,6 +328,7 @@
                     "value": "basicAuthHeader"
                 }
             ],
+            "type": "Dropdown",
             "constraints": {"notEmpty": true},
             "group": "authentication"
         },
@@ -345,8 +345,8 @@
                 "type": "zeebe:input"
             },
             "optional": true,
-            "id": "authentication.scopes",
             "label": "Scopes",
+            "id": "authentication.scopes",
             "type": "String",
             "group": "authentication"
         },
@@ -356,9 +356,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "method",
             "label": "Method",
-            "type": "Dropdown",
+            "id": "method",
             "choices": [
                 {
                     "name": "POST",
@@ -381,6 +380,7 @@
                     "value": "PUT"
                 }
             ],
+            "type": "Dropdown",
             "value": "GET",
             "constraints": {"notEmpty": true},
             "group": "endpoint"
@@ -392,8 +392,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "url",
             "label": "URL",
+            "id": "url",
             "type": "String",
             "constraints": {
                 "pattern": {
@@ -412,8 +412,8 @@
                 "type": "zeebe:input"
             },
             "optional": true,
-            "id": "headers",
             "label": "Headers",
+            "id": "headers",
             "type": "String",
             "group": "endpoint"
         },
@@ -425,23 +425,9 @@
                 "type": "zeebe:input"
             },
             "optional": true,
-            "id": "queryParameters",
             "label": "Query parameters",
+            "id": "queryParameters",
             "type": "String",
-            "group": "endpoint"
-        },
-        {
-            "description": "Store the response as a document in the document store",
-            "feel": "static",
-            "binding": {
-                "name": "storeResponse",
-                "type": "zeebe:input"
-            },
-            "optional": false,
-            "id": "storeResponse",
-            "label": "Store response",
-            "type": "Boolean",
-            "value": false,
             "group": "endpoint"
         },
         {
@@ -451,8 +437,8 @@
                 "type": "zeebe:input"
             },
             "optional": true,
-            "id": "skipEncoding",
             "label": "Skip URL encoding",
+            "id": "skipEncoding",
             "type": "Hidden",
             "group": "endpoint"
         },
@@ -464,8 +450,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "followRedirects",
             "label": "Follow redirects",
+            "id": "followRedirects",
             "type": "Boolean",
             "value": false,
             "group": "endpoint"
@@ -478,8 +464,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "connectionTimeoutInSeconds",
             "label": "Connection timeout in seconds",
+            "id": "connectionTimeoutInSeconds",
             "type": "Number",
             "value": 20,
             "constraints": {
@@ -499,8 +485,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "readTimeoutInSeconds",
             "label": "Read timeout in seconds",
+            "id": "readTimeoutInSeconds",
             "type": "Number",
             "value": 20,
             "constraints": {
@@ -529,8 +515,8 @@
                 "type": "zeebe:input"
             },
             "optional": true,
-            "id": "body",
             "label": "Request body",
+            "id": "body",
             "type": "Text",
             "group": "payload"
         },
@@ -551,8 +537,8 @@
                 "type": "zeebe:input"
             },
             "optional": false,
-            "id": "ignoreNullValues",
             "label": "Ignore null values",
+            "id": "ignoreNullValues",
             "type": "Boolean",
             "value": false,
             "group": "payload"
@@ -563,8 +549,8 @@
                 "type": "zeebe:taskHeader",
                 "key": "elementTemplateVersion"
             },
-            "id": "version",
             "label": "Version",
+            "id": "version",
             "type": "Hidden",
             "value": "13",
             "group": "connector"
@@ -575,8 +561,8 @@
                 "type": "zeebe:taskHeader",
                 "key": "elementTemplateId"
             },
-            "id": "id",
             "label": "ID",
+            "id": "id",
             "type": "Hidden",
             "value": "io.camunda.connectors.HttpJson.v2",
             "group": "connector"
@@ -587,22 +573,23 @@
                 "type": "zeebe:taskHeader",
                 "key": "resultVariable"
             },
-            "id": "resultVariable",
             "label": "Result variable",
+            "id": "resultVariable",
             "type": "String",
             "group": "output"
         },
         {
+            "tooltip": "<div><p>Example response:<\/p><code>{\"status\":200,\"headers\":{\"Content-Type\":\"application/json\"},\"body\":{\"order\":{\"id\":\"123\",\"total\":\"100.00\u20ac\"}}}<\/code><p>Example FEEL expression: <code>= body.order.id<\/code> -&gt; <code>\"123\"<\/code><\/p><\/div>",
             "description": "Expression to map the response into process variables. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-expression\" target=\"_blank\">documentation<\/a>.",
             "feel": "required",
             "binding": {
                 "type": "zeebe:taskHeader",
                 "key": "resultExpression"
             },
-            "id": "resultExpression",
             "label": "Result expression",
+            "id": "resultExpression",
             "type": "Text",
-            "value": "{\n  myResponseBody: response.body\n  // Use FEEL to extract values, e.g.,:\n  // myUserId: response.body.post.userId\n}",
+            "value": "{\n  myResponseBody: response.body\n  // Use Expression to extract values, e.g.,:\n  // myUserId: response.body.post.userId\n}\n",
             "group": "output"
         },
         {
@@ -612,8 +599,8 @@
                 "type": "zeebe:taskHeader",
                 "key": "errorExpression"
             },
-            "id": "errorExpression",
             "label": "Error expression",
+            "id": "errorExpression",
             "type": "Text",
             "group": "error"
         },
@@ -624,8 +611,8 @@
                 "property": "retries",
                 "type": "zeebe:taskDefinition"
             },
-            "id": "retryCount",
             "label": "Retries",
+            "id": "retryCount",
             "type": "String",
             "value": "3",
             "group": "retries"
@@ -636,10 +623,22 @@
                 "type": "zeebe:taskHeader",
                 "key": "retryBackoff"
             },
-            "id": "retryBackoff",
             "label": "Retry backoff",
+            "id": "retryBackoff",
             "type": "String",
-            "value": "PT0S",
+            "value": "PT30S",
+            "group": "retries"
+        },
+        {
+            "description": "ISO-8601 duration after which Zeebe considers this job timed out if not yet completed. Leave empty to use the default timeout",
+            "binding": {
+                "type": "zeebe:taskHeader",
+                "key": "jobTimeout"
+            },
+            "optional": true,
+            "label": "Job timeout",
+            "id": "jobTimeout",
+            "type": "String",
             "group": "retries"
         }
     ]

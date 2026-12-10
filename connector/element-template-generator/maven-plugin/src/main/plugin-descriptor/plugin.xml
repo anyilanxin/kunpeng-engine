@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ Copyright Camunda Services GmbH and/or licensed to Camunda Services GmbH
+  ~ Copyright © 2026 anyilanxin zxh (anyilanxin@aliyun.com)
+  ~
+  ~ Licensed under the Apache License, Version 2.0 (the "License");
+  ~ you may not use this file except in compliance with the License.
+  ~ You may obtain a copy of the License at
+  ~
+  ~     http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<plugin>
+  <name>kunpeng-connector-element-template-maven-plugin</name>
+  <description>Generates element templates for connectors from annotations.</description>
+  <groupId>@GROUP@</groupId>
+  <artifactId>@ARTIFACT_ID@</artifactId>
+  <version>@VERSION@</version>
+  <goalPrefix>kunpeng-connector-element-template</goalPrefix>
+  <isolatedRealm>false</isolatedRealm>
+  <inheritedByDefault>true</inheritedByDefault>
+  <mojos>
+    <mojo>
+      <goal>generate-templates</goal>
+      <description>Generates element templates from connector classes annotated with ElementTemplate.</description>
+      <requiresDependencyResolution>compile+runtime</requiresDependencyResolution>
+      <requiresDirectInvocation>false</requiresDirectInvocation>
+      <requiresProject>true</requiresProject>
+      <requiresReports>false</requiresReports>
+      <aggregator>false</aggregator>
+      <requiresOnline>false</requiresOnline>
+      <inheritedByDefault>true</inheritedByDefault>
+      <phase>process-classes</phase>
+      <implementation>io.camunda.connector.generator.ElementTemplateGeneratorMojo</implementation>
+      <language>java</language>
+      <instantiationStrategy>per-lookup</instantiationStrategy>
+      <executionStrategy>once-per-session</executionStrategy>
+      <threadSafe>false</threadSafe>
+      <parameters>
+        <parameter>
+          <name>connectors</name>
+          <type>io.camunda.connector.generator.ConnectorConfig[]</type>
+          <required>true</required>
+          <editable>true</editable>
+          <description>Connector definitions: the annotated connector class to generate templates for, together with its file name mapping, hybrid switch and generation features.</description>
+        </parameter>
+        <parameter>
+          <name>project</name>
+          <type>org.apache.maven.project.MavenProject</type>
+          <required>true</required>
+          <editable>false</editable>
+          <description>The current project instance.</description>
+        </parameter>
+        <parameter>
+          <name>includeDependencies</name>
+          <type>java.lang.String[]</type>
+          <required>false</required>
+          <editable>true</editable>
+          <description>Project dependencies (groupId:artifactId) to add to the classpath used for template generation.</description>
+        </parameter>
+        <parameter>
+          <name>outputDirectory</name>
+          <type>java.lang.String</type>
+          <required>false</required>
+          <editable>true</editable>
+          <description>Directory where the generated element templates are written.</description>
+        </parameter>
+        <parameter>
+          <name>versionedDirectory</name>
+          <type>java.lang.String</type>
+          <required>false</required>
+          <editable>true</editable>
+          <description>Directory where versioned element template snapshots are written.</description>
+        </parameter>
+        <parameter>
+          <name>versionHistoryEnabled</name>
+          <type>java.lang.Boolean</type>
+          <required>false</required>
+          <editable>true</editable>
+          <description>Whether to write a versioned template snapshot when the template version changes.</description>
+        </parameter>
+      </parameters>
+      <configuration>
+        <connectors implementation="io.camunda.connector.generator.ConnectorConfig[]">${connectorClasses}</connectors>
+        <project implementation="org.apache.maven.project.MavenProject" default-value="${project}"/>
+        <includeDependencies implementation="java.lang.String[]">${includeDependencies}</includeDependencies>
+        <outputDirectory implementation="java.lang.String" default-value="${project.basedir}/element-templates">${outputDirectory}</outputDirectory>
+        <versionedDirectory implementation="java.lang.String" default-value="${project.basedir}/element-templates/versioned">${versionedDirectory}</versionedDirectory>
+        <versionHistoryEnabled implementation="java.lang.Boolean" default-value="false">${versionHistoryEnabled}</versionHistoryEnabled>
+      </configuration>
+    </mojo>
+  </mojos>
+</plugin>

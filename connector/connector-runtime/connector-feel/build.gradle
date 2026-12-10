@@ -6,6 +6,7 @@ description = "Connector FEEL evaluators"
 
 configure(jarInfo) {
     archiveName = "kunpeng-connector-feel"
+    licenseType = 'apache'
 }
 
 
