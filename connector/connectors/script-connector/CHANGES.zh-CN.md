@@ -7,7 +7,7 @@
 
 - 上游仓库：<https://github.com/camunda-community-hub/script-connector>
 - 导入时的来源提交（含上游最后一次提交）：<https://github.com/camunda-community-hub/script-connector/commit/7acc5cb4ba6c0750f7b366df38f112f30ecf8578>
-- 上游仓库的 fork 存档（用作代码存档）：<https://github.com/anyilanxin/script-connector/commit/7acc5cb4ba6c0750f7b366df38f112f30ecf8578>
+- 上游仓库的 fork 存档（用作代码存档）：<https://github.com/zxuanhong/script-connector/commit/7acc5cb4ba6c0750f7b366df38f112f30ecf8578>
 
 本目录是上级 `connector/` 树默认来源（Camunda Connectors 仓库）之外的例外来源，参见
 [../CHANGES.zh-CN.md](../CHANGES.zh-CN.md)。

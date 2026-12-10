@@ -8,7 +8,7 @@ the exception and carry their own separate source notes in their directories:
 
 - Upstream repository: <https://github.com/camunda-community-hub/script-connector>
 - Source commit at import time (last upstream commit included): <https://github.com/camunda-community-hub/script-connector/commit/7acc5cb4ba6c0750f7b366df38f112f30ecf8578>
-- Archived fork of the upstream repository (used as our code archive): <https://github.com/anyilanxin/script-connector/commit/7acc5cb4ba6c0750f7b366df38f112f30ecf8578>
+- Archived fork of the upstream repository (used as our code archive): <https://github.com/zxuanhong/script-connector/commit/7acc5cb4ba6c0750f7b366df38f112f30ecf8578>
 
 This directory is an exception to the default source of the parent `connector/` tree (the Camunda
 Connectors repository) — see [../CHANGES.md](../CHANGES.md).
