@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     id 'kunpeng.build-publish'
 }
@@ -6,8 +8,21 @@ description = "element-template-generator-maven-plugin"
 
 configure(jarInfo) {
     archiveName = "kunpeng-connector-element-template-maven-plugin"
+    licenseType = 'apache'
 }
 
+// Maven 插件描述符（plugin.xml）以模板形态经 token 注入坐标，避免版本手改漂移；
+// XML 内的 ${...} 是 Maven 表达式，须用 @TOKEN@ 替换而非 Groovy expand（expand 会吞掉它们）
+processResources {
+    from('src/main/plugin-descriptor') {
+        into 'META-INF/maven'
+        filter(ReplaceTokens, tokens: [
+            GROUP      : project.group,
+            ARTIFACT_ID: 'kunpeng-connector-element-template-maven-plugin',
+            VERSION    : project.version
+        ])
+    }
+}
 
 dependencies {
     implementation project(':connector:element-template-generator:generator-core')

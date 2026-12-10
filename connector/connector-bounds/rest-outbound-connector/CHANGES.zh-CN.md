@@ -11,6 +11,12 @@
    `com.anyilanxin.kunpeng.connector.rest`；出站入口类移入 `outbound` 方向包并改名
    （`HttpJsonFunction` → `HttpJsonOutboundFunction`，测试类随同）；服务注册随新 FQCN。
    连接器 type、element-template id 与注解取值不变。
+2. element-templates 改为本仓 Gradle 插件（`kunpeng.element-template`，任务
+   `generateElementTemplates`，启用 hybrid 与版本历史）从 `@ElementTemplate` 注解自动生成；
+   `element-templates/http-json-connector.json` 与 `hybrid/http-json-connector-hybrid.json`
+   按此再生成，现与当前 http-base 源码一致：新增 `jobTimeout`、移除 `storeResponse`、
+   `resultExpression` 提示与默认值及 `retryBackoff` 默认值随当前代码、属性顺序随当前生成器。
+   `versioned/` 历史快照未触碰。
 
 ## 版权与许可注意事项
 

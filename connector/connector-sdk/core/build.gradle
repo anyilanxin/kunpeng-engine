@@ -6,6 +6,7 @@ description = "Connector SDK Core"
 
 configure(jarInfo) {
     archiveName = "kunpeng-connector-sdk-core"
+    licenseType = 'apache'
 }
 
 

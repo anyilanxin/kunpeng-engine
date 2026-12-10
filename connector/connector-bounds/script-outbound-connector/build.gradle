@@ -1,5 +1,11 @@
 plugins {
     id 'kunpeng.build-publish'
+    id 'kunpeng.element-template'
+}
+
+elementTemplate {
+    connectors = ['com.anyilanxin.kunpeng.connector.script.outbound.ScriptOutboundFunction']
+    fileNames = ['io.camunda.community:script-connector': 'script-connector.json']
 }
 
 description = "Script Outbound Connector"

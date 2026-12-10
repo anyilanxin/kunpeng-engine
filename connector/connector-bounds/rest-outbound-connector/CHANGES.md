@@ -14,6 +14,13 @@ renaming). This file carries the notes for local changes in this directory only:
    direction package and was renamed (`HttpJsonFunction` → `HttpJsonOutboundFunction`, the test
    classes followed); the service registration follows the new FQCN. The connector type,
    element-template ids and annotation values are unchanged.
+2. Element templates are now generated from the `@ElementTemplate` annotations with the repository
+   Gradle plugin (`kunpeng.element-template`, task `generateElementTemplates`, hybrid templates and
+   version history enabled); `element-templates/http-json-connector.json` and
+   `hybrid/http-json-connector-hybrid.json` were regenerated accordingly and now match the current
+   http-base sources: `jobTimeout` was added, `storeResponse` was removed, the `resultExpression`
+   tooltip/default and the `retryBackoff` default follow the current code, and the property order
+   changed with the current generator. The `versioned/` history snapshots are untouched.
 
 ## Copyright and License Notes
 

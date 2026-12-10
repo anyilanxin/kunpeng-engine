@@ -31,6 +31,11 @@
    （`ScriptConnector` → `ScriptOutboundFunction`、`ScriptConnectorLegacy` →
    `ScriptLegacyOutboundFunction`，服务注册同步）；SPI 服务文件名随新包名。连接器 type、
    element-template id 与注解取值不变。
+4. element-templates 改为本仓 Gradle 插件（`kunpeng.element-template`，任务
+   `generateElementTemplates`）从 `@ElementTemplate` 注解自动生成；已提交的
+   `element-templates/script-connector.json` 按此再生成，现与当前源码一致：新增 `jobTimeout`
+   属性、`resultExpression`/`resultVariable` 描述与 `retryBackoff` 默认值（`PT30S`）随当前代码、
+   省略空的 `metadata.keywords`。
 
 ## 版权与许可注意事项
 

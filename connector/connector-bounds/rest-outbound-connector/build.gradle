@@ -1,5 +1,13 @@
 plugins {
     id 'kunpeng.build-publish'
+    id 'kunpeng.element-template'
+}
+
+elementTemplate {
+    connectors = ['com.anyilanxin.kunpeng.connector.rest.outbound.HttpJsonOutboundFunction']
+    fileNames = ['io.camunda.connectors.HttpJson.v2': 'http-json-connector.json']
+    hybrid = true
+    versionHistory = true
 }
 
 description = "Rest Outbound Connector"

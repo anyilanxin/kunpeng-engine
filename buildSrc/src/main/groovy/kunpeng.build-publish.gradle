@@ -24,8 +24,9 @@ interface PublishPluginExtension {
     Property<String> getArchiveName()
     // 1. mpl
     // 2. apache,mpl
-    // 3. agpl
-    // 4. 默认agpl
+    // 3. apache
+    // 4. agpl
+    // 5. 默认agpl
     Property<String> getLicenseType()
 }
 
@@ -33,7 +34,7 @@ def extension = project.extensions.create("jarInfo", PublishPluginExtension)
 extension.archiveName.convention(project.name)
 extension.licenseType.convention('gpl')
 
-def metaAndLicense(Jar jarTask, String group, String archiveBaseName, boolean isProjectLicense) {
+def metaAndLicense(Jar jarTask, String group, String archiveBaseName, boolean isProjectLicense, String licenseType) {
     jarTask.manifest {
         attributes(
                 'Implementation-Title': archiveBaseName,
@@ -57,6 +58,9 @@ def metaAndLicense(Jar jarTask, String group, String archiveBaseName, boolean is
         if (isProjectLicense) {
             from "$projectDir/LICENSE"
             from "$projectDir/licenses"
+        } else if (licenseType == 'apache') {
+            from "$rootDir/licenses/APACHE-2.0.txt"
+            rename "APACHE-2.0.txt", "LICENSE"
         } else {
             from "$rootDir/licenses/GNU-AGPL-3.0.txt"
             rename "GNU-AGPL-3.0.txt", "LICENSE"
@@ -87,7 +91,7 @@ afterEvaluate {
         enabled = true
         archiveBaseName = currentArchiveBaseName
         archiveClassifier = ''
-        metaAndLicense(it as Jar, project.group as String, currentArchiveBaseName, projectLicense)
+        metaAndLicense(it as Jar, project.group as String, currentArchiveBaseName, projectLicense, licenseType)
     }
 
     //打包源码
@@ -95,7 +99,7 @@ afterEvaluate {
         from sourceSets.main.allJava
         archiveClassifier = 'sources'
         archiveBaseName = currentArchiveBaseName
-        metaAndLicense(it, project.group as String, currentArchiveBaseName, projectLicense)
+        metaAndLicense(it, project.group as String, currentArchiveBaseName, projectLicense, licenseType)
     }
 
     javadoc {
@@ -138,6 +142,11 @@ afterEvaluate {
                             license {
                                 name = 'MPL-2.0'
                                 url = 'https://github.com/anyilanxin/anyi-kunpeng/blob/master/licenses/MPL-2.0.txt'
+                            }
+                        } else if (licenseType == 'apache') {
+                            license {
+                                name = 'APACHE-2.0'
+                                url = 'https://github.com/anyilanxin/anyi-kunpeng/blob/master/licenses/APACHE-2.0.txt'
                             }
                         } else {
                             license {

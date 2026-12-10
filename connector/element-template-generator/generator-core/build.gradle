@@ -6,6 +6,7 @@ description = "element-template-generator-core"
 
 configure(jarInfo) {
     archiveName = "kunpeng-connector-element-template-core"
+    licenseType = 'apache'
 }
 
 
