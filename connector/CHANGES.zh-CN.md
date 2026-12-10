@@ -32,6 +32,15 @@
    （上游同级的 `polling`、`graphql` 模块未导入）。element-template-generator 各模块（`http-dsl`、
    `openapi-parser`、`postman-collections-parser`）原先指向外部的 `connector-http-base` 引用改为本地
    `:connector:connector-commons:http-base` 工程。
+7. **`connectors/` 更名为 `connector-bounds/`**：连接器实现目录现为
+   `connector/connector-bounds/`——按方向（bound）组织的连接器实现集，与 connector-standards
+   规范的模块命名（`xxx-inbound-connector` / `xxx-outbound-connector` /
+   `xxx-inbound-outbound-connector`）呼应；`settings.gradle` 与 runtime-bundle 构建文件同步，
+   Gradle 工程路径为 `:connector:connector-bounds:<模块>`。
+8. **修复 runtime bundle 的连接器聚合**：`connector-runtime-bundle/build.gradle` 的聚合循环自
+   Maven→Gradle 迁移起从未命中——工程引用被拼成 `:connector:connector:${name}` 且以 Groovy
+   GString 与工程清单比较（GString 与 String 恒不等），bundle 从未真正携带连接器实现。现直接
+   聚合全部 connector-bounds 模块（发布 POM 已验证）。
 
 ## 版权与许可注意事项
 

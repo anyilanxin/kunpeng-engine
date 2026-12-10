@@ -1,0 +1,15 @@
+plugins {
+    id 'kunpeng.build-publish'
+}
+
+description = "File Watch Inbound Connector"
+
+configure(jarInfo) {
+    archiveName = "kunpeng-file-watch-inbound-connector"
+}
+
+
+dependencies {
+    compileOnly project(':connector:connector-sdk:core')
+    implementation 'org.slf4j:slf4j-api'
+}

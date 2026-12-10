@@ -1,0 +1,23 @@
+# kunpeng-rest-outbound-connector Change Notes
+
+[中文](./CHANGES.zh-CN.md)
+
+The code in this directory originates from the Camunda Connectors repository — the default source of
+the parent `connector/` tree; see [../../CHANGES.md](../../CHANGES.md) for the import source commit
+and the tree-wide follow-up adjustments (license headers, pruning, Gradle build files, directory
+renaming). This file carries the notes for local changes in this directory only:
+
+1. Restructured per the repository connector-standards spec: the directory was renamed from `rest`
+   to `rest-outbound-connector` (direction-suffixed module naming); the implementation package was
+   migrated from `io.camunda.connector.http.rest` to this engine's own namespace
+   `com.anyilanxin.kunpeng.connector.rest`; the outbound entry class moved into the `outbound`
+   direction package and was renamed (`HttpJsonFunction` → `HttpJsonOutboundFunction`, the test
+   classes followed); the service registration follows the new FQCN. The connector type,
+   element-template ids and annotation values are unchanged.
+
+## Copyright and License Notes
+
+- The upstream project is licensed under Apache 2.0. The license headers carry the anyilanxin
+  copyright notice appended to the original one; do not modify or remove them.
+- For newly added files, the applicable license is determined by the license header and copyright
+  notice of each file.
