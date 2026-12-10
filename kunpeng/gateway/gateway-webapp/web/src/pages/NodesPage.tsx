@@ -122,7 +122,7 @@ export default function NodesPage() {
         </span>
       ),
     },
-    { title: 'Node Source ID', dataIndex: 'nodeSourceId', width: 140, render: (id: number) => <Tag className="id-tag">#{id}</Tag> },
+    { title: t('app.nodes.colNodeOrdinal'), dataIndex: 'nodeSourceId', width: 140, render: (id: number) => <Tag className="id-tag">#{id}</Tag> },
     {
       title: t('app.nodes.colLeaders'),
       key: 'leaders',
@@ -232,7 +232,7 @@ export default function NodesPage() {
             <Descriptions column={2} size="medium" bordered items={[
               { key: 'address', label: t('app.nodes.colAddress'), children: selectedNode.address, span: 2 },
               { key: 'roles', label: t('app.nodes.labelRole'), children: <NodeTypeTags gateway={gatewayBareIds.has(bareId(selectedNode.memberId))} />, span: 2 },
-              { key: 'source', label: 'Node Source ID', children: selectedNode.nodeSourceId },
+              { key: 'nodeOrdinal', label: t('app.nodes.labelNodeOrdinal'), children: selectedNode.nodeSourceId },
               { key: 'count', label: t('app.nodes.labelReplicaCount'), children: selectedNode.partitions.length },
               { key: 'leaders', label: 'Leader', children: selectedNode.partitions.filter((item) => item.role === 'LEADER').length },
               { key: 'followers', label: 'Follower', children: selectedNode.partitions.filter((item) => item.role === 'FOLLOWER').length },
