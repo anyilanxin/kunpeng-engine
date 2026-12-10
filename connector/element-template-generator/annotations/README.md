@@ -123,7 +123,7 @@ For example, if you want to add a condition for the nested properties of the `My
 class, you can annotate the field with `@NestedProperties` and define the condition there:
 
 ```java
-import io.camunda.connector.generator.annotation.TemplateProperty.PropertyCondition;
+import com.anyilanxin.connector.generator.annotation.TemplateProperty.PropertyCondition;
 
 @NestedProperties(condition = @PropertyCondition(property = "someProperty", equals = "someValue"))
 private MyNestedInput nested;

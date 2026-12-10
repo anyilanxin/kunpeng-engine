@@ -139,24 +139,24 @@ camunda.client.grpc-address=http://127.0.0.1:26500
 
 The runtime picks up outbound connectors available on the classpath automatically unless [overriden through manual configuration](#manual-discovery).
 The automatic discovery is based on the Java ServiceLoader mechanism.
-It looks for all classes implementing the `io.camunda.connector.api.outbound.OutboundConnectorFunction` 
-or `io.camunda.connector.api.inbound.InboundConnectorExecutable` interfaces. For automatic discovery to work,
-you need to create a file `META-INF/services/io.camunda.connector.api.outbound.OutboundConnectorFunction`
-or `META-INF/services/io.camunda.connector.api.inbound.InboundConnectorExecutable` in your connector jar file.
+It looks for all classes implementing the `com.anyilanxin.connector.api.outbound.OutboundConnectorFunction` 
+or `com.anyilanxin.connector.api.inbound.InboundConnectorExecutable` interfaces. For automatic discovery to work,
+you need to create a file `META-INF/services/com.anyilanxin.connector.api.outbound.OutboundConnectorFunction`
+or `META-INF/services/com.anyilanxin.connector.api.inbound.InboundConnectorExecutable` in your connector jar file.
 This file must contain the fully qualified class name of your connector class.
 
 It uses the default configuration specified through the `@OutboundConnector` annotation in these cases.
 
 ```bash
 java -cp 'connector-runtime-VERSION-with-dependencies.jar:connector-http-json-VERSION-with-dependencies.jar' \
-    io.camunda.connector.bundle.ConnectorRuntimeApplication
+    com.anyilanxin.connector.bundle.ConnectorRuntimeApplication
 ```
 
 Note that you need to use `;` instead of `:` on Windows machines:
 
 ```bash
 java -cp 'connector-runtime-VERSION-with-dependencies.jar;connector-http-json-VERSION-with-dependencies.jar' \
-    io.camunda.connector.bundle.ConnectorRuntimeApplication
+    com.anyilanxin.connector.bundle.ConnectorRuntimeApplication
 ```
 
 #### Manual Discovery
@@ -173,11 +173,11 @@ Through that configuration you define all job workers to run.
 Specifying optional values allow you to override `@OutboundConnector` provided connector configuration.
 
 ```bash
-CONNECTOR_HTTPJSON_FUNCTION=io.camunda.connector.http.rest.HttpJsonFunction
+CONNECTOR_HTTPJSON_FUNCTION=com.anyilanxin.connector.http.rest.HttpJsonFunction
 CONNECTOR_HTTPJSON_TYPE=non-default-httpjson-task-type
 
 java -cp 'connector-runtime-VERSION-with-dependencies.jar:connector-http-json-VERSION-with-dependencies.jar' \
-    io.camunda.connector.bundle.ConnectorRuntimeApplication
+    com.anyilanxin.connector.bundle.ConnectorRuntimeApplication
 ```
 
 ## Secrets
@@ -189,7 +189,7 @@ This secret provider is used by the Runtime to resolve secrets. You can also def
 
 You can make your custom secret provider discoverable in 2 ways:
 - Using the Java `SeviceLoader` pattern
-    - Add a file `META-INF/services/io.camunda.connector.api.secret.SecretProvider` to the classpath
+    - Add a file `META-INF/services/com.anyilanxin.connector.api.secret.SecretProvider` to the classpath
     - The file should contain the fully qualified name of your secret provider class
     - This method is implemented in the [Connector SDK](https://github.com/camunda/connector-sdk) and is also supported in custom Connector Runtimes out of the box
 - By defining your `SecretProvider` as a Spring bean

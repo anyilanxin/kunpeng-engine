@@ -122,7 +122,7 @@ rules are skipped for that file to avoid noisy cascades.
 
 ## Adding a rule
 
-1. Implement `io.camunda.connector.validator.core.Rule` (single-file) or
-   `io.camunda.connector.validator.core.MultiFileRule` (cross-file).
+1. Implement `com.anyilanxin.connector.validator.core.Rule` (single-file) or
+   `com.anyilanxin.connector.validator.core.MultiFileRule` (cross-file).
 2. Add it to the corresponding list in `ValidatorCommand`.
 3. Write a fixture-driven unit test in `src/test/java/.../rule/`.

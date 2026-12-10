@@ -18,6 +18,11 @@
    `resultExpression` 提示与默认值及 `retryBackoff` 默认值随当前代码、属性顺序随当前生成器。
    `versioned/` 历史快照未触碰。
 
+3. 连接器树包名前缀统一：实现包由 `com.anyilanxin.kunpeng.connector.rest` 迁至
+   `com.anyilanxin.connector.rest`（物理目录、SPI 服务文件名与内容同步）。版权行按上游来源如实：上游带 2017 camunda 行的保留并在其后追加 anyilanxin 行；上游无头的社区
+   贡献者文件第一行写 `Copyright camunda-community-hub contributors`（并非 camunda services GmbH
+   的代码）；原本无头的文件补完整 Apache 2.0 头。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，

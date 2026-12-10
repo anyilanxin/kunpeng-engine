@@ -1,0 +1,97 @@
+/*
+ * Copyright Camunda Services GmbH and/or licensed to Camunda Services GmbH
+ * Copyright © 2026 anyilanxin zxh (anyilanxin@aliyun.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.anyilanxin.connector.feel.jackson;
+
+import com.anyilanxin.connector.feel.FeelExpressionEvaluator;
+import com.fasterxml.jackson.annotation.JsonMerge;
+import java.util.Map;
+import java.util.function.Function;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.BeanProperty;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.type.TypeFactory;
+
+class FeelFunctionDeserializer<IN, OUT> extends AbstractFeelDeserializer<Function<IN, OUT>> {
+
+  private final JavaType outputType;
+
+  private static final TypeReference<Map<String, Object>> MAP_TYPE_REF = new TypeReference<>() {};
+
+  public FeelFunctionDeserializer(JavaType outputType, FeelExpressionEvaluator evaluator) {
+    super(evaluator, false);
+    this.outputType = outputType;
+  }
+
+  @Override
+  @SuppressWarnings("unchecked")
+  protected Function<IN, OUT> doDeserialize(
+      JsonNode node, JsonNode feelContext, DeserializationContext deserializationContext) {
+    return (input) -> {
+      JsonNode jsonNode =
+          BLANK_OBJECT_MAPPER.valueToTree(
+              evaluateFeelExpression(
+                  deserializationContext,
+                  node.textValue(),
+                  deserializationContext.getTypeFactory().constructType(JsonNode.class),
+                  input,
+                  feelContext));
+      if (jsonNode == null || jsonNode.isNull()) {
+        return null;
+      }
+      if (outputType.getRawClass() == String.class && jsonNode.isObject()) {
+        return (OUT) BLANK_OBJECT_MAPPER.writeValueAsString(jsonNode);
+      } else {
+        return deserializationContext.readTreeAsValue(jsonNode, outputType);
+      }
+    };
+  }
+
+  @Override
+  public ValueDeserializer<?> createContextual(DeserializationContext ctxt, BeanProperty property) {
+    if (property != null) {
+      if (property.getType().containedTypeCount() == 2) {
+        var outputType = property.getType().containedType(1);
+        return new FeelFunctionDeserializer<>(outputType, evaluator);
+      }
+    }
+
+    return new FeelFunctionDeserializer<>(TypeFactory.unknownType(), evaluator);
+  }
+
+  private static class MergedContext {
+    @JsonMerge Map<String, Object> context;
+
+    public MergedContext() {
+      this.context = null;
+    }
+
+    public MergedContext(Map<String, Object> context) {
+      this.context = context;
+    }
+
+    public void setContext(Map<String, Object> context) {
+      this.context = context;
+    }
+
+    public Map<String, Object> getContext() {
+      return context;
+    }
+  }
+}

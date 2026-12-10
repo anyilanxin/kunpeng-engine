@@ -40,7 +40,7 @@ Add the following plugin to your `pom.xml`:
   <configuration>
     <connectors>
       <connector>
-        <connectorClass>io.camunda.connector.MyConnector</connectorClass>
+        <connectorClass>com.anyilanxin.connector.MyConnector</connectorClass>
       </connector>
     </connectors>
   </configuration>
@@ -64,7 +64,7 @@ by adding the following configuration to the plugin:
 
 <configuration>
   <connectorClasses>
-    <connectorClass>io.camunda.connector.MyConnector</connectorClass>
+    <connectorClass>com.anyilanxin.connector.MyConnector</connectorClass>
   </connectorClasses>
   <includeDependencies>
     <includeDependency>io.camunda.connector:my-connector-library</includeDependency>
@@ -85,7 +85,7 @@ If you want to generate an element template for a Connector that should work in 
 <configuration>
   <connectors>
     <connector>
-      <connectorClass>io.camunda.connector.MyConnector</connectorClass>
+      <connectorClass>com.anyilanxin.connector.MyConnector</connectorClass>
       <generateHybridTemplates>true</generateHybridTemplates>
     </connector>
   </connectors>
@@ -107,7 +107,7 @@ the file name by setting the `templateFileName` configuration parameter:
 
 <configuration>
   <connectorClasses>
-    <connectorClass>io.camunda.connector.MyConnector</connectorClass>
+    <connectorClass>com.anyilanxin.connector.MyConnector</connectorClass>
     <templateFileName>my-custom-template</templateFileName>
   </connectorClasses>
 </configuration>
@@ -133,7 +133,7 @@ This can be done like this:
 <configuration>
   <connectors>
     <connector>
-      <connectorClass>io.camunda.connector.MyConnector</connectorClass>
+      <connectorClass>com.anyilanxin.connector.MyConnector</connectorClass>
       <writeMetaInfFileGeneration>false</writeMetaInfFileGeneration>
     </connector>
   </connectors>

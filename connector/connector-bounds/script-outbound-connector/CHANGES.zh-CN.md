@@ -37,6 +37,11 @@
    属性、`resultExpression`/`resultVariable` 描述与 `retryBackoff` 默认值（`PT30S`）随当前代码、
    省略空的 `metadata.keywords`。
 
+5. 连接器树包名前缀统一：实现包由 `com.anyilanxin.kunpeng.connector.script` 迁至
+   `com.anyilanxin.connector.script`（物理目录、SPI 服务文件名与内容同步）。版权行按上游来源如实：上游带 2017 camunda 行的保留并在其后追加 anyilanxin 行；上游无头的社区
+   贡献者文件第一行写 `Copyright camunda-community-hub contributors`（并非 camunda services GmbH
+   的代码）；原本无头的文件补完整 Apache 2.0 头。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。

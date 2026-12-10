@@ -23,8 +23,8 @@ You can create a job worker by wrapping a Connector function like this:
 
 ```java
 import com.anyilanxin.kunpeng.client.KunpengClient;
-import io.camunda.connector.slack.outbound.SlackFunction;
-import io.camunda.connector.runtime.jobworker.api.outbound.ConnectorJobHandler;
+import com.anyilanxin.connector.slack.outbound.SlackFunction;
+import com.anyilanxin.connector.runtime.jobworker.api.outbound.ConnectorJobHandler;
 import io.camunda.zeebe.client.ZeebeClient;
 
 public class Main {
@@ -58,7 +58,7 @@ variables and with SPI. Only one configuration approach must be used per applica
 Outbound Connector configuration example:
 
 ```
-CONNECTOR_SLACK_FUNCTION=io.camunda.connector.runtime.util.outbound.SlackFunction
+CONNECTOR_SLACK_FUNCTION=com.anyilanxin.connector.runtime.util.outbound.SlackFunction
 CONNECTOR_SLACK_TYPE=io.camunda.connector:SLACK
 CONNECTOR_SLACK_INPUT_VARIABLES=foo,bar
 CONNECTOR_SLACK_TIMEOUT=10000 # optional
@@ -67,7 +67,7 @@ CONNECTOR_SLACK_TIMEOUT=10000 # optional
 Inbound Connector configuration example:
 
 ```
-CONNECTOR_KAFKA_SUBSCRIPTION_EXECUTABLE=io.camunda.connector.runtime.util.outbound.KafkaSubscription
+CONNECTOR_KAFKA_SUBSCRIPTION_EXECUTABLE=com.anyilanxin.connector.runtime.util.outbound.KafkaSubscription
 CONNECTOR_KAFKA_SUBSCRIPTION_TYPE=io.camunda.connector:KAFKA_SUBSCRIPTION
 ```
 

@@ -72,6 +72,22 @@ constrained by the upstream release cadence.
    publish plugin gained an `apache` branch, so the POM license matches the Apache 2.0 source
    headers). A public integration guide lives at `docs/element-template-generation.md`.
 
+10. **Unified the package prefix across the whole tree to `com.anyilanxin.connector`** and
+   fixed up copyright headers: the former fork-layer `io.camunda.*` packages (connector SDK,
+   commons, runtime, element-template generator — 660+ files) and the connector implementation
+   packages (`com.anyilanxin.kunpeng.connector.*`) now share the single prefix
+   `com.anyilanxin.connector.*`; physical directories, `META-INF/services` file names and
+   contents, the Gradle plugin descriptor (`implementation-class`, runner `MAIN_CLASS`), the
+   maven-plugin descriptor (`plugin.xml` implementation/type entries), Spring auto-configuration
+   registrations, bean-validation constraint definitions and in-tree READMEs all follow. External
+   contracts (connector types, element-template ids) are untouched. Copyright headers were made honest about provenance:
+   files whose upstream actually carries a camunda copyright line keep it and gained the
+   anyilanxin line after it (29 files, incl. rest / http-base files that had silently missed the
+   anyilanxin line); files whose upstream has no copyright header at all (community-contributed
+   code from camunda-community-hub) carry `Copyright camunda-community-hub contributors` as the
+   first line instead — they are NOT camunda Services GmbH code; files with no header whatsoever
+   received the full Apache 2.0 header.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0. The license headers now carry the anyilanxin

@@ -45,6 +45,14 @@ constrained by the upstream release cadence.
    descriptions and the `retryBackoff` default (`PT30S`) follow the current code, and the empty
    `metadata.keywords` block is omitted.
 
+5. Package prefix unified across the connector tree: the implementation package moved from
+   `com.anyilanxin.kunpeng.connector.script` to
+   `com.anyilanxin.connector.script` (directory, SPI service
+   file names and contents follow). Copyright lines follow upstream provenance: files whose upstream carries the 2017 camunda line keep it
+   with the anyilanxin line appended; community-contributed files without an upstream header carry
+   `Copyright camunda-community-hub contributors` first (not camunda Services GmbH code); headerless
+   files received the full Apache 2.0 header.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0.

@@ -4,7 +4,7 @@ plugins {
 }
 
 elementTemplate {
-    connectors = ['com.anyilanxin.kunpeng.connector.script.outbound.ScriptOutboundFunction']
+    connectors = ['com.anyilanxin.connector.script.outbound.ScriptOutboundFunction']
     fileNames = ['io.camunda.community:script-connector': 'script-connector.json']
 }
 

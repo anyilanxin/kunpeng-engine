@@ -59,7 +59,7 @@ class ElementTemplatePluginExtension {
  */
 class ElementTemplatePlugin implements Plugin<Project> {
 
-    static final String MAIN_CLASS = 'io.camunda.connector.generator.gradle.ElementTemplateGenerationMain'
+    static final String MAIN_CLASS = 'com.anyilanxin.connector.generator.gradle.ElementTemplateGenerationMain'
     static final String CONFIGURATION_NAME = 'elementTemplateGenerator'
     static final String TASK_NAME = 'generateElementTemplates'
 
