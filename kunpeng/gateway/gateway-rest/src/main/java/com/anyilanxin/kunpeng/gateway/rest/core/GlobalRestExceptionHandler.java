@@ -16,9 +16,11 @@
  */
 package com.anyilanxin.kunpeng.gateway.rest.core;
 
+import com.anyilanxin.kunpeng.broker.client.core.BrokerException;
 import com.anyilanxin.kunpeng.broker.client.core.LeaderChangedException;
 import com.anyilanxin.kunpeng.protocol.gateway.GatewayLoggers;
 import jakarta.validation.ConstraintViolationException;
+import java.util.concurrent.CompletionException;
 import org.slf4j.Logger;
 import org.springframework.core.io.buffer.DataBufferLimitException;
 import org.springframework.http.ResponseEntity;
@@ -66,6 +68,31 @@ public class GlobalRestExceptionHandler {
   public Mono<ResponseEntity<Result<Void>>> handleLeaderChanged(
       final LeaderChangedException exception) {
     return Mono.just(ResponseEntity.ok(Result.fail(503, exception.getMessage())));
+  }
+
+  /**
+   * 聚合类接口用 join/get 收底层异步结果，失败被包成 CompletionException（根因不可达具名分支， 此前一律落兜底分支透出「服务内部错误：
+   * CompletionException」无语义类名）。解包根因后按根因类型归类：broker 查询/命令 失败透出其携带的错误码与消息（如「not found leader」），leader
+   * 变更沿用 503，其余归 500 且 类型名取根因；完整堆栈仍记日志。
+   */
+  @ExceptionHandler(CompletionException.class)
+  public Mono<ResponseEntity<Result<Void>>> handleCompletion(final CompletionException exception) {
+    LOG.error("Rest async call failed", exception);
+    Throwable cause = exception;
+    while (cause.getCause() != null && cause.getCause() != cause) {
+      cause = cause.getCause();
+    }
+    if (cause instanceof final BrokerException broker) {
+      return Mono.just(ResponseEntity.ok(Result.fail(broker.getCode(), broker.getMessage())));
+    }
+    if (cause instanceof final BrokerCommandException broker) {
+      return Mono.just(ResponseEntity.ok(Result.fail(broker.getCode(), broker.getMessage())));
+    }
+    if (cause instanceof final LeaderChangedException leader) {
+      return Mono.just(ResponseEntity.ok(Result.fail(503, leader.getMessage())));
+    }
+    return Mono.just(
+        ResponseEntity.ok(Result.fail(500, "服务内部错误：" + cause.getClass().getSimpleName())));
   }
 
   /** 客户端入参错误：消息面向调用方可读，归 400 */
