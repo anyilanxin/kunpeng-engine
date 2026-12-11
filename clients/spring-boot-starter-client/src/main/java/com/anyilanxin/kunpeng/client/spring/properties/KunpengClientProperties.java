@@ -88,7 +88,11 @@ public class KunpengClientProperties {
    */
   private Duration gatewayLoadQuery;
 
-  private boolean plaintext;
+  /**
+   * 连接安全模式：{@code true} 明文、{@code false} TLS。三态——未配置（{@code null}）时按 {@code grpc-address} 的 scheme
+   * 推导（{@code http} 明文、{@code https} TLS）。
+   */
+  private Boolean plaintext;
 
   @NestedConfigurationProperty
   private KunpengClientDeploymentProperties deployment = new KunpengClientDeploymentProperties();
@@ -279,11 +283,11 @@ public class KunpengClientProperties {
         + '}';
   }
 
-  public boolean isPlaintext() {
+  public Boolean getPlaintext() {
     return plaintext;
   }
 
-  public void setPlaintext(final boolean plaintext) {
+  public void setPlaintext(final Boolean plaintext) {
     this.plaintext = plaintext;
   }
 }

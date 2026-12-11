@@ -65,7 +65,7 @@ public class SpringKunpengClientConfiguration implements KunpengClientConfigurat
     this.credentialsProvider = credentialsProvider;
     this.authorizationMetadataProvider = authorizationMetadataProvider.getIfAvailable();
     this.authorizationTokenProvider = authorizationTokenProvider.getIfAvailable();
-    plaintext = kunpengClientProperties.isPlaintext();
+    plaintext = resolvePlaintext(kunpengClientProperties);
   }
 
   private static <T> T propertyOrDefault(final T property, final T defaultValue) {
@@ -73,6 +73,28 @@ public class SpringKunpengClientConfiguration implements KunpengClientConfigurat
       return defaultValue;
     }
     return property;
+  }
+
+  /**
+   * 连接安全模式解析：显式 {@code kunpeng.client.plaintext} 属性最高优先；未配置时按 {@code grpc-address} 的 scheme
+   * 推导——{@code http} 明文、{@code https} TLS（地址未配置时回落 默认地址 {@code https}）。其余 scheme 直接拒绝，不在建链后才暴露。
+   */
+  private static boolean resolvePlaintext(final KunpengClientProperties properties) {
+    final Boolean explicit = properties.getPlaintext();
+    if (explicit != null) {
+      return explicit;
+    }
+    final URI grpcAddress =
+        propertyOrDefault(properties.getGrpcAddress(), DEFAULT.getGrpcAddress());
+    final String scheme = grpcAddress.getScheme();
+    if ("https".equalsIgnoreCase(scheme)) {
+      return false;
+    }
+    if ("http".equalsIgnoreCase(scheme)) {
+      return true;
+    }
+    throw new IllegalArgumentException(
+        "kunpeng.client.grpc-address scheme must be http or https but was: " + grpcAddress);
   }
 
   @Override
