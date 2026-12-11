@@ -15,7 +15,7 @@
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 import { useMemo, useState } from 'react';
-import { Button, Descriptions, Drawer, Empty, Input, Select, Table, Tabs, Tag } from 'antd';
+import { Button, Descriptions, Drawer, Empty, Input, Select, Table, Tabs, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import {
   ApiOutlined,
@@ -49,6 +49,17 @@ function groupSessionsByWorker(sessions: { gateway: string; address: string; ses
   }
   return Array.from(groups.entries()).map(([worker, list]) => ({ worker, sessions: list }));
 }
+
+/** 任务类型徽章单元格：长类型串自动省略（样式补丁在 gateway-webapp.css .job-type__name），悬停气泡提示全文（仅真截断时出现） */
+const JobTypeCell = ({ jobType }: { jobType: string }) => (
+  <div className={`job-type job-type--${jobColor(jobType)}`}>
+    <span><ThunderboltOutlined /></span>
+    <div>
+      <Typography.Text className="job-type__name" ellipsis={{ tooltip: jobType }}>{jobType}</Typography.Text>
+      <small>{formatJobType(jobType)}</small>
+    </div>
+  </div>
+);
 
 export default function JobWorkersPage() {
   const { t } = useTranslation();
@@ -86,7 +97,7 @@ export default function JobWorkersPage() {
       dataIndex: 'jobType',
       width: 190,
       fixed: 'left',
-      render: (jobType: string) => <div className={`job-type job-type--${jobColor(jobType)}`}><span><ThunderboltOutlined /></span><div><strong>{jobType}</strong><small>{formatJobType(jobType)}</small></div></div>,
+      render: (jobType: string) => <JobTypeCell jobType={jobType} />,
     },
     { title: t('app.workers.colWorker'), dataIndex: 'worker', width: 180, render: (worker: string) => <span className="worker-name"><ApiOutlined />{worker}</span> },
     { title: 'Session ID', dataIndex: 'sessionId', width: 110, sorter: (a, b) => a.sessionId - b.sessionId, render: (id: number) => <Tag className="id-tag">#{id}</Tag> },
@@ -173,7 +184,7 @@ export default function JobWorkersPage() {
                   title: t('app.common.jobType'),
                   dataIndex: 'jobType',
                   width: 220,
-                  render: (jobType: string) => <div className={`job-type job-type--${jobColor(jobType)}`}><span><ThunderboltOutlined /></span><div><strong>{jobType}</strong><small>{formatJobType(jobType)}</small></div></div>,
+                  render: (jobType: string) => <JobTypeCell jobType={jobType} />,
                 },
                 { title: t('app.workers.colSubs'), dataIndex: 'sessions', width: 100, sorter: (a, b) => a.sessions.length - b.sessions.length, render: (sessions: unknown[]) => <span className="number-cell number-cell--leader">{sessions.length}</span> },
                 {

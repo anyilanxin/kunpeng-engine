@@ -475,6 +475,7 @@
     "biz": {
         "diagram": {"renderFailed": "流程圖渲染失敗"},
         "instance": {
+            "summary": "流程實例",
             "tabCompleted": "已完結（歸檔）",
             "variableName": "變數名",
             "variableValue": "變數值",
@@ -496,6 +497,7 @@
             "variableScope": "作用域 ID"
         },
         "task": {
+            "summary": "用戶任務",
             "owner": "擁有者",
             "instanceSection": "所屬流程實例",
             "dueDate": "到期時間",
@@ -521,6 +523,7 @@
             "filterTenant": "租戶",
             "refresh": "重新整理",
             "prevPage": "上一頁",
+            "rows": "{{count}} 筆",
             "empty": "暫無資料",
             "filterDefinitionKey": "流程定義 Key",
             "partitionPlaceholder": "選擇業務分區",
@@ -533,10 +536,12 @@
             "endTime": "結束時間",
             "page": "第",
             "actions": "操作",
+            "liveSnapshot": "即時快照",
             "tenant": "租戶"
         },
         "header": {"eyebrow": "業務執行監管"},
         "definition": {
+            "summary": "流程定義",
             "ttlForever": "永久",
             "description": "查詢部署分區中的流程定義，支援按定義 Key 與租戶過濾並預覽 BPMN 流程圖。",
             "detailTitle": "流程定義詳情",
@@ -553,6 +558,7 @@
         },
         "job": {
             "deniedReason": "拒絕/失敗原因",
+            "summary": "活躍 Job",
             "retries": "剩餘重試",
             "activityKey": "活動節點",
             "description": "按業務分區檢視活躍 Job 佇列，追蹤任務類型、重試次數與鎖定執行器。",

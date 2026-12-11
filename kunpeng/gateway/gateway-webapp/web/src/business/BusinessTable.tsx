@@ -14,6 +14,7 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+import type { ReactNode } from 'react';
 import { Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
@@ -28,9 +29,16 @@ interface BusinessTableProps<R> {
   emptyText: string;
   /** 行点击（详情打开） */
   onRowClick?: (row: R) => void;
+  /** 面板顶行（页签/分区选择/筛选条件组，JobWorker 管理页面板顶行同款） */
+  top?: ReactNode;
+  /** 摘要条粗标签（JobWorker 管理页摘要条同款） */
+  summary?: ReactNode;
+  /** 摘要条小注（当前分区/页签等上下文） */
+  summaryNote?: ReactNode;
 }
 
-/** 业务查询列表通用表格：表格体吃满页面剩余高度（page--fill flex 链）、体内滚动 + cursor 分页页脚（上一页/下一页，页码呈现） */
+/** 业务查询列表通用表格：JobWorker 管理页同款面板观感（panel + table-panel 面板家族：顶行筛选、摘要条带
+ * 实时快照标、通栏页脚）；表格体吃满页面剩余高度（page--fill flex 链）、体内滚动 + cursor 分页页脚（上一页/下一页） */
 export default function BusinessTable<R extends object>({
   rowKey,
   columns,
@@ -39,12 +47,23 @@ export default function BusinessTable<R extends object>({
   pager,
   emptyText,
   onRowClick,
+  top,
+  summary,
+  summaryNote,
 }: BusinessTableProps<R>) {
   const { t } = useTranslation();
   return (
-    <div className="biz-table-region">
+    <section className="panel table-panel biz-table-panel">
+      {top && <div className="biz-table-panel__top">{top}</div>}
+      <div className="biz-table-summary">
+        {summary && <span>{summary}</span>}
+        {summaryNote && <small>{summaryNote}</small>}
+        <span className="snapshot-label">
+          <i className="live-dot" />
+          {t('biz.common.liveSnapshot')}
+        </span>
+      </div>
       <Table<R>
-        className="biz-table"
         rowKey={rowKey}
         columns={columns}
         dataSource={dataSource}
@@ -58,26 +77,27 @@ export default function BusinessTable<R extends object>({
             ? (record) => ({ onClick: () => onRowClick(record), className: 'biz-table__row--clickable' })
             : undefined
         }
-        footer={() => (
-          <div className="biz-table__pager">
-            <span className="biz-table__page">
-              {t('biz.common.page')} {pager.page}
-            </span>
-            <a
-              className={`biz-table__page-btn ${!pager.hasPrev ? 'biz-table__page-btn--disabled' : ''}`}
-              onClick={() => pager.hasPrev && pager.prev()}
-            >
-              {t('biz.common.prevPage')}
-            </a>
-            <a
-              className={`biz-table__page-btn ${!pager.hasNext ? 'biz-table__page-btn--disabled' : ''}`}
-              onClick={() => pager.hasNext && pager.next()}
-            >
-              {t('biz.common.nextPage')}
-            </a>
-          </div>
-        )}
       />
-    </div>
+      <div className="table-panel__footer">
+        <span>{t('biz.common.rows', { count: dataSource.length })}</span>
+        <div className="biz-table__pager">
+          <span className="biz-table__page">
+            {t('biz.common.page')} {pager.page}
+          </span>
+          <a
+            className={`biz-table__page-btn ${!pager.hasPrev ? 'biz-table__page-btn--disabled' : ''}`}
+            onClick={() => pager.hasPrev && pager.prev()}
+          >
+            {t('biz.common.prevPage')}
+          </a>
+          <a
+            className={`biz-table__page-btn ${!pager.hasNext ? 'biz-table__page-btn--disabled' : ''}`}
+            onClick={() => pager.hasNext && pager.next()}
+          >
+            {t('biz.common.nextPage')}
+          </a>
+        </div>
+      </div>
+    </section>
   );
 }

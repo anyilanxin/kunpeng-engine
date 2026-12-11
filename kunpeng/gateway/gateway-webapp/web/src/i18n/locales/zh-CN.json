@@ -475,6 +475,7 @@
     "biz": {
         "diagram": {"renderFailed": "流程图渲染失败"},
         "instance": {
+            "summary": "流程实例",
             "tabCompleted": "已完结（归档）",
             "variableName": "变量名",
             "variableValue": "变量值",
@@ -496,6 +497,7 @@
             "variableScope": "作用域 ID"
         },
         "task": {
+            "summary": "用户任务",
             "owner": "所有者",
             "instanceSection": "所属流程实例",
             "dueDate": "到期时间",
@@ -521,6 +523,7 @@
             "filterTenant": "租户",
             "refresh": "刷新",
             "prevPage": "上一页",
+            "rows": "{{count}} 条",
             "empty": "暂无数据",
             "filterDefinitionKey": "流程定义 Key",
             "partitionPlaceholder": "选择业务分区",
@@ -533,10 +536,12 @@
             "endTime": "结束时间",
             "page": "第",
             "actions": "操作",
+            "liveSnapshot": "实时快照",
             "tenant": "租户"
         },
         "header": {"eyebrow": "业务运行监管"},
         "definition": {
+            "summary": "流程定义",
             "ttlForever": "永久",
             "description": "查询部署分区中的流程定义，支持按定义 Key 与租户过滤并预览 BPMN 流程图。",
             "detailTitle": "流程定义详情",
@@ -553,6 +558,7 @@
         },
         "job": {
             "deniedReason": "拒绝/失败原因",
+            "summary": "活跃 Job",
             "retries": "剩余重试",
             "activityKey": "活动节点",
             "description": "按业务分区查看活跃 Job 队列，追踪任务类型、重试次数与锁定执行器。",

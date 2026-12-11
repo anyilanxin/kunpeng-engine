@@ -110,57 +110,7 @@ export default function UserTasksPage() {
         description={t('biz.task.description')}
         visual={<UserTaskVisual />}
         compact
-        toolbar={
-          <Select
-            className="biz-toolbar__partition"
-            value={effectivePartition}
-            onChange={setPartitionId}
-            options={partitionIds.map((id) => ({ value: id, label: t('biz.common.partition', { id }) }))}
-            placeholder={t('biz.common.partitionPlaceholder')}
-          />
-        }
       />
-      <div className="biz-toolbar">
-        <Select
-          allowClear
-          placeholder={t('biz.common.filterState')}
-          value={state || undefined}
-          onChange={(value) => setState(value ?? '')}
-          options={['PENDING', 'ACTIVE', 'SUSPENDED', 'TIMEOUT'].map((value) => ({ value, label: value }))}
-          className="biz-toolbar__select"
-        />
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder={t('biz.task.filterAssignee')}
-          value={assignee}
-          onChange={(e) => setAssignee(e.target.value)}
-          onPressEnter={applyFilters}
-          className="biz-toolbar__input"
-        />
-        <Input
-          allowClear
-          placeholder={t('biz.common.filterDefinitionKey')}
-          value={definitionKey}
-          onChange={(e) => setDefinitionKey(e.target.value)}
-          onPressEnter={applyFilters}
-          className="biz-toolbar__input"
-        />
-        <Input
-          allowClear
-          placeholder={t('biz.common.filterTenant')}
-          value={tenantId}
-          onChange={(e) => setTenantId(e.target.value)}
-          onPressEnter={applyFilters}
-          className="biz-toolbar__input"
-        />
-        <Button type="primary" icon={<SearchOutlined />} onClick={applyFilters}>
-          {t('biz.common.search')}
-        </Button>
-        <Button icon={<ReloadOutlined />} onClick={pager.refresh}>
-          {t('biz.common.refresh')}
-        </Button>
-      </div>
       {pager.error && <ErrorAlert message={pager.error} />}
       <BusinessTable
         rowKey="id"
@@ -169,7 +119,59 @@ export default function UserTasksPage() {
         loading={pager.loading}
         pager={pager}
         emptyText={t('biz.common.empty')}
+        summary={t('biz.task.summary')}
+        summaryNote={effectivePartition != null ? t('biz.common.partition', { id: effectivePartition }) : undefined}
         onRowClick={setDetail}
+        top={
+          <div className="biz-filters">
+            <Select
+              className="biz-toolbar__partition"
+              value={effectivePartition}
+              onChange={setPartitionId}
+              options={partitionIds.map((id) => ({ value: id, label: t('biz.common.partition', { id }) }))}
+              placeholder={t('biz.common.partitionPlaceholder')}
+            />
+            <Select
+              allowClear
+              placeholder={t('biz.common.filterState')}
+              value={state || undefined}
+              onChange={(value) => setState(value ?? '')}
+              options={['PENDING', 'ACTIVE', 'SUSPENDED', 'TIMEOUT'].map((value) => ({ value, label: value }))}
+              className="biz-toolbar__select"
+            />
+            <Input
+              allowClear
+              prefix={<SearchOutlined />}
+              placeholder={t('biz.task.filterAssignee')}
+              value={assignee}
+              onChange={(e) => setAssignee(e.target.value)}
+              onPressEnter={applyFilters}
+              className="biz-toolbar__input"
+            />
+            <Input
+              allowClear
+              placeholder={t('biz.common.filterDefinitionKey')}
+              value={definitionKey}
+              onChange={(e) => setDefinitionKey(e.target.value)}
+              onPressEnter={applyFilters}
+              className="biz-toolbar__input"
+            />
+            <Input
+              allowClear
+              placeholder={t('biz.common.filterTenant')}
+              value={tenantId}
+              onChange={(e) => setTenantId(e.target.value)}
+              onPressEnter={applyFilters}
+              className="biz-toolbar__input"
+            />
+            <Button type="primary" icon={<SearchOutlined />} onClick={applyFilters}>
+              {t('biz.common.search')}
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={pager.refresh}>
+              {t('biz.common.refresh')}
+            </Button>
+          </div>
+        }
       />
       <Drawer
         open={detail != null}

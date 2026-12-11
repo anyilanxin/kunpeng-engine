@@ -153,35 +153,6 @@ export default function DefinitionsPage() {
         visual={<DefinitionFlowVisual />}
         compact
       />
-      <div className="biz-toolbar">
-        <Input
-          allowClear
-          prefix={<SearchOutlined />}
-          placeholder={t('biz.definition.filterKey')}
-          value={definitionKey}
-          onChange={(e) => setDefinitionKey(e.target.value)}
-          onPressEnter={() => setApplied({ definitionKey, tenantId })}
-          className="biz-toolbar__input"
-        />
-        <Input
-          allowClear
-          placeholder={t('biz.common.filterTenant')}
-          value={tenantId}
-          onChange={(e) => setTenantId(e.target.value)}
-          onPressEnter={() => setApplied({ definitionKey, tenantId })}
-          className="biz-toolbar__input"
-        />
-        <Button
-          type="primary"
-          icon={<SearchOutlined />}
-          onClick={() => setApplied({ definitionKey, tenantId })}
-        >
-          {t('biz.common.search')}
-        </Button>
-        <Button icon={<ReloadOutlined />} onClick={pager.refresh}>
-          {t('biz.common.refresh')}
-        </Button>
-      </div>
       {pager.error && <ErrorAlert message={pager.error} />}
       <BusinessTable
         rowKey="id"
@@ -190,6 +161,38 @@ export default function DefinitionsPage() {
         loading={pager.loading}
         pager={pager}
         emptyText={t('biz.common.empty')}
+        summary={t('biz.definition.summary')}
+        top={
+          <div className="biz-filters">
+            <Input
+              allowClear
+              prefix={<SearchOutlined />}
+              placeholder={t('biz.definition.filterKey')}
+              value={definitionKey}
+              onChange={(e) => setDefinitionKey(e.target.value)}
+              onPressEnter={() => setApplied({ definitionKey, tenantId })}
+              className="biz-toolbar__input"
+            />
+            <Input
+              allowClear
+              placeholder={t('biz.common.filterTenant')}
+              value={tenantId}
+              onChange={(e) => setTenantId(e.target.value)}
+              onPressEnter={() => setApplied({ definitionKey, tenantId })}
+              className="biz-toolbar__input"
+            />
+            <Button
+              type="primary"
+              icon={<SearchOutlined />}
+              onClick={() => setApplied({ definitionKey, tenantId })}
+            >
+              {t('biz.common.search')}
+            </Button>
+            <Button icon={<ReloadOutlined />} onClick={pager.refresh}>
+              {t('biz.common.refresh')}
+            </Button>
+          </div>
+        }
       />
       <Drawer
         open={detailOpen}

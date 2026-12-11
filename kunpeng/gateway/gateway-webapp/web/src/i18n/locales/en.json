@@ -475,6 +475,7 @@
     "biz": {
         "diagram": {"renderFailed": "Failed to render BPMN diagram"},
         "instance": {
+            "summary": "Process instances",
             "tabCompleted": "Completed (Archive)",
             "variableName": "Name",
             "variableValue": "Value",
@@ -496,6 +497,7 @@
             "variableScope": "Scope ID"
         },
         "task": {
+            "summary": "User tasks",
             "owner": "Owner",
             "instanceSection": "Owning Process Instance",
             "dueDate": "Due date",
@@ -521,6 +523,7 @@
             "filterTenant": "Tenant",
             "refresh": "Refresh",
             "prevPage": "Prev",
+            "rows": "{{count}} rows",
             "empty": "No data",
             "filterDefinitionKey": "Definition key",
             "partitionPlaceholder": "Select business partition",
@@ -533,10 +536,12 @@
             "endTime": "Ended at",
             "page": "Page",
             "actions": "Actions",
+            "liveSnapshot": "Live snapshot",
             "tenant": "Tenant"
         },
         "header": {"eyebrow": "Business Supervision"},
         "definition": {
+            "summary": "Process definitions",
             "ttlForever": "Forever",
             "description": "Query process definitions on the deployment partition, filter by key/tenant and preview BPMN diagrams.",
             "detailTitle": "Process Definition Details",
@@ -553,6 +558,7 @@
         },
         "job": {
             "deniedReason": "Denied reason",
+            "summary": "Active jobs",
             "retries": "Retries",
             "activityKey": "Activity",
             "description": "Inspect active jobs per partition, tracking job type, retries and lock owners.",

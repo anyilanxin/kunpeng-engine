@@ -348,6 +348,21 @@
   flex: none;
 }
 
+/* 任务类型单元格：长类型串自动省略（verbatim .job-type strong 无溢出处理；strong 换 Typography 后
+   等宽字体/字号/颜色随 strong 选择器失效，按原值随新类名迁回）。省略与悬停气泡由 Typography
+   ellipsis={tooltip} 提供（仅真截断时出现）；文本列是 flex 子项，min-width:0 允许收缩到单元格宽 */
+.job-type > div {
+  min-width: 0;
+}
+
+.job-type__name {
+  display: block;
+  color: var(--text-2);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+}
+
 .worker-table-region {
   display: flex;
   flex-direction: column;
@@ -1230,17 +1245,7 @@ html[data-theme='dark'] .metric-card--green .metric-card__icon { color: #35c194;
 html[data-theme='dark'] .rf-links use { stroke: rgba(126, 166, 224, 0.4); }
 
 /* ===== 业务运行监管四页（流程定义 / 流程实例 / 用户任务 / Job） ===== */
-.biz-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 12px 14px;
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  border-radius: 10px;
-}
-
+/* 业务四页筛选宽度工具（容器不再是独立盒子——筛选进表格面板顶行） */
 .biz-toolbar__partition {
   min-width: 150px;
 }
@@ -1257,42 +1262,56 @@ html[data-theme='dark'] .rf-links use { stroke: rgba(126, 166, 224, 0.4); }
   margin-bottom: 0;
 }
 
-.biz-table-region {
-  background: var(--panel);
-  border: 1px solid var(--panel-line);
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-/* 业务监管四页整页撑满视口（workers 页同款 flex 链）：页头/筛选区固定，表格区域吃满剩余高度，滚动只发生在表格体内部；分页页脚（antd footer）钉在区域底部 */
-.page--fill .biz-table-region {
+/* 业务四页表格面板（JobWorker 管理页同款观感）：panel+table-panel 家族自带 11px 表体/10px 表头/内层
+   1px 边框+8px 圆角/通栏页脚；此处补顶行与摘要条（worker-panel__top / worker-table-summary 同值镜像）
+   与 fill 链上的 flex:none。2026-12-11 前旧形态=biz-toolbar 独立盒子+biz-table-region 无内框表格，观感与集群页割裂 */
+.biz-table-panel__top {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 300px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 15px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--line-soft);
 }
 
-.page--fill .biz-table-region .ant-table-wrapper,
-.page--fill .biz-table-region .ant-spin,
-.page--fill .biz-table-region .ant-spin-container,
-.page--fill .biz-table-region .ant-spin-container > .ant-table,
-.page--fill .biz-table-region .ant-table-container {
+/* 面板顶行里的页签：去掉自身底边线（顶行已有分隔线），避免双线 */
+.biz-table-panel__top .ant-tabs-nav {
+  margin-bottom: 0;
+}
+
+.biz-table-panel__top .ant-tabs-nav::before {
+  border-bottom: 0;
+}
+
+/* 筛选条件组（顶行右半或整行）：裸 flex 行，无独立盒子 */
+.biz-filters {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
-.page--fill .biz-table-region .ant-table-body {
-  flex: 1;
-  min-height: 0;
-  max-height: 100% !important;
-  overflow-y: auto !important;
+.biz-table-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 17px 0 12px;
 }
 
-/* 暗色：antd 表格 footer 默认 token 近纯黑（rgb(10,10,10)），与表头/表体落差刺眼——对齐表头色（darkAlgorithm 表头 rgb(38,41,46)） */
-html[data-theme='dark'] .biz-table-region .ant-table-footer {
-  background: #26292e;
+.biz-table-summary > span:first-child {
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.biz-table-summary small {
+  color: var(--muted-2);
+  font-size: 9px;
+}
+
+.biz-table-summary .snapshot-label {
+  margin-left: auto;
 }
 
 /* fill 页表格面板撑满（网关管理发现列表 / 节点管理列表共用）：非表格的固定件（标题区/页签/页脚通栏）不参与弹性压缩，滚动只发生在表格体内部 */
@@ -1387,6 +1406,17 @@ html[data-theme='dark'] .biz-table-region .ant-table-footer {
   min-height: 0;
   max-height: 100% !important;
   overflow-y: auto !important;
+}
+
+/* 业务四页面板带通栏页脚（2026-12-11 统一为 workers 表格观感）：fill 页给 .table-panel 恢复的 4px 底边距
+   去掉，让 table-panel__footer 贴面板底缘（workers 同款全出血）；顶行/摘要条不参与弹性压缩 */
+.page--fill .biz-table-panel {
+  padding-bottom: 0;
+}
+
+.page--fill .biz-table-panel .biz-table-panel__top,
+.page--fill .biz-table-panel .biz-table-summary {
+  flex: none;
 }
 
 .biz-table__row--clickable {
