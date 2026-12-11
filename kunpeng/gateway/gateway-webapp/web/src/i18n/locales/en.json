@@ -133,7 +133,6 @@
         },
         "footer": {"tagline": "Microservice Orchestration Engine · Cluster Admin"},
         "dispatchGraph": {
-            "unpairedNote": "Executions do not pair 1:1 with target topology members: details are shown per node without partition association.",
             "focusTag": "Focus {{name}} · {{count}}",
             "inspectNone": "Nothing selected",
             "freshAt": "Updated {{time}}",

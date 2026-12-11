@@ -25,6 +25,7 @@ import { Alert, App, Button, Drawer, Empty, InputNumber, Modal, Popover, Segment
 import { CaretRightOutlined, EyeOutlined, NodeIndexOutlined, PlusOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { shortNodeName } from '../utils/cluster';
 
 /** 执行终态（明细级）：已完结的执行不再点亮 */
@@ -116,7 +117,7 @@ function adminClusterMetaOf(cm: AdminClusterMetaVo | null | undefined) {
 }
 
 /** 数据模型（实时拓扑）：展示拓扑 = 在途/最近计划的目标拓扑（无计划时回落当前元数据）；
- *  节点 = 拓扑成员 ∪ 执行成员（含已离席目标）；执行↔分区按「分区序 × 优先级降序」序列配对 */
+ *  节点 = 拓扑成员 ∪ 执行成员（含已离席目标）；执行的分区号直读网关自执行负载解码的 partitionId 字段 */
 function buildGraphModel(data: DispatchVo | undefined, plane: DispatchPlane) {
   const plan = plane === 'admin' ? adminPlanOf(data?.admin?.dispatchPlan) : data?.business?.dispatchPlan;
   const clusterMeta = plane === 'admin' ? adminClusterMetaOf(data?.admin?.clusterMeta) : data?.business?.clusterMeta;
@@ -128,25 +129,17 @@ function buildGraphModel(data: DispatchVo | undefined, plane: DispatchPlane) {
   partitions.forEach((p) => p.partitionMembers.forEach((m) => nodeSet.add(m.memberId)));
   executions.forEach((e) => e.memberId && nodeSet.add(e.memberId));
   const nodes = [...nodeSet].sort();
-  /** 落位序列：分区升序 × 成员优先级降序（与初始化/扩容计划的执行序同构） */
-  const landing = partitions.flatMap((p) =>
-    [...p.partitionMembers].sort((a, b) => b.priority - a.priority).map((m) => ({ pid: p.partitionId, member: m.memberId })),
-  );
-  const paired = landing.length > 0 && landing.length === executions.length
-    && landing.every((slot, i) => slot.member === executions[i].memberId);
-  const pidByIndex = paired ? landing.map((slot) => slot.pid) : executions.map(() => -1);
-  /** 既成事实的副本：当前元数据存在，或配对执行已完结（扩容半程时当前元数据尚未含新副本） */
+  /** 既成事实的副本：当前元数据存在，或名下执行已完结（扩容半程时当前元数据尚未含新副本） */
   const settled = new Set<string>();
   current.forEach((p) => p.partitionMembers.forEach((m) => settled.add(`${p.partitionId}|${m.memberId}`)));
-  executions.forEach((e, i) => {
-    const pid = pidByIndex[i];
-    if (e.state === 'SUCCEED' && pid >= 0) {
-      settled.add(`${pid}|${e.memberId}`);
+  executions.forEach((e) => {
+    if (e.state === 'SUCCEED' && (e.partitionId ?? -1) >= 0) {
+      settled.add(`${e.partitionId}|${e.memberId}`);
     }
   });
   /* 执行中 = 已应用且未到终态的计划；预览计划（applyPlan=false，永不执行）与完结/失败计划下的明细态一律视为非在途（防残留 EXECUTED 误报"调度执行中"） */
   const isLive = !!plan && plan.applyPlan && !TERMINAL_PLAN_STATES.has(plan.dispatchState);
-  return { plan, partitions, executions, nodes, paired, pidByIndex, settled, isLive, clusterMeta };
+  return { plan, partitions, executions, nodes, settled, isLive, clusterMeta };
 }
 
 function PartitionMetaTable({ rows }: { rows: PartitionInfoMetaVo[] }) {
@@ -282,15 +275,15 @@ export default function DispatchGraphPage() {
   const execViews = useMemo(() => model.executions.map((exec, index) => ({
     exec,
     index,
-    pid: model.pidByIndex[index] ?? -1,
+    pid: exec.partitionId ?? -1,
     live: index === liveIndex,
   })), [model, liveIndex]);
 
   /** 当前执行（第一条在途）：分支粒子与跟随目标 */
   const currentExec = execViews.find((v) => v.live)?.exec;
-  const currentPid = currentExec ? (model.pidByIndex[execViews.findIndex((v) => v.live)] ?? -1) : -1;
+  const currentPid = currentExec ? (currentExec.partitionId ?? -1) : -1;
 
-  /** 节点行聚合：三态 = 调度中(有在途执行) / 已调度(副本落位 或 名下执行已完结——非配对计划的点亮通道) / 未调度 */
+  /** 节点行聚合：三态 = 调度中(有在途执行) / 已调度(副本落位 或 名下执行已完结) / 未调度 */
   const nodeRows = useMemo(() => model.nodes.map((member) => {
     const myExecs = execViews.filter((v) => v.exec.memberId === member);
     const oldByPid = new Map((model.plan?.oldMeta ?? []).map((p) => [p.partitionId, p]));
@@ -370,7 +363,6 @@ export default function DispatchGraphPage() {
   const netRef = useRef<HTMLDivElement>(null);
   const coreSvgRef = useRef<SVGSVGElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const mmRef = useRef<HTMLCanvasElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
   const [geo, setGeo] = useState<NetGeo | null>(null);
   const [viewH, setViewH] = useState(0);
@@ -496,43 +488,6 @@ export default function DispatchGraphPage() {
     list.scrollTo({ top: Math.max(0, listOffset + ni * ITEM_H - list.clientHeight / 2 + ROW_CENTER) });
   }, [follow, currentExec, model.nodes, listOffset]);
 
-  /** minimap：调度进度全景 + 视口指示（中线布局下全景含居中偏移，节点条带按内容占比绘制） */
-  useEffect(() => {
-    const canvas = mmRef.current;
-    if (!canvas) {
-      return;
-    }
-    const w = (canvas.width = canvas.parentElement ? canvas.parentElement.clientWidth * 2 : 12);
-    const h = (canvas.height = canvas.parentElement ? canvas.parentElement.clientHeight * 2 : 12);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      return;
-    }
-    ctx.clearRect(0, 0, w, h);
-    const contentH = Math.max(listOffset + nodeCount * ITEM_H, 1);
-    nodeRows.forEach((row, ni) => {
-      const y = Math.floor(((listOffset + ni * ITEM_H) / contentH) * h);
-      ctx.fillStyle = row.live ? '#9ecbff' : row.settledCount > 0 || row.execDone > 0 ? getComputedStyle(canvas).getPropertyValue('--primary') || '#3b8bff' : 'rgba(125,135,150,.35)';
-      ctx.fillRect(0, y, w, Math.max(2, Math.floor((ITEM_H / contentH) * h) - 1));
-    });
-    const viewRatio = (viewH || 1) / contentH;
-    const topRatio = scrollTop / contentH;
-    ctx.strokeStyle = 'rgba(230,234,240,.75)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(0.5, topRatio * h, w - 1, Math.max(5, viewRatio * h));
-  }, [nodeRows, nodeCount, scrollTop, viewH, listOffset]);
-
-  /** minimap 点击跳转（按内容比例定位并居中） */
-  const onMinimapClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const list = listRef.current;
-    if (!list || !nodeCount) {
-      return;
-    }
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = (e.clientY - rect.top) / rect.height;
-    list.scrollTo({ top: Math.max(0, ratio * (listOffset + nodeCount * ITEM_H) - list.clientHeight / 2) });
-  }, [nodeCount, listOffset]);
-
   /** 点击节点行：检视器 + 执行明细聚焦 + 暂停跟随 */
   const clickNodeRow = (member: string) => {
     setInspect({ type: 'node', member });
@@ -541,6 +496,16 @@ export default function DispatchGraphPage() {
   };
   /** 「最近」：切回当前执行位置，恢复跟随与全量明细 */
   const goRecent = () => {
+    setExecFocus(null);
+    setFollow(true);
+  };
+  /** 点击舞台空白：取消节点选中，回到未点选状态（清检视器与聚焦、恢复跟随）；
+   *  落在节点行/跟随操作行/小地图上的点击是各自语义，不视为空白 */
+  const clickStageBlank = (e: ReactMouseEvent) => {
+    if ((e.target as Element).closest('.dg-nrow, .dg-live-row')) {
+      return;
+    }
+    setInspect(undefined);
     setExecFocus(null);
     setFollow(true);
   };
@@ -747,7 +712,7 @@ export default function DispatchGraphPage() {
               </span>
             </div>
 
-            <div className="dg-net" ref={netRef}>
+            <div className="dg-net" ref={netRef} onClick={clickStageBlank}>
               <div className="dg-legend dg-legend--stage" ref={legendRef}>
                 <span className="dg-legend__item"><i className="dg-legend__pulse" />{t('app.dispatchGraph.legendLive')}</span>
                 <span className="dg-legend__item"><i className="dg-legend__done" />{t('app.dispatchGraph.legendDone')}</span>
@@ -877,7 +842,6 @@ export default function DispatchGraphPage() {
                     })}
                   </div>
                 </div>
-                <div className="dg-minimap-wrap" onClick={onMinimapClick}><canvas ref={mmRef} /></div>
               </div>
             </div>
           </section>
@@ -925,9 +889,6 @@ export default function DispatchGraphPage() {
                           >{`+${partitionDeltas.length - MAX_DELTAS}`}</span>
                         )}
                       </div>
-                    )}
-                    {!model.paired && total > 0 && (
-                      <p className="dg-note-inline">{t('app.dispatchGraph.unpairedNote')}</p>
                     )}
                   </>
                 ) : (

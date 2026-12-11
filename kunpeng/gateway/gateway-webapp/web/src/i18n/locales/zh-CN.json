@@ -133,7 +133,6 @@
         },
         "footer": {"tagline": "微服务编排引擎 · 集群管理"},
         "dispatchGraph": {
-            "unpairedNote": "执行明细与目标拓扑成员序列未一一配对：执行明细按节点维度展示，不带分区关联。",
             "focusTag": "聚焦 {{name}} · {{count}} 条",
             "inspectNone": "未选择对象",
             "freshAt": "更新于 {{time}}",

@@ -2106,7 +2106,6 @@ html[data-theme='dark'] .dg-page {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 420px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface-soft);
@@ -2279,7 +2278,7 @@ html[data-theme='dark'] .dg-page {
 .dg-core-host__label { font-size: 9px; letter-spacing: 1px; color: var(--muted); }
 .dg-core-host__value { font: 700 12px ui-monospace, Menlo, monospace; color: var(--primary); }
 
-/* 右侧节点列（固定区域滚动 + minimap） */
+/* 右侧节点列（固定区域滚动） */
 .dg-node-col {
   position: absolute;
   top: 0;
@@ -2296,9 +2295,20 @@ html[data-theme='dark'] .dg-page {
   padding: 5px 18px 5px 5px;
 }
 
-.dg-node-list::-webkit-scrollbar { width: 4px; }
-.dg-node-list::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
-.dg-node-list::-webkit-scrollbar-thumb:hover { background: var(--faint); }
+/* 调度中心滚动区一律不显示滚动条（滚动能力保留）：节点列表/右轨/卡片内滚区 */
+.dg-node-list,
+.dg-rail,
+.dg-card__body,
+.dg-steps {
+  scrollbar-width: none;
+}
+
+.dg-node-list::-webkit-scrollbar,
+.dg-rail::-webkit-scrollbar,
+.dg-card__body::-webkit-scrollbar,
+.dg-steps::-webkit-scrollbar {
+  display: none;
+}
 
 .dg-spacer { position: relative; }
 
@@ -2372,20 +2382,6 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
   padding: 2px;
 }
 
-/* minimap：调度进度全景 + 视口指示（6px 裸条） */
-.dg-minimap-wrap {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  bottom: 5px;
-  width: 6px;
-  z-index: 6;
-  border-radius: 3px;
-  overflow: hidden;
-  cursor: pointer;
-}
-
-.dg-minimap-wrap canvas { display: block; width: 100%; height: 100%; }
 
 /* 图例（舞台内左下，浮动小面板，位于 live 控制行上方） */
 .dg-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; }
@@ -2443,15 +2439,8 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
    核心面板/节点行位移（点击节点即触发的"左侧内容移动"根因）；右轨超出走内滚 */
 .dg-main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; grid-template-rows: minmax(0, 1fr); gap: 14px; align-items: stretch; flex: 1; min-height: 0; }
 .dg-rail { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow-y: auto; padding-right: 2px; }
-/* 右轨卡片内容自然撑高；仅明细列表内部滚动（条目多时），其余卡完整展示 */
-.dg-rail::-webkit-scrollbar { width: 4px; }
-.dg-rail::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
-@media (max-width: 1280px) {
-  .page--fill.dg-page { overflow: auto; height: auto !important; }
-  .dg-main { grid-template-columns: 1fr; }
-  .dg-rail { overflow: visible; }
-  .dg-stage { min-height: 420px; }
-}
+/* 2026-12-11 用户定案：不做窄屏单列回落——任意宽度保持双列 grid、左卡铺满、页面零滚动条；
+ * 卡片内容过多时卡体内滚（dg-card__body 上限），右轨总量超出时整轨内滚，滚动条全部隐藏 */
 
 /* 右轨卡片 */
 .dg-card { background: var(--panel); border: 1px solid var(--line-2); border-radius: 10px; }
@@ -2459,7 +2448,7 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
 .dg-card__head strong { font-size: 12px; font-weight: 650; }
 .dg-card__head > span { margin-left: auto; font-size: 10px; color: var(--muted); }
 .dg-card__tag { font-family: ui-monospace, Menlo, monospace; }
-.dg-card__body { padding: 0 14px 12px; }
+.dg-card__body { max-height: 44vh; padding: 0 14px 12px; overflow-y: auto; }
 
 /* 计划卡 pills */
 .dg-pills { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -2477,7 +2466,6 @@ html[data-theme='dark'] .dg-chip--move { color: #b9a3ef; border-color: rgba(185,
 .dg-pill b { font-family: ui-monospace, Menlo, monospace; font-weight: 600; }
 .dg-pill--type { color: var(--primary); background: var(--accent-soft); border-color: var(--accent-line); font-weight: 600; }
 .dg-pill--source { color: var(--dg-cyan); background: var(--surface-soft); border-color: var(--line-2); }
-.dg-note-inline { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: var(--muted); }
 
 /* 分区动态 chips：色族与执行明细 ExecTypeBadge 同源；在途分区闪点（复刻 Badge processing 光环） */
 .dg-pdelta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; max-height: 120px; overflow-y: auto; }
@@ -2518,8 +2506,6 @@ html[data-theme='dark'] .dg-pdelta__chip--move { color: #b9a3ef; }
 
 /* 步骤列表（实时状态） */
 .dg-steps { max-height: 280px; overflow: auto; padding: 2px 6px 6px; margin: 0 -6px; }
-.dg-steps::-webkit-scrollbar { width: 4px; }
-.dg-steps::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 6px; }
 .dg-step {
   display: flex;
   align-items: center;

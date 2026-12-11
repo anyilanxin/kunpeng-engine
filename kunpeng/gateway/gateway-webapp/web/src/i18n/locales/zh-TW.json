@@ -133,7 +133,6 @@
         },
         "footer": {"tagline": "微服務編排引擎 · 叢集管理"},
         "dispatchGraph": {
-            "unpairedNote": "執行明細與目標拓撲成員序列未一一配對：執行明細按節點維度展示，不帶分區關聯。",
             "focusTag": "聚焦 {{name}} · {{count}} 條",
             "inspectNone": "未選擇物件",
             "freshAt": "更新於 {{time}}",

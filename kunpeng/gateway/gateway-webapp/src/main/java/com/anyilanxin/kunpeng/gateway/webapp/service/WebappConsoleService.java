@@ -33,9 +33,24 @@ import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.admin.AdminDisp
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessClusterMetaRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanExecutionRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.business.BusinessDispatchPlanRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.ExecutionRecordSerialize;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionBootstrapRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionConfigChangeRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionFreezeRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionJoinRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionLeaveRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionResumeRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.common.PartitionStopRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionBootstrapResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionLeaveResourceTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceDataTransferRecord;
+import com.anyilanxin.kunpeng.protocol.admin.impl.record.command.partition.PartitionResourceTransferRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.admin.query.AdminDispatchQueryResponseRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.business.dispatch.BusinessChangeResponseRecord;
 import com.anyilanxin.kunpeng.protocol.admin.impl.record.commandapi.business.query.BusinessDispatchQueryResponseRecord;
+import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionExecutionType;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionInfoMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.PartitionMemberMetaRecordValue;
 import com.anyilanxin.kunpeng.protocol.admin.record.command.node.NodeOrdinalRecordValue;
@@ -809,7 +824,8 @@ public class WebappConsoleService {
       long dueDate,
       long remaining,
       String planType,
-      String executionType) {
+      String executionType,
+      int partitionId) {
     static DispatchExecutionVo of(final BusinessDispatchPlanExecutionRecord record) {
       return new DispatchExecutionVo(
           record.getDispatchPlanExecutionId(),
@@ -822,7 +838,8 @@ public class WebappConsoleService {
           record.getDueDate(),
           record.getDispatchRemaining(),
           enumName(record.getDispatchPlanType()),
-          enumName(record.getExecutionType()));
+          enumName(record.getExecutionType()),
+          executionPartitionId(record.getPlanData(), record.getExecutionType()));
     }
 
     static DispatchExecutionVo ofAdmin(
@@ -840,8 +857,38 @@ public class WebappConsoleService {
           record.getDueDate(),
           -1L,
           null,
-          enumName(record.getExecutionType()));
+          enumName(record.getExecutionType()),
+          executionPartitionId(record.getPlanData(), record.getExecutionType()));
     }
+  }
+
+  /**
+   * 执行负载携带的分区号：引导/加入负载取自其分区拓扑，其余类型为记录自身的分区 id 字段（资源标识转移类为资源落点分区）。 执行明细簿记本身不带分区身份，分区号只存在于 PLAN_DATA
+   * 负载内。
+   */
+  private static int executionPartitionId(
+      final byte[] planData, final PartitionExecutionType type) {
+    final var payload = ExecutionRecordSerialize.decode(planData, type);
+    return switch (payload) {
+      case PartitionBootstrapRecord bootstrap -> bootstrap.getPartitionMeta().getPartitionId();
+      case PartitionJoinRecord join -> join.getPartitionMeta().getPartitionId();
+      case PartitionLeaveRecord leave -> leave.getPartitionId();
+      case PartitionStopRecord stop -> stop.getPartitionId();
+      case PartitionConfigChangeRecord configChange -> configChange.getPartitionId();
+      case PartitionFreezeRecord freeze -> freeze.getPartitionId();
+      case PartitionResumeRecord resume -> resume.getPartitionId();
+      case PartitionLeaveResourceDataTransferRecord leaveDataTransfer ->
+          leaveDataTransfer.getPartitionId();
+      case PartitionLeaveResourceTransferRecord leaveTransfer -> leaveTransfer.getPartitionId();
+      case PartitionBootstrapResourceDataTransferRecord bootstrapDataTransfer ->
+          bootstrapDataTransfer.getPartitionId();
+      case PartitionBootstrapResourceTransferRecord bootstrapTransfer ->
+          bootstrapTransfer.getPartitionId();
+      case PartitionResourceDataTransferRecord resourceDataTransfer ->
+          resourceDataTransfer.getPartitionId();
+      case PartitionResourceTransferRecord resourceTransfer -> resourceTransfer.getPartitionId();
+      default -> throw new IllegalStateException("unsupported plan payload: " + payload.getClass());
+    };
   }
 
   /** 目标拓扑分区元数据 */

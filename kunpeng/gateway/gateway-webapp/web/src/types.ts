@@ -97,6 +97,8 @@ export interface DispatchExecutionVo {
   planType: string;
   /** 分区执行操作类型（BOOTSTRAP/JOIN/LEAVE/FREEZE…）；旧网关镜像未返回该字段 */
   executionType?: string | null;
+  /** 执行步骤的分区号（网关自执行负载解码）；旧网关镜像未返回该字段 */
+  partitionId?: number;
 }
 
 export interface DispatchPlanVo {
