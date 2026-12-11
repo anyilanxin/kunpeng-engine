@@ -20,8 +20,8 @@ import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.HiddenProperty;
 import com.anyilanxin.connector.generator.dsl.Property;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyBuilder;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
@@ -51,20 +51,22 @@ public class PropertyUtil {
    * responsible for setting the final {@code id} on the returned builder. {@code availableTypes}
    * must be a {@link List} so that the default selection (first element) is deterministic.
    */
-  static PropertyBuilder authDiscriminatorPropertyPrefab(List<HttpAuthentication> availableTypes) {
+  static PropertyBuilder authDiscriminatorPropertyPrefab(
+      final List<HttpAuthentication> availableTypes) {
 
     if (availableTypes.isEmpty()) {
       throw new IllegalArgumentException("No auth types, expected at least one");
     }
-    var choices =
+    final var choices =
         availableTypes.stream()
             .map(
                 type -> {
                   String label = type.label();
-                  if (type instanceof HttpAuthentication.ApiKey apiKey && !apiKey.key().isEmpty()) {
+                  if (type instanceof final HttpAuthentication.ApiKey apiKey
+                      && !apiKey.key().isEmpty()) {
                     label += " (" + apiKey.key() + ")";
                   }
-                  if (type instanceof HttpAuthentication.BasicAuth basicAuth
+                  if (type instanceof final HttpAuthentication.BasicAuth basicAuth
                       && !basicAuth.key().isEmpty()) {
                     label += " (" + basicAuth.key() + ")";
                   }
@@ -77,11 +79,12 @@ public class PropertyUtil {
         .group("authentication")
         .label("Authentication")
         .optional(false)
-        .binding(new ZeebeProperty("authentication.dropdown"))
+        .binding(new KunpengProperty("authentication.dropdown"))
         .value(choices.getFirst().value());
   }
 
-  static PropertyGroup operationDiscriminatorPropertyGroup(Collection<HttpOperation> operations) {
+  static PropertyGroup operationDiscriminatorPropertyGroup(
+      final Collection<HttpOperation> operations) {
     if (operations.size() == 1) {
       return PropertyGroup.builder()
           .id("operation")
@@ -90,7 +93,7 @@ public class PropertyUtil {
               HiddenProperty.builder()
                   .id(OPERATION_DISCRIMINATOR_PROPERTY_ID)
                   .value(operations.iterator().next().id())
-                  .binding(new ZeebeInput(OPERATION_DISCRIMINATOR_PROPERTY_ID)))
+                  .binding(new KunpengInput(OPERATION_DISCRIMINATOR_PROPERTY_ID)))
           .build();
     }
 
@@ -106,14 +109,14 @@ public class PropertyUtil {
                 .id(OPERATION_DISCRIMINATOR_PROPERTY_ID)
                 .group("operation")
                 .value(operations.iterator().next().id())
-                .binding(new ZeebeInput(OPERATION_DISCRIMINATOR_PROPERTY_ID))
+                .binding(new KunpengInput(OPERATION_DISCRIMINATOR_PROPERTY_ID))
                 .build())
         .build();
   }
 
-  static PropertyGroup serverDiscriminatorPropertyGroup(Collection<HttpServerData> servers) {
-    Collection<HttpServerData> configuredServers = servers == null ? List.of() : servers;
-    List<Property> properties = new ArrayList<>();
+  static PropertyGroup serverDiscriminatorPropertyGroup(final Collection<HttpServerData> servers) {
+    final Collection<HttpServerData> configuredServers = servers == null ? List.of() : servers;
+    final List<Property> properties = new ArrayList<>();
 
     if (configuredServers.isEmpty()) {
       // add a visible property for base URL, no servers configured
@@ -122,7 +125,7 @@ public class PropertyUtil {
               .id("baseUrl")
               .group("server")
               .label("Base URL")
-              .binding(new ZeebeInput("baseUrl"))
+              .binding(new KunpengInput("baseUrl"))
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .build());
@@ -134,7 +137,7 @@ public class PropertyUtil {
               .group("server")
               .label("Base URL")
               .value(configuredServers.iterator().next().baseUrl())
-              .binding(new ZeebeInput("baseUrl"))
+              .binding(new KunpengInput("baseUrl"))
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .build());
@@ -150,7 +153,7 @@ public class PropertyUtil {
               .value(configuredServers.iterator().next().baseUrl())
               .label("Server")
               .group("server")
-              .binding(new ZeebeInput("baseUrl"))
+              .binding(new KunpengInput("baseUrl"))
               .build());
     }
     return PropertyGroup.builder().id("server").label("Server").properties(properties).build();
@@ -163,18 +166,19 @@ public class PropertyUtil {
   record AuthGroupResult(PropertyGroup group, boolean unconditional) {}
 
   static AuthGroupResult authPropertyGroup(
-      Collection<HttpAuthentication> authentications, Collection<HttpOperation> operations) {
-    Collection<HttpAuthentication> configuredAuthentications =
+      final Collection<HttpAuthentication> authentications,
+      final Collection<HttpOperation> operations) {
+    final Collection<HttpAuthentication> configuredAuthentications =
         authentications == null ? List.of() : authentications;
 
     // Group operations by their effective auth configuration.
     // Order of first appearance is preserved via LinkedHashMap.
-    LinkedHashMap<List<AuthFingerprint>, List<HttpAuthentication>> authKeyToTypes =
+    final LinkedHashMap<List<AuthFingerprint>, List<HttpAuthentication>> authKeyToTypes =
         new LinkedHashMap<>();
-    LinkedHashMap<List<AuthFingerprint>, List<String>> authKeyToOpIds = new LinkedHashMap<>();
+    final LinkedHashMap<List<AuthFingerprint>, List<String>> authKeyToOpIds = new LinkedHashMap<>();
 
-    for (var operation : operations) {
-      List<HttpAuthentication> effectiveAuth =
+    for (final var operation : operations) {
+      final List<HttpAuthentication> effectiveAuth =
           (operation.authenticationOverride() != null
                   && !operation.authenticationOverride().isEmpty())
               ? operation.authenticationOverride()
@@ -186,42 +190,42 @@ public class PropertyUtil {
         continue;
       }
 
-      List<AuthFingerprint> key = effectiveAuth.stream().map(AuthFingerprint::from).toList();
+      final List<AuthFingerprint> key = effectiveAuth.stream().map(AuthFingerprint::from).toList();
       authKeyToTypes.putIfAbsent(key, effectiveAuth);
       authKeyToOpIds.computeIfAbsent(key, k -> new ArrayList<>()).add(operation.id());
     }
 
-    boolean unconditional = authKeyToTypes.size() == 1;
+    final boolean unconditional = authKeyToTypes.size() == 1;
 
-    List<Property> properties = new ArrayList<>();
+    final List<Property> properties = new ArrayList<>();
 
-    for (var entry : authKeyToTypes.entrySet()) {
-      List<AuthFingerprint> key = entry.getKey();
-      List<HttpAuthentication> auths = entry.getValue();
+    for (final var entry : authKeyToTypes.entrySet()) {
+      final List<AuthFingerprint> key = entry.getKey();
+      final List<HttpAuthentication> auths = entry.getValue();
       // Sort op IDs so the prefix is the lexicographically smallest ID in the group,
       // independent of the order in which operations were registered.
-      List<String> opIds = authKeyToOpIds.get(key).stream().sorted().toList();
+      final List<String> opIds = authKeyToOpIds.get(key).stream().sorted().toList();
 
       // In the conditional (multi-group) case each group gets a scoped discriminator ID to avoid
       // duplicate property IDs across groups. The prefix is the sorted-first op ID of the group.
-      String discriminatorId =
+      final String discriminatorId =
           unconditional ? AUTH_DISCRIMINATOR_PROPERTY_ID : opIds.getFirst() + "_authType";
 
       // --- discriminator property ---
       if (auths.size() > 1) {
-        var discriminatorBuilder = authDiscriminatorPropertyPrefab(auths).id(discriminatorId);
+        final var discriminatorBuilder = authDiscriminatorPropertyPrefab(auths).id(discriminatorId);
         if (!unconditional) {
           discriminatorBuilder.condition(new OneOf(OPERATION_DISCRIMINATOR_PROPERTY_ID, opIds));
         }
         properties.add(discriminatorBuilder.build());
       } else {
         // single auth type — hidden discriminator
-        var discriminatorBuilder =
+        final var discriminatorBuilder =
             HiddenProperty.builder()
                 .id(discriminatorId)
                 .group("authentication")
                 .value(auths.getFirst().id())
-                .binding(new ZeebeInput(AUTH_DISCRIMINATOR_PROPERTY_ID));
+                .binding(new KunpengInput(AUTH_DISCRIMINATOR_PROPERTY_ID));
         if (!unconditional) {
           discriminatorBuilder.condition(new OneOf(OPERATION_DISCRIMINATOR_PROPERTY_ID, opIds));
         }
@@ -229,8 +233,8 @@ public class PropertyUtil {
       }
 
       // --- auth field properties ---
-      for (var authentication : auths) {
-        var authProperties =
+      for (final var authentication : auths) {
+        final var authProperties =
             HttpAuthentication.getPropertyPrefabs(authentication).stream()
                 .map(
                     builder -> {
@@ -245,7 +249,7 @@ public class PropertyUtil {
                       } else {
                         // conditional — scope to the ops in this group
                         // prefix field IDs with the sorted-first op ID to avoid duplicates
-                        String fieldId = opIds.getFirst() + "_" + builder.getId();
+                        final String fieldId = opIds.getFirst() + "_" + builder.getId();
                         return builder
                             .id(fieldId)
                             .condition(
@@ -260,7 +264,7 @@ public class PropertyUtil {
       }
     }
 
-    PropertyGroup group =
+    final PropertyGroup group =
         PropertyGroup.builder()
             .id("authentication")
             .label("Authentication")
@@ -271,18 +275,18 @@ public class PropertyUtil {
 
   private record AuthFingerprint(String id, List<String> details) {
 
-    private static AuthFingerprint from(HttpAuthentication authentication) {
+    private static AuthFingerprint from(final HttpAuthentication authentication) {
       return switch (authentication) {
-        case HttpAuthentication.BasicAuth basicAuth ->
+        case final HttpAuthentication.BasicAuth basicAuth ->
             new AuthFingerprint(authentication.id(), List.of(basicAuth.key()));
-        case HttpAuthentication.ApiKey apiKey ->
+        case final HttpAuthentication.ApiKey apiKey ->
             new AuthFingerprint(
                 authentication.id(),
                 List.of(
                     apiKey.in() == null ? "" : apiKey.in(),
                     apiKey.key() == null ? "" : apiKey.key(),
                     apiKey.value() == null ? "" : apiKey.value()));
-        case HttpAuthentication.OAuth2 oauth2 ->
+        case final HttpAuthentication.OAuth2 oauth2 ->
             new AuthFingerprint(
                 authentication.id(),
                 List.of(
@@ -296,21 +300,21 @@ public class PropertyUtil {
     }
   }
 
-  static PropertyGroup parametersPropertyGroup(Collection<HttpOperation> operations) {
-    List<Property> properties = new ArrayList<>();
+  static PropertyGroup parametersPropertyGroup(final Collection<HttpOperation> operations) {
+    final List<Property> properties = new ArrayList<>();
 
-    for (var operation : operations) {
-      Map<String, String> headerProperties = new HashMap<>();
-      Map<String, String> queryProperties = new HashMap<>();
-      List<Property> transformedProperties = new ArrayList<>();
+    for (final var operation : operations) {
+      final Map<String, String> headerProperties = new HashMap<>();
+      final Map<String, String> queryProperties = new HashMap<>();
+      final List<Property> transformedProperties = new ArrayList<>();
 
-      for (var property : operation.properties()) {
+      for (final var property : operation.properties()) {
         if (property.target() == Target.BODY) {
           // body properties are handled separately
           continue;
         }
-        var transformed = transformProperty(operation.id(), property, "parameters");
-        if (!(transformed.getBinding() instanceof ZeebeInput binding)) {
+        final var transformed = transformProperty(operation.id(), property, "parameters");
+        if (!(transformed.getBinding() instanceof final KunpengInput binding)) {
           throw new RuntimeException(
               "Unexpected binding type: " + transformed.getBinding().getClass());
         }
@@ -323,36 +327,36 @@ public class PropertyUtil {
         transformedProperties.add(transformed);
       }
 
-      var operationPathProperty =
+      final var operationPathProperty =
           HiddenProperty.builder()
               .id(operation.id() + "_$path")
               .group("parameters")
-              .binding(new ZeebeInput(OPERATION_PATH_INPUT_NAME))
+              .binding(new KunpengInput(OPERATION_PATH_INPUT_NAME))
               .value(operation.pathFeelExpression().build())
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
-      var operationHeadersProperty =
+      final var operationHeadersProperty =
           HiddenProperty.builder()
               .id(operation.id() + "_$headers")
               .group("parameters")
               .value(buildContextExpression(headerProperties))
-              .binding(new ZeebeInput("headers"))
+              .binding(new KunpengInput("headers"))
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
-      var operationQueryProperty =
+      final var operationQueryProperty =
           HiddenProperty.builder()
               .id(operation.id() + "_$queryParameters")
               .group("parameters")
               .value(buildContextExpression(queryProperties))
-              .binding(new ZeebeInput("queryParameters"))
+              .binding(new KunpengInput("queryParameters"))
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
-      var operationMethodProperty =
+      final var operationMethodProperty =
           HiddenProperty.builder()
               .id(operation.id() + "_$method")
               .group("parameters")
               .value(operation.method().name())
-              .binding(new ZeebeInput("method"))
+              .binding(new KunpengInput("method"))
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
 
@@ -371,8 +375,8 @@ public class PropertyUtil {
   }
 
   private static Property transformProperty(
-      String operationId, HttpOperationProperty property, String group) {
-    PropertyBuilder builder =
+      final String operationId, final HttpOperationProperty property, final String group) {
+    final PropertyBuilder builder =
         switch (property.type()) {
           case STRING -> StringProperty.builder().value(property.example()).feel(FeelMode.optional);
           case HIDDEN -> HiddenProperty.builder().value(property.example()).feel(FeelMode.disabled);
@@ -391,7 +395,7 @@ public class PropertyUtil {
         .label(TemplatePropertiesUtil.transformIdIntoLabel(property.id()))
         .description(property.description())
         .optional(!property.required())
-        .binding(new ZeebeInput(property.id()))
+        .binding(new KunpengInput(property.id()))
         .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operationId))
         .group(group);
 
@@ -402,21 +406,21 @@ public class PropertyUtil {
     return builder.build();
   }
 
-  static PropertyGroup requestBodyPropertyGroup(Collection<HttpOperation> operations) {
-    List<Property> properties = new ArrayList<>();
+  static PropertyGroup requestBodyPropertyGroup(final Collection<HttpOperation> operations) {
+    final List<Property> properties = new ArrayList<>();
 
-    for (var operation : operations) {
+    for (final var operation : operations) {
       if (!operation.method().supportsBody) {
         continue;
       }
 
-      var bodyProperties =
+      final var bodyProperties =
           operation.properties().stream()
               .filter(p -> p.target() == Target.BODY)
               .map(p -> transformProperty(operation.id(), p, "requestBody"))
               .toList();
 
-      Property bodyAggregationProperty;
+      final Property bodyAggregationProperty;
       if (bodyProperties.isEmpty()) {
         bodyAggregationProperty =
             StringProperty.builder()
@@ -428,7 +432,7 @@ public class PropertyUtil {
                         .map(HttpFeelBuilder::build)
                         .orElse(""))
                 .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
-                .binding(new ZeebeInput("body"))
+                .binding(new KunpengInput("body"))
                 .build();
       } else {
         bodyAggregationProperty =
@@ -441,7 +445,7 @@ public class PropertyUtil {
                         .map(HttpFeelBuilder::build)
                         .orElse(""))
                 .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
-                .binding(new ZeebeInput("body"))
+                .binding(new KunpengInput("body"))
                 .build();
       }
 
@@ -456,22 +460,22 @@ public class PropertyUtil {
   }
 
   static PropertyGroup urlPropertyGroup() {
-    var urlProperty =
+    final var urlProperty =
         HiddenProperty.builder()
             .id("url")
-            .binding(new ZeebeInput("url"))
+            .binding(new KunpengInput("url"))
             .group("url")
             .value("= baseUrl + " + OPERATION_PATH_INPUT_NAME)
             .build();
     return PropertyGroup.builder().id("url").label("URL").properties(urlProperty).build();
   }
 
-  private static String buildContextExpression(Map<String, String> properties) {
-    StringBuilder sb = new StringBuilder();
+  private static String buildContextExpression(final Map<String, String> properties) {
+    final StringBuilder sb = new StringBuilder();
     sb.append("={");
-    var it = properties.entrySet().iterator();
+    final var it = properties.entrySet().iterator();
     while (it.hasNext()) {
-      var entry = it.next();
+      final var entry = it.next();
       sb.append(entry.getKey()).append(": ").append(entry.getValue());
       if (it.hasNext()) {
         sb.append(", ");

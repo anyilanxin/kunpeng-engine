@@ -29,7 +29,7 @@ import java.util.List;
 
 public class HttpOutboundElementTemplateBuilder {
 
-  private static final String CONNECTOR_TYPE = "io.camunda:http-json:1";
+  private static final String CONNECTOR_TYPE = "com.anyilanxin.connector:http-json:1";
 
   private final ElementTemplateBuilder builder;
 

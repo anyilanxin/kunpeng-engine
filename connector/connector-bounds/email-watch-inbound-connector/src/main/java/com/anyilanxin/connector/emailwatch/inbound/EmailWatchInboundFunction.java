@@ -23,13 +23,40 @@ import com.anyilanxin.connector.emailwatch.EmailWatchEvent;
 import com.anyilanxin.connector.emailwatch.EmailWatchProperties;
 import com.anyilanxin.connector.emailwatch.subscription.EmailWatchServiceSubscription;
 import com.anyilanxin.connector.emailwatch.subscription.EmailWatchServiceSubscriptionEvent;
+import com.anyilanxin.connector.generator.java.annotation.BpmnType;
+import com.anyilanxin.connector.generator.java.annotation.ElementTemplate;
+import com.anyilanxin.connector.generator.java.annotation.ElementTemplate.ConnectorElementType;
+import com.anyilanxin.connector.generator.java.annotation.ElementTemplate.PropertyGroup;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 @InboundConnector(
     name = "EMAILWATCHINBOUNDCONNECTOR",
-    type = "io.camunda:emailwatchserviceinbound:1")
+    type = "com.anyilanxin.connector:emailwatchserviceinbound:1")
+@ElementTemplate(
+    id = "com.anyilanxin.connector:email-watch-service",
+    name = "Email Watch Inbound Connector",
+    description = "Listen for new emails to start a process",
+    version = 1,
+    inputDataClass = EmailWatchProperties.EmailWatchPropertiesWrapper.class,
+    icon = "icon.svg",
+    propertyGroups = {
+      @PropertyGroup(id = "auth", label = "Authentication"),
+      @PropertyGroup(id = "config", label = "Email server configuration")
+    },
+    elementTypes = {
+      @ConnectorElementType(
+          appliesTo = BpmnType.START_EVENT,
+          elementType = BpmnType.START_EVENT,
+          templateIdOverride = "com.anyilanxin.connector:email-watch-service-start",
+          templateNameOverride = "Email Watch Inbound Connector"),
+      @ConnectorElementType(
+          appliesTo = {BpmnType.INTERMEDIATE_CATCH_EVENT, BpmnType.INTERMEDIATE_THROW_EVENT},
+          elementType = BpmnType.INTERMEDIATE_CATCH_EVENT,
+          templateIdOverride = "com.anyilanxin.connector:email-watch-service-intermediate",
+          templateNameOverride = "Email Watch Intermediate Connector")
+    })
 public class EmailWatchInboundFunction implements InboundConnectorExecutable {
 
   private EmailWatchServiceSubscription subscription;
@@ -39,7 +66,10 @@ public class EmailWatchInboundFunction implements InboundConnectorExecutable {
 
   @Override
   public void activate(InboundConnectorContext connectorContext) {
-    EmailWatchProperties props = connectorContext.bindProperties(EmailWatchProperties.class);
+    EmailWatchProperties props =
+        connectorContext
+            .bindProperties(EmailWatchProperties.EmailWatchPropertiesWrapper.class)
+            .inbound();
     this.connectorContext = connectorContext;
     this.executorService = Executors.newSingleThreadExecutor();
 
@@ -47,13 +77,13 @@ public class EmailWatchInboundFunction implements InboundConnectorExecutable {
         CompletableFuture.runAsync(
             () -> {
               new EmailWatchServiceSubscription(
-                  props.getUsername(),
-                  props.getPassword(),
-                  props.getUrl(),
-                  props.getPort(),
-                  props.getTimeout(),
-                  props.getFolder(),
-                  props.getPollingInterval(),
+                  props.username(),
+                  props.password(),
+                  props.url(),
+                  props.port(),
+                  props.timeout(),
+                  props.folder(),
+                  props.pollingInterval(),
                   this::onEvent);
             },
             this.executorService);

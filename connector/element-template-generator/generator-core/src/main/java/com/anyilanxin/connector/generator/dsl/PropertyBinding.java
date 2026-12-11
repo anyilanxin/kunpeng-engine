@@ -23,13 +23,13 @@ public sealed interface PropertyBinding {
   @JsonProperty("type")
   String type();
 
-  record ZeebeInput(String name) implements PropertyBinding {
+  record KunpengInput(String name) implements PropertyBinding {
 
-    public ZeebeInput(String name) {
+    public KunpengInput(final String name) {
       this.name = sanitizeName(name);
     }
 
-    private static String sanitizeName(String name) {
+    private static String sanitizeName(final String name) {
       // Replace invalid characters (e.g., dashes) with underscores
       String sanitized = name.replaceAll("[^a-zA-Z0-9_.]", "_");
 
@@ -43,46 +43,46 @@ public sealed interface PropertyBinding {
 
     @Override
     public String type() {
-      return "zeebe:input";
+      return "kunpeng:input";
     }
   }
 
-  record ZeebeTaskHeader(String key) implements PropertyBinding {
+  record KunpengTaskHeader(String key) implements PropertyBinding {
 
     @Override
     public String type() {
-      return "zeebe:taskHeader";
+      return "kunpeng:taskHeader";
     }
   }
 
-  record ZeebeTaskDefinition(String property) implements PropertyBinding {
+  record KunpengTaskDefinition(String property) implements PropertyBinding {
 
-    public static ZeebeTaskDefinition TYPE = new ZeebeTaskDefinition("type");
-    public static ZeebeTaskDefinition RETRIES = new ZeebeTaskDefinition("retries");
+    public static KunpengTaskDefinition TYPE = new KunpengTaskDefinition("type");
+    public static KunpengTaskDefinition RETRIES = new KunpengTaskDefinition("retries");
 
     @Override
     public String type() {
-      return "zeebe:taskDefinition";
+      return "kunpeng:taskDefinition";
     }
   }
 
-  record ZeebeProperty(String name) implements PropertyBinding {
+  record KunpengProperty(String name) implements PropertyBinding {
 
-    public static ZeebeProperty TYPE = new ZeebeProperty("inbound.type");
+    public static KunpengProperty TYPE = new KunpengProperty("inbound.type");
 
     @Override
     public String type() {
-      return "zeebe:property";
+      return "kunpeng:property";
     }
   }
 
-  record ZeebeSubscriptionProperty(String name) implements PropertyBinding {
-    public static ZeebeSubscriptionProperty CORRELATION_KEY =
-        new ZeebeSubscriptionProperty("correlationKey");
+  record KunpengSubscriptionProperty(String name) implements PropertyBinding {
+    public static KunpengSubscriptionProperty CORRELATION_KEY =
+        new KunpengSubscriptionProperty("correlationKey");
 
     @Override
     public String type() {
-      return "bpmn:Message#zeebe:subscription#property";
+      return "bpmn:Message#kunpeng:subscription#property";
     }
   }
 
@@ -95,11 +95,11 @@ public sealed interface PropertyBinding {
     }
   }
 
-  record ZeebeLinkedResource(String linkName, String property) implements PropertyBinding {
+  record KunpengLinkedResource(String linkName, String property) implements PropertyBinding {
 
     @Override
     public String type() {
-      return "zeebe:linkedResource";
+      return "kunpeng:linkedResource";
     }
   }
 

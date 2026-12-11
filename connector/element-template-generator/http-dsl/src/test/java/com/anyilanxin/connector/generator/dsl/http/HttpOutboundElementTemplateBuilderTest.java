@@ -23,9 +23,9 @@ import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
 import com.anyilanxin.connector.generator.dsl.Property;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.BasicAuth;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.BearerAuth;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.NoAuth;
@@ -45,7 +45,7 @@ public class HttpOutboundElementTemplateBuilderTest {
   @Test
   void propertyOrder() {
     // given
-    var operation =
+    final var operation =
         HttpOperation.builder()
             .id("someGetRequest")
             .label("Some GET request")
@@ -61,16 +61,16 @@ public class HttpOutboundElementTemplateBuilderTest {
             .build();
 
     // when
-    var template = buildTemplate(List.of(), List.of(), List.of(operation));
-    var properties = template.properties();
+    final var template = buildTemplate(List.of(), List.of(), List.of(operation));
+    final var properties = template.properties();
 
     // then
-    var urlProperty = findByBindingName("url", properties);
-    var queryParametersProperty = findByBindingName("queryParameters", properties);
-    var headersProperty = findByBindingName("headers", properties);
-    var exampleIdProperty = findByBindingName("exampleId", properties);
-    var exampleNameProperty = findByBindingName("exampleName", properties);
-    var exampleDescriptionProperty = findByBindingName("exampleDescription", properties);
+    final var urlProperty = findByBindingName("url", properties);
+    final var queryParametersProperty = findByBindingName("queryParameters", properties);
+    final var headersProperty = findByBindingName("headers", properties);
+    final var exampleIdProperty = findByBindingName("exampleId", properties);
+    final var exampleNameProperty = findByBindingName("exampleName", properties);
+    final var exampleDescriptionProperty = findByBindingName("exampleDescription", properties);
 
     assertThat(properties.indexOf(exampleIdProperty)).isLessThan(properties.indexOf(urlProperty));
     assertThat(properties.indexOf(exampleNameProperty))
@@ -81,34 +81,34 @@ public class HttpOutboundElementTemplateBuilderTest {
 
   @Test
   void resultExpressionPresent() {
-    var template = buildTemplate(List.of(), List.of(), List.of());
-    var properties = template.properties();
+    final var template = buildTemplate(List.of(), List.of(), List.of());
+    final var properties = template.properties();
     assertThat(properties.stream().anyMatch(p -> "resultExpression".equals(p.getId()))).isTrue();
-    var resultExpression = findById("resultExpression", properties);
+    final var resultExpression = findById("resultExpression", properties);
     assertThat(resultExpression.getType()).isEqualTo("Text");
-    assertThat(resultExpression.getBinding()).isInstanceOf(ZeebeTaskHeader.class);
+    assertThat(resultExpression.getBinding()).isInstanceOf(KunpengTaskHeader.class);
     assertThat(resultExpression.getFeel()).isEqualTo(FeelMode.required);
   }
 
   @Test
   void resultVariablePresent() {
-    var template = buildTemplate(List.of(), List.of(), List.of());
-    var properties = template.properties();
+    final var template = buildTemplate(List.of(), List.of(), List.of());
+    final var properties = template.properties();
     assertThat(properties.stream().anyMatch(p -> "resultVariable".equals(p.getId()))).isTrue();
-    var resultVariable = findById("resultVariable", properties);
+    final var resultVariable = findById("resultVariable", properties);
     assertThat(resultVariable.getType()).isEqualTo("String");
-    assertThat(resultVariable.getBinding()).isInstanceOf(ZeebeTaskHeader.class);
+    assertThat(resultVariable.getBinding()).isInstanceOf(KunpengTaskHeader.class);
   }
 
   @Test
   void errorExpressionPresent() {
-    var template = buildTemplate(List.of(), List.of(), List.of());
-    var properties = template.properties();
+    final var template = buildTemplate(List.of(), List.of(), List.of());
+    final var properties = template.properties();
     assertThat(properties.stream().anyMatch(p -> "errorExpression".equals(p.getId()))).isTrue();
-    var errorExpression = findById("errorExpression", properties);
+    final var errorExpression = findById("errorExpression", properties);
     assertThat(errorExpression.getType()).isEqualTo("Text");
     assertThat(errorExpression.getFeel()).isEqualTo(FeelMode.required);
-    assertThat(errorExpression.getBinding()).isInstanceOf(ZeebeTaskHeader.class);
+    assertThat(errorExpression.getBinding()).isInstanceOf(KunpengTaskHeader.class);
     assertThat(errorExpression.getFeel()).isEqualTo(FeelMode.required);
   }
 
@@ -118,19 +118,19 @@ public class HttpOutboundElementTemplateBuilderTest {
     @Test
     void multipleServers_discriminatorExpected() {
       // given
-      var servers =
+      final var servers =
           List.of(
               new HttpServerData("https://example.com", "Example server"),
               new HttpServerData("https://example.org", "Example server"));
 
       // when
-      var template = buildTemplate(servers, List.of(), List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(servers, List.of(), List.of());
+      final var properties = template.properties();
 
       // then
-      var serverProperty = findByBindingName("baseUrl", properties);
+      final var serverProperty = findByBindingName("baseUrl", properties);
       assertThat(serverProperty.getType()).isEqualTo("Dropdown");
-      assertThat(serverProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(serverProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(((DropdownProperty) serverProperty).getChoices())
           .containsExactly(
               new DropdownChoice("Example server", "https://example.com"),
@@ -141,32 +141,32 @@ public class HttpOutboundElementTemplateBuilderTest {
     @Test
     void noServers_visiblePropertyExpected() {
       // given
-      List<HttpServerData> servers = List.of();
+      final List<HttpServerData> servers = List.of();
 
       // when
-      var template = buildTemplate(servers, List.of(), List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(servers, List.of(), List.of());
+      final var properties = template.properties();
 
       // then
-      var serverProperty = findByBindingName("baseUrl", properties);
+      final var serverProperty = findByBindingName("baseUrl", properties);
       assertThat(serverProperty.getType()).isEqualTo("String");
-      assertThat(serverProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(serverProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(serverProperty.getConstraints().notEmpty()).isTrue();
     }
 
     @Test
     void singleServer_visibleStringExpected() {
       // given
-      var servers = List.of(new HttpServerData("https://example.com", "Example server"));
+      final var servers = List.of(new HttpServerData("https://example.com", "Example server"));
 
       // when
-      var template = buildTemplate(servers, List.of(), List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(servers, List.of(), List.of());
+      final var properties = template.properties();
 
       // then
-      var serverProperty = findByBindingName("baseUrl", properties);
+      final var serverProperty = findByBindingName("baseUrl", properties);
       assertThat(serverProperty.getType()).isEqualTo("String");
-      assertThat(serverProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(serverProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(serverProperty.getValue()).isEqualTo("https://example.com");
     }
   }
@@ -177,16 +177,16 @@ public class HttpOutboundElementTemplateBuilderTest {
     @Test
     void multipleOperations_discriminatorExpected() {
       // given
-      var operations = List.of(getOperation(), postOperation());
+      final var operations = List.of(getOperation(), postOperation());
 
       // when
-      var template = buildTemplate(List.of(), List.of(), operations);
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), List.of(), operations);
+      final var properties = template.properties();
 
       // then
-      var operationProperty = findByBindingName("operationId", properties);
+      final var operationProperty = findByBindingName("operationId", properties);
       assertThat(operationProperty.getType()).isEqualTo("Dropdown");
-      assertThat(operationProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(operationProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(((DropdownProperty) operationProperty).getChoices())
           .containsExactly(
               new DropdownChoice("Some GET request", "someGetRequest"),
@@ -197,16 +197,16 @@ public class HttpOutboundElementTemplateBuilderTest {
     @Test
     void singleOperation_noVisibleExpected() {
       // given
-      var operations = List.of(getOperation());
+      final var operations = List.of(getOperation());
 
       // when
-      var template = buildTemplate(List.of(), List.of(), operations);
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), List.of(), operations);
+      final var properties = template.properties();
 
       // then
-      var operationProperty = findByBindingName("operationId", properties);
+      final var operationProperty = findByBindingName("operationId", properties);
       assertThat(operationProperty.getType()).isEqualTo("Hidden");
-      assertThat(operationProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(operationProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(operationProperty.getValue()).isEqualTo("someGetRequest");
     }
 
@@ -249,18 +249,18 @@ public class HttpOutboundElementTemplateBuilderTest {
     @Test
     void multipleAuths_dropdown() {
       // given
-      var auths = List.of(NoAuth.INSTANCE, BasicAuth.of("test"));
+      final var auths = List.of(NoAuth.INSTANCE, BasicAuth.of("test"));
 
       // when
-      var template = buildTemplate(List.of(), auths, List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), auths, List.of());
+      final var properties = template.properties();
 
       // then
-      var authProperty = findByBindingName("authentication.dropdown", properties);
+      final var authProperty = findByBindingName("authentication.dropdown", properties);
       assertThat(authProperty.getType()).isEqualTo("Dropdown");
-      assertThat(authProperty.getBinding()).isInstanceOf(ZeebeProperty.class);
-      var basicAuthProperty = findByBindingName("authentication.type", properties);
-      assertThat(basicAuthProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(KunpengProperty.class);
+      final var basicAuthProperty = findByBindingName("authentication.type", properties);
+      assertThat(basicAuthProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(((DropdownProperty) authProperty).getChoices())
           .containsExactly(
               new DropdownChoice("None", "noAuth"),
@@ -270,105 +270,105 @@ public class HttpOutboundElementTemplateBuilderTest {
     @Test
     void singleAuth_noDropdown() {
       // given
-      List<HttpAuthentication> auths = List.of(NoAuth.INSTANCE);
+      final List<HttpAuthentication> auths = List.of(NoAuth.INSTANCE);
 
       // when
-      var template = buildTemplate(List.of(), auths, List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), auths, List.of());
+      final var properties = template.properties();
 
       // then
-      var authProperty = findByBindingName("authentication.type", properties);
+      final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
-      assertThat(authProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(authProperty.getValue()).isEqualTo("noAuth");
     }
 
     @Test
     void oauth2Auth() {
       // given
-      Set<String> scopes = new LinkedHashSet<>();
+      final Set<String> scopes = new LinkedHashSet<>();
       scopes.add("scope1");
       scopes.add("scope2");
-      List<HttpAuthentication> auths = List.of(new OAuth2("https://my-token-endpoint", scopes));
+      final List<HttpAuthentication> auths = List.of(new OAuth2("https://my-token-endpoint", scopes));
 
       // when
-      var template = buildTemplate(List.of(), auths, List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), auths, List.of());
+      final var properties = template.properties();
 
       // then
-      var authProperty = findByBindingName("authentication.type", properties);
+      final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
-      assertThat(authProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(authProperty.getValue()).isEqualTo("oauth-client-credentials-flow");
 
-      var tokenUrlProperty = findByBindingName("authentication.oauthTokenEndpoint", properties);
+      final var tokenUrlProperty = findByBindingName("authentication.oauthTokenEndpoint", properties);
       assertThat(tokenUrlProperty.getType()).isEqualTo("String");
-      assertThat(tokenUrlProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(tokenUrlProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(tokenUrlProperty.getValue()).isEqualTo("https://my-token-endpoint");
 
-      var scopesProperty = findByBindingName("authentication.scopes", properties);
+      final var scopesProperty = findByBindingName("authentication.scopes", properties);
       assertThat(scopesProperty.getType()).isEqualTo("String");
-      assertThat(scopesProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(scopesProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(scopesProperty.getValue()).isEqualTo("scope1 scope2");
 
-      var clientIdProperty = findByBindingName("authentication.clientId", properties);
+      final var clientIdProperty = findByBindingName("authentication.clientId", properties);
       assertThat(clientIdProperty.getType()).isEqualTo("String");
-      assertThat(clientIdProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(clientIdProperty.getBinding()).isInstanceOf(KunpengInput.class);
 
-      var clientSecretProperty = findByBindingName("authentication.clientSecret", properties);
+      final var clientSecretProperty = findByBindingName("authentication.clientSecret", properties);
       assertThat(clientSecretProperty.getType()).isEqualTo("String");
-      assertThat(clientSecretProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(clientSecretProperty.getBinding()).isInstanceOf(KunpengInput.class);
     }
 
     @Test
     void basicAuth() {
       // given
-      List<HttpAuthentication> auths = List.of(BasicAuth.of("test"));
+      final List<HttpAuthentication> auths = List.of(BasicAuth.of("test"));
 
       // when
-      var template = buildTemplate(List.of(), auths, List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), auths, List.of());
+      final var properties = template.properties();
 
       // then
-      var authProperty = findByBindingName("authentication.type", properties);
+      final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
-      assertThat(authProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
       assertThat(authProperty.getValue()).isEqualTo("basic");
 
-      var usernameProperty = findByBindingName("authentication.username", properties);
+      final var usernameProperty = findByBindingName("authentication.username", properties);
       assertThat(usernameProperty.getType()).isEqualTo("String");
-      assertThat(usernameProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(usernameProperty.getBinding()).isInstanceOf(KunpengInput.class);
 
-      var passwordProperty = findByBindingName("authentication.password", properties);
+      final var passwordProperty = findByBindingName("authentication.password", properties);
       assertThat(passwordProperty.getType()).isEqualTo("String");
-      assertThat(passwordProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(passwordProperty.getBinding()).isInstanceOf(KunpengInput.class);
     }
 
     @Test
     void bearerTokenAuth() {
       // given
-      List<HttpAuthentication> auths = List.of(BearerAuth.INSTANCE);
+      final List<HttpAuthentication> auths = List.of(BearerAuth.INSTANCE);
 
       // when
-      var template = buildTemplate(List.of(), auths, List.of());
-      var properties = template.properties();
+      final var template = buildTemplate(List.of(), auths, List.of());
+      final var properties = template.properties();
 
       // then
-      var authProperty = findByBindingName("authentication.type", properties);
+      final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
       assertThat(authProperty.getValue()).isEqualTo("bearer");
-      assertThat(authProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
 
-      var tokenProperty = findByBindingName("authentication.token", properties);
+      final var tokenProperty = findByBindingName("authentication.token", properties);
       assertThat(tokenProperty.getType()).isEqualTo("String");
-      assertThat(tokenProperty.getBinding()).isInstanceOf(ZeebeInput.class);
+      assertThat(tokenProperty.getBinding()).isInstanceOf(KunpengInput.class);
     }
   }
 
   ElementTemplate buildTemplate(
-      List<HttpServerData> servers,
-      List<HttpAuthentication> authentications,
-      List<HttpOperation> operations) {
+    final List<HttpServerData> servers,
+    final List<HttpAuthentication> authentications,
+    List<HttpOperation> operations) {
     if (operations.isEmpty()) {
       operations =
           List.of(
@@ -402,21 +402,21 @@ public class HttpOutboundElementTemplateBuilderTest {
         .build();
   }
 
-  private Property findByBindingName(String name, List<Property> properties) {
+  private Property findByBindingName(final String name, final List<Property> properties) {
     return properties.stream()
         .filter(
             p -> {
-              Object binding = p.getBinding();
-              return (binding instanceof ZeebeInput
-                      && ((ZeebeInput) p.getBinding()).name().equals(name))
-                  || (binding instanceof ZeebeProperty
-                      && ((ZeebeProperty) p.getBinding()).name().equals(name));
+              final Object binding = p.getBinding();
+              return (binding instanceof KunpengInput
+                      && ((KunpengInput) p.getBinding()).name().equals(name))
+                  || (binding instanceof KunpengProperty
+                      && ((KunpengProperty) p.getBinding()).name().equals(name));
             })
         .findFirst()
         .get();
   }
 
-  private Property findById(String id, List<Property> properties) {
+  private Property findById(final String id, final List<Property> properties) {
     return properties.stream().filter(p -> id.equals(p.getId())).findFirst().get();
   }
 }

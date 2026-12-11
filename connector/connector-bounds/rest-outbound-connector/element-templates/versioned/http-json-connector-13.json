@@ -1,0 +1,645 @@
+{
+    "$schema": "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json",
+    "keywords": [
+        "HTTP",
+        "REST",
+        "API call",
+        "web request",
+        "GET",
+        "POST",
+        "PUT",
+        "PATCH",
+        "DELETE",
+        "fetch data",
+        "send request",
+        "invoke API"
+    ],
+    "icon": {"contents": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTgiIGhlaWdodD0iMTgiIHZpZXdCb3g9IjAgMCAxOCAxOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTE3LjAzMzUgOC45OTk5N0MxNy4wMzM1IDEzLjQ0NzUgMTMuNDI4MSAxNy4wNTI5IDguOTgwNjUgMTcuMDUyOUM0LjUzMzE2IDE3LjA1MjkgMC45Mjc3NjUgMTMuNDQ3NSAwLjkyNzc2NSA4Ljk5OTk3QzAuOTI3NzY1IDQuNTUyNDggNC41MzMxNiAwLjk0NzA4MyA4Ljk4MDY1IDAuOTQ3MDgzQzEzLjQyODEgMC45NDcwODMgMTcuMDMzNSA0LjU1MjQ4IDE3LjAzMzUgOC45OTk5N1oiIGZpbGw9IiM1MDU1NjIiLz4KPHBhdGggZD0iTTQuOTMxMjYgMTQuMTU3MUw2Ljc4MTA2IDMuNzE0NzFIMTAuMTM3NUMxMS4xOTE3IDMuNzE0NzEgMTEuOTgyNCAzLjk4MzIzIDEyLjUwOTUgNC41MjAyN0MxMy4wNDY1IDUuMDQ3MzYgMTMuMzE1IDUuNzMzNTggMTMuMzE1IDYuNTc4OTJDMTMuMzE1IDcuNDQ0MTQgMTMuMDcxNCA4LjE1NTIyIDEyLjU4NDEgOC43MTIxNUMxMi4xMDY3IDkuMjU5MTMgMTEuNDU1MyA5LjYzNzA1IDEwLjYyOTggOS44NDU5TDEyLjA2MTkgMTQuMTU3MUgxMC4zMzE1TDkuMDMzNjQgMTAuMDI0OUg3LjI0MzUxTDYuNTEyNTQgMTQuMTU3MUg0LjkzMTI2Wk03LjQ5NzExIDguNTkyODFIOS4yNDI0OEM5Ljk5ODMyIDguNTkyODEgMTAuNTkwMSA4LjQyMzc0IDExLjAxNzcgOC4wODU2MUMxMS40NTUzIDcuNzM3NTMgMTEuNjc0MSA3LjI2NTEzIDExLjY3NDEgNi42Njg0MkMxMS42NzQxIDYuMTkxMDYgMTEuNTI0OSA1LjgxODExIDExLjIyNjUgNS41NDk1OUMxMC45MjgyIDUuMjcxMTMgMTAuNDU1OCA1LjEzMTkgOS44MDkzNiA1LjEzMTlIOC4xMDg3NEw3LjQ5NzExIDguNTkyODFaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K"},
+    "description": "Invoke REST API",
+    "appliesTo": ["bpmn:Task"],
+    "groups": [
+        {
+            "id": "authentication",
+            "label": "Authentication"
+        },
+        {
+            "id": "endpoint",
+            "label": "HTTP endpoint"
+        },
+        {
+            "id": "timeout",
+            "label": "Connection timeout"
+        },
+        {
+            "id": "payload",
+            "label": "Payload"
+        },
+        {
+            "id": "connector",
+            "label": "Connector"
+        },
+        {
+            "id": "output",
+            "label": "Output mapping"
+        },
+        {
+            "id": "error",
+            "label": "Error handling"
+        },
+        {
+            "id": "retries",
+            "label": "Retries"
+        }
+    ],
+    "documentationRef": "https://docs.camunda.io/docs/components/connectors/protocol/rest/",
+    "version": 13,
+    "engines": {"camunda": "^8.9"},
+    "name": "REST Outbound Connector",
+    "id": "com.anyilanxin.connector:http-json-v2",
+    "category": {
+        "name": "Connectors",
+        "id": "connectors"
+    },
+    "elementType": {"value": "bpmn:ServiceTask"},
+    "properties": [
+        {
+            "binding": {
+                "property": "type",
+                "type": "kunpeng:taskDefinition"
+            },
+            "type": "Hidden",
+            "value": "com.anyilanxin.connector:http-json:1"
+        },
+        {
+            "description": "Choose the authentication type. Select 'None' if no authentication is necessary",
+            "binding": {
+                "name": "authentication.type",
+                "type": "kunpeng:input"
+            },
+            "label": "Type",
+            "id": "authentication.type",
+            "choices": [
+                {
+                    "name": "API key",
+                    "value": "apiKey"
+                },
+                {
+                    "name": "Basic",
+                    "value": "basic"
+                },
+                {
+                    "name": "Bearer token",
+                    "value": "bearer"
+                },
+                {
+                    "name": "None",
+                    "value": "noAuth"
+                },
+                {
+                    "name": "OAuth 2.0",
+                    "value": "oauth-client-credentials-flow"
+                }
+            ],
+            "type": "Dropdown",
+            "value": "noAuth",
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "apiKey",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "Choose type: Send API key in header or as query parameter.",
+            "binding": {
+                "name": "authentication.apiKeyLocation",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Api key location",
+            "id": "authentication.apiKeyLocation",
+            "choices": [
+                {
+                    "name": "Headers",
+                    "value": "headers"
+                },
+                {
+                    "name": "Query parameters",
+                    "value": "query"
+                }
+            ],
+            "type": "Dropdown",
+            "value": "headers",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "apiKey",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.name",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "API key name",
+            "id": "authentication.name",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "apiKey",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.value",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "API key value",
+            "id": "authentication.value",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "basic",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.username",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Username",
+            "id": "authentication.username",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "basic",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.password",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Password",
+            "id": "authentication.password",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "bearer",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.token",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Bearer token",
+            "id": "authentication.token",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "oauth-client-credentials-flow",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "The OAuth token endpoint",
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.oauthTokenEndpoint",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "OAuth 2.0 token endpoint",
+            "id": "authentication.oauthTokenEndpoint",
+            "type": "String",
+            "constraints": {
+                "pattern": {
+                    "message": "Must be a http(s) URL",
+                    "value": "^(=|(http://|https://|secrets|\\{\\{).*$)"
+                },
+                "notEmpty": true
+            },
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "oauth-client-credentials-flow",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "Your application's client ID from the OAuth client",
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.clientId",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Client ID",
+            "id": "authentication.clientId",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "oauth-client-credentials-flow",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "Your application's client secret from the OAuth client",
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.clientSecret",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Client secret",
+            "id": "authentication.clientSecret",
+            "type": "String",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "oauth-client-credentials-flow",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "The unique identifier of the target API you want to access",
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.audience",
+                "type": "kunpeng:input"
+            },
+            "optional": true,
+            "label": "Audience",
+            "id": "authentication.audience",
+            "type": "String",
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "oauth-client-credentials-flow",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "Send client ID and client secret as Basic Auth request in the header, or as client credentials in the request body",
+            "binding": {
+                "name": "authentication.clientAuthentication",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Client authentication",
+            "id": "authentication.clientAuthentication",
+            "choices": [
+                {
+                    "name": "Send client credentials in body",
+                    "value": "credentialsBody"
+                },
+                {
+                    "name": "Send as Basic Auth header",
+                    "value": "basicAuthHeader"
+                }
+            ],
+            "type": "Dropdown",
+            "constraints": {"notEmpty": true},
+            "group": "authentication"
+        },
+        {
+            "condition": {
+                "equals": "oauth-client-credentials-flow",
+                "property": "authentication.type",
+                "type": "simple"
+            },
+            "description": "The scopes which you want to request authorization for (e.g.read:contacts)",
+            "feel": "optional",
+            "binding": {
+                "name": "authentication.scopes",
+                "type": "kunpeng:input"
+            },
+            "optional": true,
+            "label": "Scopes",
+            "id": "authentication.scopes",
+            "type": "String",
+            "group": "authentication"
+        },
+        {
+            "binding": {
+                "name": "method",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Method",
+            "id": "method",
+            "choices": [
+                {
+                    "name": "POST",
+                    "value": "POST"
+                },
+                {
+                    "name": "GET",
+                    "value": "GET"
+                },
+                {
+                    "name": "DELETE",
+                    "value": "DELETE"
+                },
+                {
+                    "name": "PATCH",
+                    "value": "PATCH"
+                },
+                {
+                    "name": "PUT",
+                    "value": "PUT"
+                }
+            ],
+            "type": "Dropdown",
+            "value": "GET",
+            "constraints": {"notEmpty": true},
+            "group": "endpoint"
+        },
+        {
+            "feel": "optional",
+            "binding": {
+                "name": "url",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "URL",
+            "id": "url",
+            "type": "String",
+            "constraints": {
+                "pattern": {
+                    "message": "Must be a http(s) URL",
+                    "value": "^(=|(http://|https://|secrets|\\{\\{).*$)"
+                },
+                "notEmpty": true
+            },
+            "group": "endpoint"
+        },
+        {
+            "description": "Map of HTTP headers to add to the request",
+            "feel": "required",
+            "binding": {
+                "name": "headers",
+                "type": "kunpeng:input"
+            },
+            "optional": true,
+            "label": "Headers",
+            "id": "headers",
+            "type": "String",
+            "group": "endpoint"
+        },
+        {
+            "description": "Map of query parameters to add to the request URL",
+            "feel": "required",
+            "binding": {
+                "name": "queryParameters",
+                "type": "kunpeng:input"
+            },
+            "optional": true,
+            "label": "Query parameters",
+            "id": "queryParameters",
+            "type": "String",
+            "group": "endpoint"
+        },
+        {
+            "description": "Skip the default URL decoding and encoding behavior",
+            "binding": {
+                "name": "skipEncoding",
+                "type": "kunpeng:input"
+            },
+            "optional": true,
+            "label": "Skip URL encoding",
+            "id": "skipEncoding",
+            "type": "Hidden",
+            "group": "endpoint"
+        },
+        {
+            "description": "If enabled, HTTP 3xx redirects will be followed automatically. Disabled by default.",
+            "feel": "static",
+            "binding": {
+                "name": "followRedirects",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Follow redirects",
+            "id": "followRedirects",
+            "type": "Boolean",
+            "value": false,
+            "group": "endpoint"
+        },
+        {
+            "description": "Defines the connection timeout in seconds, or 0 for an infinite timeout",
+            "feel": "static",
+            "binding": {
+                "name": "connectionTimeoutInSeconds",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Connection timeout in seconds",
+            "id": "connectionTimeoutInSeconds",
+            "type": "Number",
+            "value": 20,
+            "constraints": {
+                "pattern": {
+                    "message": "Must be a number",
+                    "value": "^\\d+$"
+                },
+                "notEmpty": true
+            },
+            "group": "timeout"
+        },
+        {
+            "description": "Timeout in seconds to read data from an established connection or 0 for an infinite timeout",
+            "feel": "static",
+            "binding": {
+                "name": "readTimeoutInSeconds",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Read timeout in seconds",
+            "id": "readTimeoutInSeconds",
+            "type": "Number",
+            "value": 20,
+            "constraints": {
+                "pattern": {
+                    "message": "Must be a number",
+                    "value": "^\\d+$"
+                },
+                "notEmpty": true
+            },
+            "group": "timeout"
+        },
+        {
+            "condition": {
+                "oneOf": [
+                    "POST",
+                    "PUT",
+                    "PATCH"
+                ],
+                "property": "method",
+                "type": "simple"
+            },
+            "description": "Payload to send with the request",
+            "feel": "optional",
+            "binding": {
+                "name": "body",
+                "type": "kunpeng:input"
+            },
+            "optional": true,
+            "label": "Request body",
+            "id": "body",
+            "type": "Text",
+            "group": "payload"
+        },
+        {
+            "condition": {
+                "oneOf": [
+                    "POST",
+                    "PUT",
+                    "PATCH"
+                ],
+                "property": "method",
+                "type": "simple"
+            },
+            "tooltip": "Null values will not be sent",
+            "feel": "static",
+            "binding": {
+                "name": "ignoreNullValues",
+                "type": "kunpeng:input"
+            },
+            "optional": false,
+            "label": "Ignore null values",
+            "id": "ignoreNullValues",
+            "type": "Boolean",
+            "value": false,
+            "group": "payload"
+        },
+        {
+            "description": "Version of the element template",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "elementTemplateVersion"
+            },
+            "label": "Version",
+            "id": "version",
+            "type": "Hidden",
+            "value": "13",
+            "group": "connector"
+        },
+        {
+            "description": "ID of the element template",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "elementTemplateId"
+            },
+            "label": "ID",
+            "id": "id",
+            "type": "Hidden",
+            "value": "com.anyilanxin.connector:http-json-v2",
+            "group": "connector"
+        },
+        {
+            "description": "Name of variable to store the response in. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-variable\" target=\"_blank\">documentation<\/a>.",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "resultVariable"
+            },
+            "label": "Result variable",
+            "id": "resultVariable",
+            "type": "String",
+            "group": "output"
+        },
+        {
+            "tooltip": "<div><p>Example response:<\/p><code>{\"status\":200,\"headers\":{\"Content-Type\":\"application/json\"},\"body\":{\"order\":{\"id\":\"123\",\"total\":\"100.00\u20ac\"}}}<\/code><p>Example FEEL expression: <code>= body.order.id<\/code> -&gt; <code>\"123\"<\/code><\/p><\/div>",
+            "description": "Expression to map the response into process variables. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-expression\" target=\"_blank\">documentation<\/a>.",
+            "feel": "required",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "resultExpression"
+            },
+            "label": "Result expression",
+            "id": "resultExpression",
+            "type": "Text",
+            "value": "{\n  myResponseBody: response.body\n  // Use Expression to extract values, e.g.,:\n  // myUserId: response.body.post.userId\n}\n",
+            "group": "output"
+        },
+        {
+            "description": "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/\" target=\"_blank\">documentation<\/a>.",
+            "feel": "required",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "errorExpression"
+            },
+            "label": "Error expression",
+            "id": "errorExpression",
+            "type": "Text",
+            "group": "error"
+        },
+        {
+            "description": "Number of retries",
+            "feel": "optional",
+            "binding": {
+                "property": "retries",
+                "type": "kunpeng:taskDefinition"
+            },
+            "label": "Retries",
+            "id": "retryCount",
+            "type": "String",
+            "value": "3",
+            "group": "retries"
+        },
+        {
+            "description": "ISO-8601 duration to wait between retries",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "retryBackoff"
+            },
+            "label": "Retry backoff",
+            "id": "retryBackoff",
+            "type": "String",
+            "value": "PT30S",
+            "group": "retries"
+        },
+        {
+            "description": "ISO-8601 duration after which Zeebe considers this job timed out if not yet completed. Leave empty to use the default timeout",
+            "binding": {
+                "type": "kunpeng:taskHeader",
+                "key": "jobTimeout"
+            },
+            "optional": true,
+            "label": "Job timeout",
+            "id": "jobTimeout",
+            "type": "String",
+            "group": "retries"
+        }
+    ]
+}

@@ -42,7 +42,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 class OutboundConnectorsServiceTest {
 
   private static final String RUNTIME_ID = "test-node";
-  private static final String TYPE = "io.camunda:http-json:1";
+  private static final String TYPE = "com.anyilanxin.connector:http-json:1";
   private static final String OTHER_TYPE = "io.camunda:rabbitmq:1";
   private static final String STREAM_ID = "stream-abc-123";
   private static final String TENANT_A = "tenanta";

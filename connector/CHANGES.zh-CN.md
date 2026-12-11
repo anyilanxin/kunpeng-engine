@@ -68,6 +68,24 @@
    第一行写 `Copyright camunda-community-hub contributors`——**并非 camunda services GmbH 的
    代码**；原本完全无头的文件补完整 Apache 2.0 头。
 
+11. **连接器 id/type 契约统一迁移到 `com.anyilanxin.connector` 命名空间，入站连接器模板改为注解生成**：
+    connector-bounds 四模块的 element-template id 与运行时 type 全部改挂
+    `com.anyilanxin.connector` 前缀（script `com.anyilanxin.connector:script-connector`、rest
+    `com.anyilanxin.connector:http-json-v2` / `com.anyilanxin.connector:http-json:1`、email-watch
+    `com.anyilanxin.connector:emailwatchserviceinbound:1`、file-watch
+    `com.anyilanxin.connector:watchserviceinbound:1`），生成模板、versioned 历史快照与 hybrid 变体同步再生成。
+    两个入站连接器的函数类补全了 `@ElementTemplate` 注解、属性类改造为带 `@TemplateProperty` 的 record 并
+    以包装 record 适配 `inbound.*` 绑定约定——start/intermediate 模板改由 `kunpeng.element-template`
+    Gradle 插件生成（含生成器自动派生的 activation、correlation 与输出映射分组），不再手写维护 JSON；
+    运行时 `bindProperties` 经包装 record 解包。生成器产出的属性绑定类型同步迁移到 `kunpeng:`
+    命名空间（`kunpeng:input`、`kunpeng:taskHeader`、`kunpeng:taskDefinition`、`kunpeng:property`、
+    `kunpeng:linkedResource` 与消息订阅形态 `bpmn:Message#kunpeng:subscription#property`——绑定
+    record 由 `ZeebeXxx` 更名 `KunpengXxx`）；所有生成模板（当前版、hybrid 与 versioned 快照）的
+    `$schema` 引用改指 `@kunpeng-io/element-templates-json-schema` 包
+    （`https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json`），
+    validator 钉住该包版本（默认 `2026.11.1`，环境变量覆盖更名 `KUNPENG_TEMPLATE_SCHEMA_URL`），
+    其绑定形态与版本一致性规则同步匹配 `kunpeng:` 绑定类型。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，

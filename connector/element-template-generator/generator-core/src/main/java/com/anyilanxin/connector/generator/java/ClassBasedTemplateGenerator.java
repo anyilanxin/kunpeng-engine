@@ -61,7 +61,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
 
   private final ClassLoader classLoader;
 
-  public ClassBasedTemplateGenerator(ClassLoader classLoader) {
+  public ClassBasedTemplateGenerator(final ClassLoader classLoader) {
     this.classLoader = classLoader;
   }
 
@@ -70,11 +70,11 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
   }
 
   private static String createId(
-      TemplateGenerationContext context,
-      String templateId,
-      ConnectorElementType elementType,
+      final TemplateGenerationContext context,
+      final String templateId,
+      final ConnectorElementType elementType,
       final boolean isHybridMode) {
-    String baseTemplateId =
+    final String baseTemplateId =
         Optional.ofNullable(elementType.templateIdOverride())
             .orElseGet(
                 () ->
@@ -87,11 +87,11 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
   }
 
   private static String createName(
-      TemplateGenerationContext context,
-      String templateName,
-      ConnectorElementType elementType,
-      boolean isHybridMode) {
-    String baseTemplateName =
+      final TemplateGenerationContext context,
+      final String templateName,
+      final ConnectorElementType elementType,
+      final boolean isHybridMode) {
+    final String baseTemplateName =
         Optional.ofNullable(elementType.templateNameOverride())
             .orElseGet(
                 () -> {
@@ -110,20 +110,22 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
 
   @Override
   public List<com.anyilanxin.connector.generator.dsl.ElementTemplate> generate(
-      Class<?> connectorDefinition, GeneratorConfiguration configuration) {
+      final Class<?> connectorDefinition, final GeneratorConfiguration configuration) {
 
-    var template = ReflectionUtil.getRequiredAnnotation(connectorDefinition, ElementTemplate.class);
-    var connectorInput = template.inputDataClass();
-    var context = TemplateGenerationContextUtil.createContext(connectorDefinition, configuration);
+    final var template =
+        ReflectionUtil.getRequiredAnnotation(connectorDefinition, ElementTemplate.class);
+    final var connectorInput = template.inputDataClass();
+    final var context =
+        TemplateGenerationContextUtil.createContext(connectorDefinition, configuration);
 
-    List<PropertyBuilder> properties;
-    StepTreeResult stepTree;
+    final List<PropertyBuilder> properties;
+    final StepTreeResult stepTree;
     if (OutboundConnectorFunction.class.isAssignableFrom(connectorDefinition)
         || InboundConnectorExecutable.class.isAssignableFrom(connectorDefinition)) {
       // Merge the properties of all input data classes (in declaration order) into one template.
       // Property id collisions are rejected by the ElementTemplate constructor.
       properties = new ArrayList<>();
-      for (Class<?> inputClass : connectorInput) {
+      for (final Class<?> inputClass : connectorInput) {
         if (inputClass != Void.class) {
           properties.addAll(
               TemplatePropertiesUtil.extractTemplatePropertiesFromType(inputClass, context));
@@ -131,7 +133,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
       }
       // zeebe:linkedResource is a service-task extension; skip it for inbound connectors
       if (OutboundConnectorFunction.class.isAssignableFrom(connectorDefinition)) {
-        for (Class<?> inputClass : connectorInput) {
+        for (final Class<?> inputClass : connectorInput) {
           if (inputClass != Void.class) {
             properties.addAll(
                 LinkedResourcePropertiesUtil.buildClassBasedLinkedResourceProperties(inputClass));
@@ -140,7 +142,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
       }
       stepTree = walkInputStepTree(connectorInput);
     } else if (OutboundConnectorProvider.class.isAssignableFrom(connectorDefinition)) {
-      List<MethodWithAnnotation<Operation>> methods =
+      final List<MethodWithAnnotation<Operation>> methods =
           ReflectionUtil.getMethodsAnnotatedWith(connectorDefinition, Operation.class);
       properties = new ArrayList<>(List.of(createOperationsProperty(methods)));
       properties.addAll(getOperationProperties(methods, context));
@@ -152,19 +154,19 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
               + " must implement OutboundConnectorFunction, InboundConnectorExecutable or OutboundConnectorProvider");
     }
 
-    List<PropertyBuilder> extensionProperties = generateExtensionProperties(template);
+    final List<PropertyBuilder> extensionProperties = generateExtensionProperties(template);
     properties.addAll(extensionProperties);
 
     final List<PropertyGroup> mergedGroups = new ArrayList<>();
 
-    var groupsDefinedInProperties =
+    final var groupsDefinedInProperties =
         new ArrayList<>(TemplatePropertiesUtil.groupProperties(properties));
 
-    var manuallyDefinedGroups = Arrays.asList(template.propertyGroups());
+    final var manuallyDefinedGroups = Arrays.asList(template.propertyGroups());
 
     if (!manuallyDefinedGroups.isEmpty()) {
-      for (ElementTemplate.PropertyGroup group : manuallyDefinedGroups) {
-        var groupDefinedInProperties =
+      for (final ElementTemplate.PropertyGroup group : manuallyDefinedGroups) {
+        final var groupDefinedInProperties =
             groupsDefinedInProperties.stream()
                 .filter(g -> g.getId().equals(group.id()))
                 .findFirst();
@@ -206,10 +208,10 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
               .build());
     }
 
-    var nonGroupedProperties =
+    final var nonGroupedProperties =
         properties.stream().filter(property -> property.build().getGroup() == null).toList();
 
-    var icon =
+    final var icon =
         template.icon().isBlank() ? null : ElementTemplateIcon.from(template.icon(), classLoader);
 
     if (!template.engineVersion().isBlank()
@@ -220,7 +222,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
 
     if (template.configurations().length > 0
         && !meetsMinimumEngineVersionForConfigurations(template.engineVersion())) {
-      String declared =
+      final String declared =
           template.engineVersion().isBlank() ? "none" : "\"" + template.engineVersion() + "\"";
       throw new IllegalArgumentException(
           "@ElementTemplate.configurations() on "
@@ -232,16 +234,17 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
               + declared);
     }
 
-    var configurationTemplates = buildConfigurationTemplates(template, context);
+    final var configurationTemplates = buildConfigurationTemplates(template, context);
 
     return context.elementTypes().stream()
         .map(
             elementType -> {
-              var builder =
+              final var builder =
                   context instanceof Outbound
                       ? ElementTemplateBuilder.createOutbound()
                       : ElementTemplateBuilder.createInbound();
-              boolean isHybridMode = ConnectorMode.HYBRID.equals(configuration.connectorMode());
+              final boolean isHybridMode =
+                  ConnectorMode.HYBRID.equals(configuration.connectorMode());
               return builder
                   .id(createId(context, template.id(), elementType, isHybridMode))
                   .type(context.connectorType(), isHybridMode)
@@ -280,10 +283,10 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
    * produce a non-empty tree, so for connectors that merge several plain models (e.g. the webhook)
    * this is empty.
    */
-  private static StepTreeResult walkInputStepTree(Class<?>[] inputClasses) {
-    for (Class<?> inputClass : inputClasses) {
+  private static StepTreeResult walkInputStepTree(final Class<?>[] inputClasses) {
+    for (final Class<?> inputClass : inputClasses) {
       if (inputClass != Void.class) {
-        StepTreeResult result = StepTreeWalker.walk(inputClass);
+        final StepTreeResult result = StepTreeWalker.walk(inputClass);
         if (!result.isEmpty()) {
           return result;
         }
@@ -293,13 +296,13 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
   }
 
   private List<PropertyGroup> addServiceProperties(
-      List<PropertyGroup> groups,
-      TemplateGenerationContext context,
-      ConnectorElementType elementType,
-      GeneratorConfiguration configuration,
-      ElementTemplate template) {
-    var newGroups = new ArrayList<>(groups);
-    var resultExpressionExampleTooltip =
+      final List<PropertyGroup> groups,
+      final TemplateGenerationContext context,
+      final ConnectorElementType elementType,
+      final GeneratorConfiguration configuration,
+      final ElementTemplate template) {
+    final var newGroups = new ArrayList<>(groups);
+    final var resultExpressionExampleTooltip =
         buildResultExpressionExampleTooltip(template.outputDataClass());
     if (context instanceof Outbound) {
       newGroups.add(
@@ -320,7 +323,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
         newGroups.add(PropertyGroup.ACTIVATION_GROUP);
       }
 
-      boolean syncResponseEnabled =
+      final boolean syncResponseEnabled =
           configuration.features().get(GenerationFeature.SYNCHRONOUS_RESPONSE) == Boolean.TRUE;
 
       if (syncResponseEnabled) {
@@ -348,7 +351,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
     return newGroups;
   }
 
-  private static String buildResultExpressionExampleTooltip(Class<?> outputDataClass) {
+  private static String buildResultExpressionExampleTooltip(final Class<?> outputDataClass) {
     if (Void.class.equals(outputDataClass)) {
       return null;
     }
@@ -365,8 +368,8 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
    * forms resolve correctly at runtime; the tooltip illustrates the response's shape, not a
    * copy-pasteable snippet.
    */
-  private static String formatExampleTooltip(DataExampleModel example) {
-    var tooltip =
+  private static String formatExampleTooltip(final DataExampleModel example) {
+    final var tooltip =
         new StringBuilder("<div><p>Example response:</p><code>")
             .append(escapeHtml(compactJson(example.json())))
             .append("</code>");
@@ -385,37 +388,37 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
    * Re-serializes pretty-printed JSON compactly, rather than collapsing whitespace with a regex — a
    * regex would also collapse meaningful whitespace inside JSON string values.
    */
-  private static String compactJson(String json) {
+  private static String compactJson(final String json) {
     if (json == null) {
       return "";
     }
     try {
       return TOOLTIP_JSON_MAPPER.readTree(json).toString();
-    } catch (JacksonException e) {
+    } catch (final JacksonException e) {
       throw new IllegalStateException("Failed to compact JSON for tooltip: " + json, e);
     }
   }
 
-  private static String escapeHtml(String value) {
+  private static String escapeHtml(final String value) {
     return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
   }
 
-  private static boolean meetsMinimumEngineVersionForConfigurations(String engineVersion) {
+  private static boolean meetsMinimumEngineVersionForConfigurations(final String engineVersion) {
     if (engineVersion.isBlank()) {
       // no engineVersion declared at all means no floor is emitted (engines: null) - strictly
       // worse than an explicit-but-too-low one, since nothing then stops the template from being
       // used on any engine version.
       return false;
     }
-    var majorMinorMatcher = ENGINE_VERSION_NUMBER_PATTERN.matcher(engineVersion);
+    final var majorMinorMatcher = ENGINE_VERSION_NUMBER_PATTERN.matcher(engineVersion);
     if (majorMinorMatcher.find()) {
-      int major = Integer.parseInt(majorMinorMatcher.group(1));
-      int minor = Integer.parseInt(majorMinorMatcher.group(2));
+      final int major = Integer.parseInt(majorMinorMatcher.group(1));
+      final int minor = Integer.parseInt(majorMinorMatcher.group(2));
       return major > MIN_ENGINE_MAJOR_FOR_CONFIGURATIONS
           || (major == MIN_ENGINE_MAJOR_FOR_CONFIGURATIONS
               && minor >= MIN_ENGINE_MINOR_FOR_CONFIGURATIONS);
     }
-    var bareMajorMatcher = BARE_MAJOR_VERSION_PATTERN.matcher(engineVersion);
+    final var bareMajorMatcher = BARE_MAJOR_VERSION_PATTERN.matcher(engineVersion);
     if (bareMajorMatcher.matches()) {
       // a bare major (e.g. "8" or "^7") permits any minor within that major, so it only proves
       // the floor is met when the major itself is already past it - "8" alone still allows 8.0.
@@ -428,11 +431,11 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
   }
 
   private List<ConfigurationTemplate> buildConfigurationTemplates(
-      ElementTemplate template, TemplateGenerationContext context) {
+      final ElementTemplate template, final TemplateGenerationContext context) {
     return Arrays.stream(template.configurations())
         .map(
             templateClass -> {
-              var configurationAnnotation =
+              final var configurationAnnotation =
                   templateClass.getAnnotation(
                       com.anyilanxin.connector.api.annotation.Configuration.class);
               if (configurationAnnotation == null) {
@@ -456,7 +459,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
                         + " must declare a non-blank kind (required by the configuration-template"
                         + " schema)");
               }
-              var templateProperties =
+              final var templateProperties =
                   TemplatePropertiesUtil.extractConfigurationTemplatePropertiesFromType(
                           templateClass, context)
                       .stream()
@@ -472,12 +475,12 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
         .toList();
   }
 
-  private List<PropertyBuilder> generateExtensionProperties(ElementTemplate template) {
+  private List<PropertyBuilder> generateExtensionProperties(final ElementTemplate template) {
     return Arrays.stream(template.extensionProperties())
         .map(
             extensionProperty ->
                 HiddenProperty.builder()
-                    .binding(new PropertyBinding.ZeebeProperty(extensionProperty.name()))
+                    .binding(new PropertyBinding.KunpengProperty(extensionProperty.name()))
                     .value(extensionProperty.value())
                     .condition(
                         TemplatePropertyAnnotationProcessor.buildCondition(

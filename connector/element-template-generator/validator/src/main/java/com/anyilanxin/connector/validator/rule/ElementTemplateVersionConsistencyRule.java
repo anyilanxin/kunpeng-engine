@@ -27,7 +27,7 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * When a template declares a property bound to the {@code elementTemplateVersion} task header
- * ({@code binding.key == "elementTemplateVersion"}, {@code binding.type == "zeebe:taskHeader"}),
+ * ({@code binding.key == "elementTemplateVersion"}, {@code binding.type == "kunpeng:taskHeader"}),
  * that property's {@code value} must equal the template's top-level {@code version} field rendered
  * as a string. In practice this property is a {@code Hidden} one, but the rule keys off the binding
  * alone so the check does not depend on the property's presentation type.
@@ -44,7 +44,7 @@ import tools.jackson.databind.JsonNode;
 public class ElementTemplateVersionConsistencyRule implements MultiFileRule {
 
   private static final String ELEMENT_TEMPLATE_VERSION_HEADER = "elementTemplateVersion";
-  private static final String TASK_HEADER_BINDING_TYPE = "zeebe:taskHeader";
+  private static final String TASK_HEADER_BINDING_TYPE = "kunpeng:taskHeader";
   private static final String KEY = "key";
 
   @Override

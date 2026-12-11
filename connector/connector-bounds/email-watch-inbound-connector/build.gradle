@@ -1,5 +1,14 @@
 plugins {
     id 'kunpeng.build-publish'
+    id 'kunpeng.element-template'
+}
+
+elementTemplate {
+    connectors = ['com.anyilanxin.connector.emailwatch.inbound.EmailWatchInboundFunction']
+    fileNames = [
+        'com.anyilanxin.connector:email-watch-service-start': 'email-watch-start-connector.json',
+        'com.anyilanxin.connector:email-watch-service-intermediate': 'email-watch-intermediate-connector.json'
+    ]
 }
 
 description = "Email Watch Inbound Connector"
@@ -11,6 +20,8 @@ configure(jarInfo) {
 
 dependencies {
     compileOnly project(':connector:connector-sdk:core')
+    compileOnly project(':connector:element-template-generator:annotations')
+    compileOnly 'jakarta.validation:jakarta.validation-api'
     implementation 'org.slf4j:slf4j-api'
 
     implementation 'org.eclipse.angus:imap'

@@ -16,49 +16,39 @@
  */
 package com.anyilanxin.connector.filewatch;
 
+import com.anyilanxin.connector.generator.java.annotation.FeelMode;
+import com.anyilanxin.connector.generator.java.annotation.TemplateProperty;
+import com.anyilanxin.connector.generator.java.annotation.TemplateProperty.PropertyType;
+
 /** Configuration properties for inbound Connector */
-public class FileWatchProperties {
+public record FileWatchProperties(
+    @TemplateProperty(
+            id = "eventToMonitor",
+            label = "Event to monitor",
+            description = "Select type of file event to monitor",
+            group = "config",
+            type = PropertyType.Dropdown,
+            choices = {
+              @TemplateProperty.DropdownPropertyChoice(label = "Create", value = "ENTRY_CREATE"),
+              @TemplateProperty.DropdownPropertyChoice(label = "Modify", value = "ENTRY_MODIFY"),
+              @TemplateProperty.DropdownPropertyChoice(label = "Delete", value = "ENTRY_DELETE")
+            })
+        String eventToMonitor,
+    @TemplateProperty(
+            id = "directory",
+            label = "Directory to monitor",
+            description = "Directory to monitor for file events",
+            group = "config",
+            feel = FeelMode.optional)
+        String directory,
+    @TemplateProperty(
+            id = "pollingInterval",
+            label = "Polling interval in seconds",
+            description = "Long polling interval",
+            group = "config",
+            feel = FeelMode.optional)
+        String pollingInterval) {
 
-  private String eventToMonitor;
-  private String directory;
-  private String pollingInterval;
-
-  public String getEventToMonitor() {
-    return eventToMonitor;
-  }
-
-  public String getDirectory() {
-    return directory;
-  }
-
-  public String getPollingInterval() {
-    return pollingInterval;
-  }
-
-  public void setEventToMonitor(String eventToMonitor) {
-    this.eventToMonitor = eventToMonitor;
-  }
-
-  public void setDirectory(String directory) {
-    this.directory = directory;
-  }
-
-  public void setPollingInterval(String pollingInterval) {
-    this.pollingInterval = pollingInterval;
-  }
-
-  @Override
-  public String toString() {
-    return "FileWatchProperties{"
-        + "event to monitor='"
-        + eventToMonitor
-        + '\''
-        + "directory='"
-        + directory
-        + '\''
-        + "polling interval='"
-        + pollingInterval
-        + '\''
-        + '}';
-  }
+  /** Binds the {@code inbound.*} element properties to {@link FileWatchProperties}. */
+  public record FileWatchPropertiesWrapper(FileWatchProperties inbound) {}
 }

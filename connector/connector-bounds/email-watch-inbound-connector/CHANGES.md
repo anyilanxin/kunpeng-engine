@@ -58,6 +58,14 @@ files — without being constrained by the upstream release cadence.
    `Copyright camunda-community-hub contributors` first (not camunda Services GmbH code); headerless
    files received the full Apache 2.0 header.
 
+8. Inbound element templates are now generated from annotations instead of being hand-written:
+   `EmailWatchInboundFunction` carries `@ElementTemplate` (start/intermediate element types with
+   `com.anyilanxin.connector:email-watch-service.*` template ids) and `EmailWatchProperties` became a
+   `@TemplateProperty`-annotated record with an `EmailWatchPropertiesWrapper` record for the
+   `inbound.*` binding convention (`bindProperties` goes through the wrapper). The connector type is
+   now `com.anyilanxin.connector:emailwatchserviceinbound:1`. The generated templates additionally
+   provide the standard activation, correlation and output-mapping groups.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0.

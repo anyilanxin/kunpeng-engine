@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
  */
 class OutboundConnectorsServiceWiringTest {
 
-  private static final String TYPE = "io.camunda:http-json:1";
+  private static final String TYPE = "com.anyilanxin.connector:http-json:1";
   private static final String STREAM_ID = "stream-abc-123";
 
   private final OutboundConnectorRuntimeConfiguration configuration =

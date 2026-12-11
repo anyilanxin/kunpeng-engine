@@ -36,7 +36,7 @@ public class OutboundConnectorResponseListReducerTest {
         List.of(
             new OutboundConnectorResponse(
                 "HTTP JSON",
-                "io.camunda:http-json:1",
+                "com.anyilanxin.connector:http-json:1",
                 List.of("method", "url"),
                 30000L,
                 true,
@@ -48,7 +48,7 @@ public class OutboundConnectorResponseListReducerTest {
         List.of(
             new OutboundConnectorResponse(
                 "HTTP JSON",
-                "io.camunda:http-json:1",
+                "com.anyilanxin.connector:http-json:1",
                 List.of("method", "url"),
                 30000L,
                 true,
@@ -70,7 +70,7 @@ public class OutboundConnectorResponseListReducerTest {
         List.of(
             new OutboundConnectorResponse(
                 "HTTP JSON",
-                "io.camunda:http-json:1",
+                "com.anyilanxin.connector:http-json:1",
                 List.of("method", "url"),
                 null,
                 true,
@@ -89,7 +89,7 @@ public class OutboundConnectorResponseListReducerTest {
         List.of(
             new OutboundConnectorResponse(
                 "HTTP JSON",
-                "io.camunda:http-json:1",
+                "com.anyilanxin.connector:http-json:1",
                 List.of("method", "url"),
                 30000L,
                 true,
@@ -100,7 +100,7 @@ public class OutboundConnectorResponseListReducerTest {
         List.of(
             new OutboundConnectorResponse(
                 "HTTP JSON",
-                "io.camunda:http-json:1",
+                "com.anyilanxin.connector:http-json:1",
                 List.of("method", "url"),
                 30000L,
                 true,

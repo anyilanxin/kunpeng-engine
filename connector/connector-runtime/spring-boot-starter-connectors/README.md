@@ -30,20 +30,20 @@ camunda:
     mode: selfmanaged
     worker:
       override:
-        "[io.camunda:http-json:1]":
-          type: "io.camunda.eaat:http-json:1"
+        "[com.anyilanxin.connector:http-json:1]":
+          type: "com.anyilanxin.eaat:http-json:1"
 ```
 
 **Properties file example:**
 
 ```properties
 camunda.client.mode=selfmanaged
-camunda.client.worker.override.[io.camunda:http-json:1].type=io.camunda.eaat:http-json:1
+camunda.client.worker.override.[com.anyilanxin.connector:http-json:1].type=com.anyilanxin.eaat:http-json:1
 ```
 
 This configuration intercepts jobs with the original type and remaps them to be handled by a worker with a different type. In the example above:
-- Jobs with type `io.camunda:http-json:1` are intercepted
-- They are remapped to be handled by the worker configured for `io.camunda.eaat:http-json:1`
+- Jobs with type `com.anyilanxin.connector:http-json:1` are intercepted
+- They are remapped to be handled by the worker configured for `com.anyilanxin.eaat:http-json:1`
 - This enables gradual connector migration without changing BPMN models
 
 For alternative configuration methods using environment variables, refer to the [Manual Discovery section](https://docs.camunda.io/docs/next/self-managed/components/connectors/connectors-configuration/#manual-discovery-of-connectors) in the documentation.

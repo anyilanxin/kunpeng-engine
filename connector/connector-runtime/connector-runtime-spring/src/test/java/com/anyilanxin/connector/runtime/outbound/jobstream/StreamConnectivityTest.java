@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 
 class StreamConnectivityTest {
 
-  private static final String JOB_TYPE = "io.camunda:http-json:1";
+  private static final String JOB_TYPE = "com.anyilanxin.connector:http-json:1";
   private static final String OTHER_TYPE = "io.camunda:rabbitmq:1";
   private static final String STREAM_ID_1 = "stream-abc-123";
   private static final String STREAM_ID_2 = "stream-def-456";

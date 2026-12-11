@@ -17,8 +17,8 @@
 package com.anyilanxin.connector.generator.dsl;
 
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeSubscriptionProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengSubscriptionProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.IsActive;
 import com.anyilanxin.connector.generator.dsl.PropertyConstraints.Pattern;
@@ -32,7 +32,7 @@ public class CommonProperties {
     return resultExpression(null);
   }
 
-  public static PropertyBuilder resultExpression(String value) {
+  public static PropertyBuilder resultExpression(final String value) {
     final var builder =
         TextProperty.builder()
             .id("resultExpression")
@@ -53,7 +53,7 @@ public class CommonProperties {
     return resultVariable(null);
   }
 
-  public static PropertyBuilder resultVariable(String value) {
+  public static PropertyBuilder resultVariable(final String value) {
     final var builder =
         StringProperty.builder()
             .id("resultVariable")
@@ -70,7 +70,7 @@ public class CommonProperties {
     return builder;
   }
 
-  public static PropertyBuilder version(Long version) {
+  public static PropertyBuilder version(final Long version) {
     return HiddenProperty.builder()
         .id("version")
         .group("connector")
@@ -79,7 +79,7 @@ public class CommonProperties {
         .description("Version of the element template");
   }
 
-  public static PropertyBuilder id(String id) {
+  public static PropertyBuilder id(final String id) {
     return HiddenProperty.builder()
         .id("id")
         .group("connector")
@@ -138,7 +138,7 @@ public class CommonProperties {
         .group("activation")
         .feel(FeelMode.required)
         .optional(true)
-        .binding(new ZeebeProperty("activationCondition"));
+        .binding(new KunpengProperty("activationCondition"));
   }
 
   public static PropertyBuilder consumeUnmatchedEvents() {
@@ -149,7 +149,7 @@ public class CommonProperties {
             "Unmatched events are rejected by default, allowing the upstream service to handle the error. Check this box to consume unmatched events and return a success response")
         .group("activation")
         .value(true)
-        .binding(new ZeebeProperty("consumeUnmatchedEvents"));
+        .binding(new KunpengProperty("consumeUnmatchedEvents"));
   }
 
   public static PropertyBuilder correlationKeyProcess() {
@@ -159,7 +159,7 @@ public class CommonProperties {
         .description("Sets up the correlation key from process variables")
         .group("correlation")
         .feel(FeelMode.required)
-        .binding(ZeebeSubscriptionProperty.CORRELATION_KEY)
+        .binding(KunpengSubscriptionProperty.CORRELATION_KEY)
         .constraints(PropertyConstraints.builder().notEmpty(true).build());
   }
 
@@ -170,7 +170,7 @@ public class CommonProperties {
         .description("Extracts the correlation key from the incoming message payload")
         .group("correlation")
         .feel(FeelMode.required)
-        .binding(new PropertyBinding.ZeebeProperty("correlationKeyExpression"))
+        .binding(new KunpengProperty("correlationKeyExpression"))
         .constraints(PropertyConstraints.builder().notEmpty(true).build());
   }
 
@@ -182,7 +182,7 @@ public class CommonProperties {
         .group("correlation")
         .feel(FeelMode.required)
         .optional(true)
-        .binding(new PropertyBinding.ZeebeProperty("messageIdExpression"));
+        .binding(new KunpengProperty("messageIdExpression"));
   }
 
   public static PropertyBuilder messageTtl() {
@@ -197,7 +197,7 @@ public class CommonProperties {
                 .notEmpty(false)
                 .pattern(new Pattern("^(PT.*|)$", "must be an ISO-8601 duration"))
                 .build())
-        .binding(new PropertyBinding.ZeebeProperty("messageTtl"));
+        .binding(new KunpengProperty("messageTtl"));
   }
 
   public static PropertyBuilder messageNameUuid() {
@@ -224,7 +224,7 @@ public class CommonProperties {
             "Indicates whether correlation is required. This is needed for event-based subprocess message start events")
         .group("correlation")
         .value("notRequired")
-        .binding(new ZeebeProperty("correlationRequired"));
+        .binding(new KunpengProperty("correlationRequired"));
   }
 
   public static PropertyBuilder deduplicationModeManualFlag() {
@@ -235,7 +235,7 @@ public class CommonProperties {
         .description(
             "By default, similar connectors receive the same deduplication ID. Customize by activating manual mode")
         .value(false)
-        .binding(new ZeebeProperty("deduplicationModeManualFlag"));
+        .binding(new KunpengProperty("deduplicationModeManualFlag"));
   }
 
   public static PropertyBuilder deduplicationId() {
@@ -244,7 +244,7 @@ public class CommonProperties {
         .label("Deduplication ID")
         .group("deduplication")
         .feel(FeelMode.disabled)
-        .binding(new ZeebeProperty("deduplicationId"))
+        .binding(new KunpengProperty("deduplicationId"))
         .constraints(
             PropertyConstraints.builder()
                 .notEmpty(true)
@@ -262,7 +262,7 @@ public class CommonProperties {
         .group("deduplication")
         .value("MANUAL")
         .condition(new IsActive("deduplicationId", true))
-        .binding(new ZeebeProperty("deduplicationMode"));
+        .binding(new KunpengProperty("deduplicationMode"));
   }
 
   public static PropertyBuilder deduplicationModeAuto() {
@@ -271,7 +271,7 @@ public class CommonProperties {
         .group("deduplication")
         .value("AUTO")
         .condition(new IsActive("deduplicationId", false))
-        .binding(new ZeebeProperty("deduplicationMode"));
+        .binding(new KunpengProperty("deduplicationMode"));
   }
 
   /**
@@ -295,6 +295,6 @@ public class CommonProperties {
             "Synchronous or Asynchronous <a href=\"https://docs.camunda.io/docs/components/connectors/protocol/http-webhook/#response-mode\" target=\"_blank\">response handling</a>")
         .group("synchronousResponse")
         .value("false")
-        .binding(new ZeebeProperty("synchronousResponse"));
+        .binding(new KunpengProperty("synchronousResponse"));
   }
 }

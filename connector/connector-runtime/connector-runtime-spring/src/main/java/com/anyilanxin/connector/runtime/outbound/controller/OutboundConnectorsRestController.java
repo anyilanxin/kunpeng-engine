@@ -135,7 +135,7 @@ public class OutboundConnectorsRestController {
   /**
    * Returns outbound connector metrics for a specific connector type.
    *
-   * @param connectorType connector type (e.g. {@code io.camunda:http-json:1})
+   * @param connectorType connector type (e.g. {@code com.anyilanxin.connector:http-json:1})
    * @param physicalTenantIds see {@link #getMetrics}
    */
   @GetMapping("/metrics/{connectorType}")

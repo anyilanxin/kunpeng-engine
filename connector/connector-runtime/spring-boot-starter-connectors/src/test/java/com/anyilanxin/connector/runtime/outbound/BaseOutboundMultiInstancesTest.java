@@ -42,7 +42,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 abstract class BaseOutboundMultiInstancesTest {
 
-  static final String TYPE_1 = "io.camunda:http-json:1";
+  static final String TYPE_1 = "com.anyilanxin.connector:http-json:1";
   static final String TYPE_2 = "io.camunda:slack:1";
   static final String TYPE_ONLY_IN_INSTANCE_2 = "io.camunda:only-in-instance-2:1";
   static final String TYPE_DISABLED_IN_INSTANCE_1 = "io.camunda:disabled-in-instance-1:1";

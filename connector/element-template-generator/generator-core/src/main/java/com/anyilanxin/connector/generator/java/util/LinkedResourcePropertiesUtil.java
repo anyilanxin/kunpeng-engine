@@ -48,8 +48,9 @@ public class LinkedResourcePropertiesUtil {
           new DropdownProperty.DropdownChoice("Version tag", "versionTag"));
 
   /** Entry point for class-based ({@code OutboundConnectorFunction}) connectors. */
-  public static List<PropertyBuilder> buildClassBasedLinkedResourceProperties(Class<?> type) {
-    TemplateLinkedResource[] annotations = type.getAnnotationsByType(TemplateLinkedResource.class);
+  public static List<PropertyBuilder> buildClassBasedLinkedResourceProperties(final Class<?> type) {
+    final TemplateLinkedResource[] annotations =
+        type.getAnnotationsByType(TemplateLinkedResource.class);
     if (annotations.length == 0) {
       return List.of();
     }
@@ -59,13 +60,13 @@ public class LinkedResourcePropertiesUtil {
   }
 
   static List<PropertyBuilder> buildLinkedResourcePropertiesCore(
-      TemplateLinkedResource[] annotations,
-      String idPrefix,
-      PropertyCondition.Equals baseCondition,
-      String defaultGroup) {
+      final TemplateLinkedResource[] annotations,
+      final String idPrefix,
+      final PropertyCondition.Equals baseCondition,
+      final String defaultGroup) {
 
-    Set<String> seenLinkNames = new HashSet<>();
-    for (TemplateLinkedResource linkedResource : annotations) {
+    final Set<String> seenLinkNames = new HashSet<>();
+    for (final TemplateLinkedResource linkedResource : annotations) {
       if (linkedResource.linkName().isBlank()) {
         throw new IllegalArgumentException(
             "@TemplateLinkedResource has a blank linkName. Please provide a non-blank linkName.");
@@ -84,18 +85,18 @@ public class LinkedResourcePropertiesUtil {
       }
     }
 
-    List<PropertyBuilder> result = new ArrayList<>();
-    for (TemplateLinkedResource linkedResource : annotations) {
-      String group = linkedResource.group().isBlank() ? defaultGroup : linkedResource.group();
-      String bindingTypeId = idPrefix + linkedResource.linkName() + SUFFIX_BINDING_TYPE;
+    final List<PropertyBuilder> result = new ArrayList<>();
+    for (final TemplateLinkedResource linkedResource : annotations) {
+      final String group = linkedResource.group().isBlank() ? defaultGroup : linkedResource.group();
+      final String bindingTypeId = idPrefix + linkedResource.linkName() + SUFFIX_BINDING_TYPE;
 
       // When optional=true, prepend a Yes/No toggle (zeebe:taskHeader). All linked-resource
       // properties are then conditioned on the toggle so no linkedResource block is written when
       // the user leaves it at the default "No", avoiding a Zeebe deploy-time validation error.
-      PropertyCondition propertyCondition;
+      final PropertyCondition propertyCondition;
       if (linkedResource.optional()) {
-        String toggleId = idPrefix + linkedResource.linkName() + SUFFIX_INCLUDE;
-        String toggleLabel =
+        final String toggleId = idPrefix + linkedResource.linkName() + SUFFIX_INCLUDE;
+        final String toggleLabel =
             linkedResource.toggleLabel().isBlank()
                 ? "Include " + linkedResource.linkName() + "?"
                 : linkedResource.toggleLabel();
@@ -110,14 +111,15 @@ public class LinkedResourcePropertiesUtil {
                 .value("false")
                 .group(group)
                 .binding(
-                    new PropertyBinding.ZeebeTaskHeader(
+                    new PropertyBinding.KunpengTaskHeader(
                         idPrefix + linkedResource.linkName() + SUFFIX_INCLUDE))
                 .condition(
                     baseCondition == null
                         ? null
                         : new PropertyCondition.AllMatch(List.of(baseCondition))));
 
-        PropertyCondition.Equals toggleEquals = new PropertyCondition.Equals(toggleId, "true");
+        final PropertyCondition.Equals toggleEquals =
+            new PropertyCondition.Equals(toggleId, "true");
         propertyCondition =
             baseCondition == null
                 ? new PropertyCondition.AllMatch(List.of(toggleEquals))
@@ -132,7 +134,7 @@ public class LinkedResourcePropertiesUtil {
           HiddenProperty.builder()
               .value(linkedResource.resourceType())
               .binding(
-                  new PropertyBinding.ZeebeLinkedResource(
+                  new PropertyBinding.KunpengLinkedResource(
                       linkedResource.linkName(), PROPERTY_RESOURCE_TYPE))
               .group(group)
               .condition(propertyCondition));
@@ -148,7 +150,7 @@ public class LinkedResourcePropertiesUtil {
               .value("latest")
               .group(group)
               .binding(
-                  new PropertyBinding.ZeebeLinkedResource(
+                  new PropertyBinding.KunpengLinkedResource(
                       linkedResource.linkName(), PROPERTY_BINDING_TYPE))
               .condition(propertyCondition));
 
@@ -165,23 +167,23 @@ public class LinkedResourcePropertiesUtil {
                       : linkedResource.resourceIdDescription())
               .group(group)
               .binding(
-                  new PropertyBinding.ZeebeLinkedResource(
+                  new PropertyBinding.KunpengLinkedResource(
                       linkedResource.linkName(), PROPERTY_RESOURCE_ID))
               .condition(propertyCondition));
 
-      PropertyCondition.Equals versionTagEquals =
+      final PropertyCondition.Equals versionTagEquals =
           new PropertyCondition.Equals(bindingTypeId, "versionTag");
       // versionTag condition = propertyCondition + versionTagEquals.
       // When propertyCondition is null (non-optional class-based), just use versionTagEquals alone.
       // Otherwise extend the existing AllMatch with versionTagEquals.
-      PropertyCondition versionTagCondition;
+      final PropertyCondition versionTagCondition;
       if (propertyCondition == null) {
         versionTagCondition = versionTagEquals;
       } else {
-        if (!(propertyCondition instanceof PropertyCondition.AllMatch am)) {
+        if (!(propertyCondition instanceof final PropertyCondition.AllMatch am)) {
           throw new IllegalStateException("Expected AllMatch condition, got: " + propertyCondition);
         }
-        List<PropertyCondition> versionTagConditions = new ArrayList<>(am.allMatch());
+        final List<PropertyCondition> versionTagConditions = new ArrayList<>(am.allMatch());
         versionTagConditions.add(versionTagEquals);
         versionTagCondition = new PropertyCondition.AllMatch(versionTagConditions);
       }
@@ -193,7 +195,7 @@ public class LinkedResourcePropertiesUtil {
               .feel(FeelMode.disabled)
               .group(group)
               .binding(
-                  new PropertyBinding.ZeebeLinkedResource(
+                  new PropertyBinding.KunpengLinkedResource(
                       linkedResource.linkName(), PROPERTY_VERSION_TAG))
               .condition(versionTagCondition));
     }
