@@ -10,7 +10,7 @@ Camunda Connector runtime is shipped as 3 artifacts:
 This module only provides a basic library that can be used to build a custom Connector runtime.
 * [`connector-runtime-spring`](connector-runtime-spring): The Spring-based runtime implementation.
 Built on top of `connector-runtime-core`, this module provides a Spring configuration for an embedded Connector Runtime.
-* [`spring-boot-starter-camunda-connectors`](spring-boot-starter-camunda-connectors): A Spring Boot starter for the Connector Runtime.
+* [`spring-boot-starter-camunda-connectors`](spring-boot-starter-connectors): A Spring Boot starter for the Connector Runtime.
 This module provides a Spring Boot autoconfiguration for an embedded Connector Runtime. It is built on top of `connector-runtime-spring`.
 **The Spring Boot starter is the recommended way of using the Connector Runtime in a Spring Boot application.**
 
@@ -139,7 +139,7 @@ camunda.client.grpc-address=http://127.0.0.1:26500
 
 The runtime picks up outbound connectors available on the classpath automatically unless [overriden through manual configuration](#manual-discovery).
 The automatic discovery is based on the Java ServiceLoader mechanism.
-It looks for all classes implementing the `com.anyilanxin.connector.api.outbound.OutboundConnectorFunction` 
+It looks for all classes implementing the `com.anyilanxin.connector.api.outbound.OutboundConnectorFunction`
 or `com.anyilanxin.connector.api.inbound.InboundConnectorExecutable` interfaces. For automatic discovery to work,
 you need to create a file `META-INF/services/com.anyilanxin.connector.api.outbound.OutboundConnectorFunction`
 or `META-INF/services/com.anyilanxin.connector.api.inbound.InboundConnectorExecutable` in your connector jar file.

@@ -2,7 +2,7 @@
 
 This module provides a Spring-based implementation for an embedded Connector Runtime on top of the [Connector Runtime Core](../connector-runtime-core) module.
 
-**Note**: the recommended way to run the Connector Runtime in a Spring Boot application is to use the [Spring Boot starter](../spring-boot-starter-camunda-connectors).
+**Note**: the recommended way to run the Connector Runtime in a Spring Boot application is to use the [Spring Boot starter](../spring-boot-starter-connectors).
 
 ## Usage
 
