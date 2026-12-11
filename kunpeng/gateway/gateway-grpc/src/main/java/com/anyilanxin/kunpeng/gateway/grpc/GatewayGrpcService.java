@@ -160,6 +160,8 @@ public class GatewayGrpcService extends Actor {
     final NettyServerBuilder builder = configureNetwork(gatewayCfg.getNetwork());
     configureExecutor(builder);
     configureTls(builder);
+    // 活跃 RPC 流计数（网关负载/活跃连接的事实源，经 GatewayTopologyManager 发布）：不注册则计数恒 0
+    builder.addStreamTracerFactory(connectionCounter);
     builder.intercept(
         new AuthorizationMetadataInterceptor(
             mountCustomInterceptor(gatewayCfg.getAuthorization()),
