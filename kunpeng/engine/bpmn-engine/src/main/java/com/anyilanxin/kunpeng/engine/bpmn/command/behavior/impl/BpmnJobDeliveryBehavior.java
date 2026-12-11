@@ -20,7 +20,6 @@ import static com.anyilanxin.kunpeng.structpack.util.BufferUtil.bufferAsString;
 
 import com.anyilanxin.kunpeng.engine.bpmn.JobDeliveryPort;
 import com.anyilanxin.kunpeng.engine.bpmn.LogEventWriter;
-import com.anyilanxin.kunpeng.engine.script.ScriptContext;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.job.JobBatchRecord;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.job.JobRecord;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.commandapi.job.activate.JobInfoRecord;
@@ -92,6 +91,14 @@ public class BpmnJobDeliveryBehavior {
     final int partitionId = writer.getPartitionId();
     writer.addSideEffect(
         () -> {
+          // 推送前水合作用域变量：流路径不经批量激活响应组装，连接器侧输入绑定依赖 job 变量
+          // （水合发生在事件提交后，作用域变量已可见；CREATED 事件先于此完成序列化，事件内容不受影响）
+          jobRecord.setVariables(
+              new HashMap<>(
+                  scopeVariables(
+                      jobRecord.getProcessInstanceId(),
+                      jobRecord.getActivityInstanceId(),
+                      jobRecord.getJobKind())));
           // 推送失败不回滚激活态：broker 侧写 WITHDRAW 回退，或由到期扫描回 READY（at-most-once 自愈）
           stream.get().push(jobKey, partitionId, deadline, jobRecord);
           return true;
@@ -116,27 +123,30 @@ public class BpmnJobDeliveryBehavior {
   }
 
   private void collectVariable(final Set<String> variableKeys, final JobInfoRecord record) {
+    final Map<String, Object> scope =
+        scopeVariables(
+            record.getProcessInstanceId(), record.getActivityInstanceId(), record.getJobKind());
     if (variableKeys.isEmpty()) {
-      record.setVariables(EMPTY_MAP);
+      // 空 fetch 列表 = 直传全量变量（客户端侧 fetchVariables 为 no-op 桩、wire 契约即全量直传）
+      record.setVariables(scope.isEmpty() ? EMPTY_MAP : new HashMap<>(scope));
       return;
     }
-    final JobKindType jobKind = record.getJobKind();
-    final Map<String, Object> jobAllVariable = new HashMap<>();
     final Map<String, Object> variable = new HashMap<>(variableKeys.size());
-    if (jobKind == JobKindType.PROCESS_LISTENER) {
-      final ScriptContext scriptContext =
-          variableBehavior.scriptContext(
-              record.getProcessInstanceId(), record.getProcessInstanceId());
-      jobAllVariable.putAll(scriptContext.getVariable());
-    } else if (jobKind != JobKindType.UNKNOWN_ENUM_VALUE) {
-      final ScriptContext scriptContext =
-          variableBehavior.scriptContext(
-              record.getProcessInstanceId(), record.getActivityInstanceId());
-      jobAllVariable.putAll(scriptContext.getVariable());
-    }
     for (final String key : variableKeys) {
-      variable.put(key, jobAllVariable.get(key));
+      variable.put(key, scope.get(key));
     }
     record.setVariables(variable);
+  }
+
+  /** 作用域变量全量视图：流程级监听 job 取流程作用域，活动类 job 取活动作用域（含流程级合并视图） */
+  private Map<String, Object> scopeVariables(
+      final long processInstanceId, final long activityInstanceId, final JobKindType jobKind) {
+    if (jobKind == JobKindType.PROCESS_LISTENER) {
+      return variableBehavior.scriptContext(processInstanceId, processInstanceId).getVariable();
+    }
+    if (jobKind != JobKindType.UNKNOWN_ENUM_VALUE) {
+      return variableBehavior.scriptContext(processInstanceId, activityInstanceId).getVariable();
+    }
+    return EMPTY_MAP;
   }
 }
