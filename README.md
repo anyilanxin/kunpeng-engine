@@ -1,4 +1,4 @@
-# Engine for Microservices Orchestration
+# Distributed Process Orchestration Engine
 
 English | [简体中文](README.zh-CN.md)
 

@@ -31,9 +31,7 @@
 - 定时调度框架抽离为独立模块 `kunpeng/actor/actor-scheduling`，由引擎与集群调度子系统共用：此前两侧各持一份同源分叉副本且已漂移，引擎侧的修复未同步到调度子系统侧。两侧各自只保留域适配件（命令元数据信封、指标实现、到期检查器、主 actor 接线）
 - 集群调度子系统的调度指标自引擎的 `kunpeng.engine.timers.*` 名族（此前不带分区标签发布，与引擎自身序列撞名）改名到 `kunpeng.cluster.timers.*` 并带 `partition` 标签：`queued`、`lag`、`duration`、`dedup.size`
 - 副本因子调增时，计划会对成员选举优先级重新排名：原有成员保持相对先后排在最前，新成员按优先级递减排其后（分区号为奇数时反转顺序），目标优先级取新的副本因子。此前新增成员一律为优先级 1，leader 空缺时所有新成员同刻拉票。只影响此后新生成的计划
-
-### 变更
-
+- README 双版标题与发行包应用名称统一为「分布式流程编排引擎」（Distributed Process Orchestration Engine），此前为「微服务编排引擎」（Engine for Microservices Orchestration）
 
 ### 修复
 

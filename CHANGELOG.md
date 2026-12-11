@@ -31,9 +31,7 @@ All notable changes to this project are documented in this file. The format foll
 - The timer-scheduling framework is extracted into the new module `kunpeng/actor/actor-scheduling`, now shared by the engine and the cluster dispatch subsystem: the two previously held same-origin copies that had drifted apart, so engine-side fixes were missing on the dispatch side. Each side now keeps only its domain adapters (command metadata envelope, metrics implementation, due-date checker, main-actor wiring)
 - The cluster dispatch subsystem's scheduling metrics are renamed from the engine's `kunpeng.engine.timers.*` names (which they published without a partition tag, colliding with the engine's own series) to `kunpeng.cluster.timers.*` with a `partition` tag: `queued`, `lag`, `duration`, `dedup.size`
 - Increasing the replication factor now re-ranks member election priorities in the plan: existing members keep their relative order at the top, new members follow in descending priority (the order is reversed on odd partition ids), and the target priority is the new replication factor. Previously every added member got priority 1 and all of them campaigned at the same moment when the leader was vacant. Only plans created after this change are affected
-
-### Changed
-
+- The README titles and the distribution application name now read "Distributed Process Orchestration Engine" (Chinese: 分布式流程编排引擎), previously "Engine for Microservices Orchestration"
 
 ### Fixed
 

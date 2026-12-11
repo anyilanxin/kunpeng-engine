@@ -211,7 +211,7 @@ springBoot {
         properties {
             artifact = 'kunpeng'
             version = project.version
-            name = 'Engine for Microservices Orchestration'
+            name = 'Distributed Process Orchestration Engine'
         }
     }
 }
