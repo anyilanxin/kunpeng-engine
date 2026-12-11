@@ -2,10 +2,10 @@ plugins {
     id 'kunpeng.build-publish'
 }
 
-description = "Spring Boot Starter Camunda Connectors"
+description = "Spring Boot Starter for the Connector Runtime"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-spring-boot-starter-camunda-connectors"
+    archiveName = "kunpeng-connector-spring-boot-starter-connectors"
 }
 
 

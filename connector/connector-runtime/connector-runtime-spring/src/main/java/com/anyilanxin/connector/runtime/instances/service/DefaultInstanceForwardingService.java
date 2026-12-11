@@ -70,9 +70,9 @@ public class DefaultInstanceForwardingService implements InstanceForwardingServi
 
       if (hostname == null) {
         LOGGER.error(
-            "HOSTNAME environment variable (or 'camunda.connector.hostname' property) is not set. Cannot use instances forwarding.");
+            "HOSTNAME environment variable (or 'kunpeng.connector.hostname' property) is not set. Cannot use instances forwarding.");
         throw new RuntimeException(
-            "HOSTNAME environment variable (or 'camunda.connector.hostname' property) is not set. Cannot use instances forwarding.");
+            "HOSTNAME environment variable (or 'kunpeng.connector.hostname' property) is not set. Cannot use instances forwarding.");
       }
 
       return instanceForwardingHttpClient.execute(

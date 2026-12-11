@@ -76,7 +76,7 @@ class OutboundConnectorsAutoConfigurationTest {
   @Test
   void shouldNotCreateConnectorExecutorServiceWhenVirtualThreadsAreDisabled() {
     contextRunner
-        .withPropertyValues("camunda.connector.virtual-threads.enabled=false")
+        .withPropertyValues("kunpeng.connector.virtual-threads.enabled=false")
         .run(
             context -> {
               assertThat(context).doesNotHaveBean(CONNECTOR_EXECUTOR_BEAN_NAME);

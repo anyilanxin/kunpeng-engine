@@ -40,13 +40,13 @@ public class OutboundConnectorsAutoConfiguration {
   @Bean(name = {"connectorKunpengClientExecutorService", "clientExecutorService"})
   @ConditionalOnMissingBean
   @ConditionalOnProperty(
-      name = "camunda.connector.virtual-threads.enabled",
+      name = "kunpeng.connector.virtual-threads.enabled",
       havingValue = "true",
       matchIfMissing = true)
   public KunpengClientExecutorService connectorKunpengClientExecutorService() {
     // each scheduled job-handling task runs on its own virtual thread
-    ThreadFactory factory = Thread.ofVirtual().name("job-worker-virtual-", 0).factory();
-    var scheduler = Executors.newSingleThreadScheduledExecutor(factory);
+    final ThreadFactory factory = Thread.ofVirtual().name("job-worker-virtual-", 0).factory();
+    final var scheduler = Executors.newSingleThreadScheduledExecutor(factory);
     return new KunpengClientExecutorService(scheduler, true);
   }
 }

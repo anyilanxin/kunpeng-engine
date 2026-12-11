@@ -86,6 +86,20 @@
     validator 钉住该包版本（默认 `2026.11.1`，环境变量覆盖更名 `KUNPENG_TEMPLATE_SCHEMA_URL`），
     其绑定形态与版本一致性规则同步匹配 `kunpeng:` 绑定类型。
 
+12. **运行时 starter 对齐引擎客户端并剥除 SaaS/cloud 残留**：健康指示器 override bean 更名
+    `kunpengClientHealthIndicator`（旧 `zeebeClient` 名已对不上 client starter 的
+    `@ConditionalOnMissingBean`，override 静默失效）；secret provider 条件键统一
+    `kunpeng.connector.secretprovider.*`（此前条件键仍读 `camunda.` 前缀而 `@Value` 已是
+    `kunpeng.`，开关配置不生效）；删除 SaaS 模式 `ClientMode`/`mode` 属性与 Console secret
+    provider 全链（两 bean、六个类、测试与 `kunpeng.connector.secretprovider.console.*` 元数据）——
+    本引擎无 SaaS console；运行时其余 `camunda.connector.*` 属性键（实例转发、broker 监控、
+    hostname、虚拟线程）连同测试一并迁到 `kunpeng.connector.*`。starter（main+test）与运行时
+    application 的 `application.properties` 转为 `application.yml`（健康组指向 `kunpengClient`）；
+    文档与模板中的默认客户端接入地址改为引擎真实 gRPC 端口 `127.0.0.1:24108`（非上游 26500）。
+    文档全面修正：运行时树/starter/application 三份 README 按本引擎重写（去上游 bundle/Docker/SaaS
+    链接与死配置表、坐标换 `com.anyilanxin.kunpeng`），SDK/生成器 README 定点纠错，新增树级双语
+    `connector/README(.zh-CN).md` 说明目录结构。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，

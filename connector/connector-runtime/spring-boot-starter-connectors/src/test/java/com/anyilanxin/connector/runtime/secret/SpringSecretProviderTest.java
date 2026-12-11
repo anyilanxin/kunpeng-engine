@@ -32,7 +32,7 @@ import org.springframework.boot.test.context.SpringBootTest;
       FooSpringSecretProvider.class,
       BarSpringSecretProvider.class
     },
-    properties = {"camunda.connector.secretprovider.discovery.enabled=false"})
+    properties = {"kunpeng.connector.secretprovider.discovery.enabled=false"})
 public class SpringSecretProviderTest {
 
   @Autowired SecretProviderAggregator secretProviderAggregator;

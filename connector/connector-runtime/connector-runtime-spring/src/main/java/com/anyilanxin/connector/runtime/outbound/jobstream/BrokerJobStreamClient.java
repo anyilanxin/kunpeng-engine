@@ -32,17 +32,17 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <ul>
  *   <li><b>Explicit addresses</b> (preferred for Docker/NAT'd environments): provide base URLs via
- *       {@code camunda.connector.broker.monitoring.addresses} (comma-separated, e.g. {@code
+ *       {@code kunpeng.connector.broker.monitoring.addresses} (comma-separated, e.g. {@code
  *       http://localhost:9600,http://localhost:9601}). No topology request is made.
  *   <li><b>Topology discovery</b> (fallback): when no addresses are configured, broker hosts are
  *       resolved at query time via {@link KunpengClient#newTopologyCommand()}. The monitoring port
  *       defaults to {@code 9600} and can be overridden via {@code
- *       camunda.connector.broker.monitoring.port}.
+ *       kunpeng.connector.broker.monitoring.port}.
  * </ul>
  *
  * <p>This client is used in standalone gateway deployments where the gateway's {@code
  * /actuator/jobstreams} endpoint cannot report broker-side streams (its {@code remote} field is
- * always empty). Enable with {@code camunda.connector.broker.monitoring.enabled=true}.
+ * always empty). Enable with {@code kunpeng.connector.broker.monitoring.enabled=true}.
  */
 public class BrokerJobStreamClient {
 

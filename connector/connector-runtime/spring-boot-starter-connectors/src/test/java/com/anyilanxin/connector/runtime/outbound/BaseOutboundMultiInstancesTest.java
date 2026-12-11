@@ -82,9 +82,9 @@ abstract class BaseOutboundMultiInstancesTest {
             .properties(
                 "server.port=" + port1,
                 "spring.application.name=instance1",
-                "camunda.connector.hostname=instance1",
-                "camunda.connector.headless.serviceurl=http://whatever:8080",
-                "camunda.connector.broker.monitoring.enabled=false")
+                "kunpeng.connector.hostname=instance1",
+                "kunpeng.connector.headless.serviceurl=http://whatever:8080",
+                "kunpeng.connector.broker.monitoring.enabled=false")
             .initializers(
                 ctx -> {
                   ((GenericApplicationContext) ctx)
@@ -106,9 +106,9 @@ abstract class BaseOutboundMultiInstancesTest {
             .properties(
                 "server.port=" + port2,
                 "spring.application.name=instance2",
-                "camunda.connector.hostname=instance2",
-                "camunda.connector.headless.serviceurl=http://whatever:8080",
-                "camunda.connector.broker.monitoring.enabled=false")
+                "kunpeng.connector.hostname=instance2",
+                "kunpeng.connector.headless.serviceurl=http://whatever:8080",
+                "kunpeng.connector.broker.monitoring.enabled=false")
             .initializers(
                 ctx -> {
                   ((GenericApplicationContext) ctx)

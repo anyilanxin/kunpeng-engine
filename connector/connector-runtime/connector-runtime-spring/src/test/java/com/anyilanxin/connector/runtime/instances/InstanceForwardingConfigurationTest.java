@@ -45,7 +45,7 @@ class InstanceForwardingConfigurationTest {
   @Test
   void shouldCreateForwardingRouter_whenHeadlessServiceUrlIsConfigured() {
     contextRunner
-        .withPropertyValues("camunda.connector.headless.serviceurl=http://connectors-headless")
+        .withPropertyValues("kunpeng.connector.headless.serviceurl=http://connectors-headless")
         .run(
             context -> {
               assertThat(context).hasSingleBean(InstanceForwardingRouter.class);

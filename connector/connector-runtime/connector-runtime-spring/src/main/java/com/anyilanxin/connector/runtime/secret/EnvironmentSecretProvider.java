@@ -73,7 +73,7 @@ public class EnvironmentSecretProvider implements SecretProvider {
                 You are using connector environment secrets in unsafe mode. \
                 All environment variables are accessible as connector secrets. \
                 Please configure a meaningful secret prefix using \
-                `camunda.connector.secretprovider.environment.prefix` \
+                `kunpeng.connector.secretprovider.environment.prefix` \
                 or `CAMUNDA_CONNECTOR_SECRETPROVIDER_ENVIRONMENT_PREFIX`.
                 """);
     } else {

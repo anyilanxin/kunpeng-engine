@@ -35,8 +35,8 @@ import org.springframework.test.web.servlet.MockMvc;
     properties = {
       // Define health groups manually — avoids conflict with built-in probes.enabled behaviour
       "management.endpoint.health.group.startup.include[]=startupCheck",
-      "management.endpoint.health.group.liveness.include[]=zeebeClient",
-      "management.endpoint.health.group.readiness.include[]=zeebeClient",
+      "management.endpoint.health.group.liveness.include[]=kunpengClient",
+      "management.endpoint.health.group.readiness.include[]=kunpengClient",
       "management.endpoints.web.exposure.include=health",
       "management.endpoint.health.show-details=always"
     })

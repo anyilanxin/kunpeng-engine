@@ -34,12 +34,6 @@ public class KunpengClientProperties {
   /** Enable or disable the kunpeng client. If disabled, the client bean is not created. */
   private boolean enabled = true;
 
-  /**
-   * The client mode to use. If not set, `saas` mode is detected based on the presence of a
-   * `camunda.client.cloud.cluster-id`.
-   */
-  private ClientMode mode;
-
   @NestedConfigurationProperty
   private KunpengClientAuthProperties auth = new KunpengClientAuthProperties();
 
@@ -81,7 +75,7 @@ public class KunpengClientProperties {
 
   /**
    * The gRPC address of kunpeng that the client can connect to. The address must be an absolute
-   * URL, including the scheme. An alternative default is set by both `camunda.client.mode`.
+   * URL, including the scheme.
    */
   private URI grpcAddress;
 
@@ -232,14 +226,6 @@ public class KunpengClientProperties {
     this.deployment = deployment;
   }
 
-  public ClientMode getMode() {
-    return mode;
-  }
-
-  public void setMode(final ClientMode mode) {
-    this.mode = mode;
-  }
-
   public KunpengClientAuthProperties getAuth() {
     return auth;
   }
@@ -261,8 +247,6 @@ public class KunpengClientProperties {
     return "KunpengClientProperties{"
         + "enabled="
         + enabled
-        + ", mode="
-        + mode
         + ", auth="
         + auth
         + ", executionThreads="
@@ -301,10 +285,5 @@ public class KunpengClientProperties {
 
   public void setPlaintext(final boolean plaintext) {
     this.plaintext = plaintext;
-  }
-
-  public enum ClientMode {
-    selfManaged,
-    saas
   }
 }

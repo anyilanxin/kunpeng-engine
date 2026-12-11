@@ -20,8 +20,8 @@ import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Configuration properties for Camunda Connectors. */
-@ConfigurationProperties(prefix = "camunda.connector")
+/** Configuration properties for Kunpeng Connectors. */
+@ConfigurationProperties(prefix = "kunpeng.connector")
 public record ConnectorProperties(
     SecretProvider secretProvider,
     VirtualThreads virtualThreads,
@@ -32,8 +32,7 @@ public record ConnectorProperties(
 
   public record VirtualThreads(boolean enabled) {}
 
-  public record SecretProvider(
-      Discovery discovery, Environment environment, ConsoleSecretProvider console) {}
+  public record SecretProvider(Discovery discovery, Environment environment) {}
 
   /** Configuration for the secret provider lookup */
   public record Discovery(boolean enabled) {}
@@ -43,8 +42,6 @@ public record ConnectorProperties(
    */
   public record Environment(
       boolean enabled, String prefix, boolean tenantAware, boolean processDefinitionAware) {}
-
-  public record ConsoleSecretProvider(boolean enabled, String endpoint, String audience) {}
 
   /** Configuration for OAuth token caching. */
   public record OAuth(OAuthCache cache) {}

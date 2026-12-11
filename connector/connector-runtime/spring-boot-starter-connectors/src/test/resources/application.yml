@@ -1,0 +1,15 @@
+secrets:
+  test:
+    secret: test secret value
+
+logging:
+  level:
+    root: info
+    com.anyilanxin.connector: debug
+
+# tests exercise runtime wiring only: no engine is available for the client's eager
+# gateway discovery, so the client auto-configuration is excluded and the test app
+# supplies a mock client instead
+spring:
+  autoconfigure:
+    exclude: com.anyilanxin.kunpeng.client.spring.configuration.KunpengAutoConfiguration

@@ -28,35 +28,36 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.health.contributor.AbstractHealthIndicator;
 import org.springframework.boot.health.contributor.Health.Builder;
 
-public class ZeebeHealthIndicator extends AbstractHealthIndicator {
+public class KunpengHealthIndicator extends AbstractHealthIndicator {
 
-  private static final Logger LOG = LoggerFactory.getLogger(ZeebeHealthIndicator.class);
+  private static final Logger LOG = LoggerFactory.getLogger(KunpengHealthIndicator.class);
 
   private final KunpengClient client;
 
-  public ZeebeHealthIndicator(KunpengClient client) {
+  public KunpengHealthIndicator(final KunpengClient client) {
     this.client = client;
   }
 
   @Override
-  protected void doHealthCheck(Builder builder) {
+  protected void doHealthCheck(final Builder builder) {
     final TopologyCommandResponse topology;
 
     try {
       topology = client.newTopologyCommand().send().join();
-    } catch (Exception e) {
+    } catch (final Exception e) {
       LOG.warn("Kunpeng health check failed: could not retrieve topology", e);
       builder.down(e);
       return;
     }
-    var numBrokers = topology.getBrokers().size();
-    boolean anyPartitionHealthy =
+    final var numBrokers = topology.getBrokers().size();
+    final boolean anyPartitionHealthy =
         topology.getBrokers().stream()
             .map(BrokerInfo::getPartitions)
             .flatMap(Collection::stream)
             .map(PartitionInfo::getHealth)
             .anyMatch(health -> health == PartitionBrokerHealth.HEALTHY);
-    var details = Map.of("numBrokers", numBrokers, "anyPartitionHealthy", anyPartitionHealthy);
+    final var details =
+        Map.of("numBrokers", numBrokers, "anyPartitionHealthy", anyPartitionHealthy);
     if (numBrokers > 0 && anyPartitionHealthy) {
       builder.up().withDetails(details);
     } else {

@@ -1,6 +1,6 @@
 # Connector template generator
 
-Connector template generator is a set of tools for automated creation of connector templates for Camunda Modeler.
+Connector template generator is a set of tools for automated creation of connector element templates.
 
 ## Modules
 

@@ -1,10 +1,17 @@
-# Camunda 8 Connectors Spring Boot Starter
+# Spring Boot Starter for the Connector Runtime
 
-This module provides a Spring Boot starter for the Camunda 8 Connector runtime.
-The runtime code itself is provided by the [Connector Runtime Spring](../connector-runtime-spring)
-module.
+This module provides a Spring Boot starter for the Connector runtime. The runtime code itself is
+provided by the [Connector Runtime Spring](../connector-runtime-spring) module.
 
-## Usage
+The starter builds on the engine client starter: the injected client is a `KunpengClient`, and
+all `kunpeng.client.*` options apply. For a local engine installation, point the client at the
+default gRPC endpoint:
+
+```yaml
+kunpeng:
+  client:
+    grpc-address: http://127.0.0.1:24108
+```
 
 Refer to the [top-level documentation](../README.md) for the Connector runtime.
 
@@ -12,22 +19,21 @@ Refer to the [top-level documentation](../README.md) for the Connector runtime.
 
 The Connector runtime used with this starter can be configured via the following properties:
 
-| Property                             | Description                                                                         | Default |
-|--------------------------------------|-------------------------------------------------------------------------------------|---------|
-| `camunda.connector.polling.enabled`  | Whether Operate polling is enabled. This is required for inbound Connectors.        | `true`  |
-| `camunda.connector.polling.interval` | The interval in which Operate polls for new process deployments.                    | `5000`  |
-| `camunda.connector.webhook.enabled`  | Whether webhook connector support is enabled.                                       | `true`  |
+| Property                                        | Description                                                        | Default |
+|-------------------------------------------------|--------------------------------------------------------------------|---------|
+| `kunpeng.connector.secretprovider.environment.enabled` | Whether the environment-based secret provider is active.    | `true`  |
+| `kunpeng.connector.secretprovider.discovery.enabled`  | Whether additional secret providers are discovered via `ServiceLoader`. | `true` |
 
 ### Overriding Connector Configuration
 
-You can override connector configuration using the Camunda Spring Boot client's native configuration. This is useful when you need to customize connector types for specific use cases.
+You can override connector configuration using the engine client's native configuration. This is
+useful when you need to customize connector types for specific use cases.
 
 **YAML configuration example:**
 
 ```yaml
-camunda:
+kunpeng:
   client:
-    mode: selfmanaged
     worker:
       override:
         "[com.anyilanxin.connector:http-json:1]":
@@ -37,13 +43,32 @@ camunda:
 **Properties file example:**
 
 ```properties
-camunda.client.mode=selfmanaged
-camunda.client.worker.override.[com.anyilanxin.connector:http-json:1].type=com.anyilanxin.eaat:http-json:1
+kunpeng.client.worker.override.[com.anyilanxin.connector:http-json:1].type=com.anyilanxin.eaat:http-json:1
 ```
 
-This configuration intercepts jobs with the original type and remaps them to be handled by a worker with a different type. In the example above:
+This configuration intercepts jobs with the original type and remaps them to be handled by a
+worker with a different type. In the example above:
 - Jobs with type `com.anyilanxin.connector:http-json:1` are intercepted
 - They are remapped to be handled by the worker configured for `com.anyilanxin.eaat:http-json:1`
 - This enables gradual connector migration without changing BPMN models
 
-For alternative configuration methods using environment variables, refer to the [Manual Discovery section](https://docs.camunda.io/docs/next/self-managed/components/connectors/connectors-configuration/#manual-discovery-of-connectors) in the documentation.
+For connector registration via environment variables instead of classpath discovery, refer to the
+[Manual Discovery section](../README.md#manual-discovery) of the runtime documentation.
+
+## Health endpoints
+
+The starter registers the `kunpengClient` and `startupCheck` health indicators. Example grouping
+for readiness/liveness/startup probes:
+
+```yaml
+management:
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: kunpengClient
+        liveness:
+          include: kunpengClient
+        startup:
+          include: startupCheck
+```

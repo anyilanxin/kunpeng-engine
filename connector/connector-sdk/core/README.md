@@ -9,7 +9,7 @@ The foundation for re-usable Connector functionality.
 #### @Operation based API
 
 ```java
-@OutboundConnector(name = "PING", type = "io.camunda.example.PingConnector:1")
+@OutboundConnector(name = "PING", type = "com.anyilanxin.example:ping-connector:1")
 public class PingConnector {
     @Operation("ping")
     public Object ping(@Variable PingRequest request) {
@@ -22,10 +22,10 @@ public class PingConnector {
 
 #### Classic API
 
-An outbound Connector implements [`OutboundConnectorFunction#execute(OutboundConnectorContext)`](./src/main/java/io/camunda/connector/api/outbound/OutboundConnectorFunction.java) to define the connector logic.
+An outbound Connector implements [`OutboundConnectorFunction#execute(OutboundConnectorContext)`](./src/main/java/com/anyilanxin/connector/api/outbound/OutboundConnectorFunction.java) to define the connector logic.
 
 ```java
-@OutboundConnector(name = "PING", inputVariables = {"caller"}, type = "io.camunda.example.PingConnector:1")
+@OutboundConnector(name = "PING", inputVariables = {"caller"}, type = "com.anyilanxin.example:ping-connector:1")
 public class PingConnector implements OutboundConnectorFunction {
     
     @Override
@@ -39,12 +39,12 @@ public class PingConnector implements OutboundConnectorFunction {
 
 ### Inbound Connector
 
-An inbound Connector implements [`InboundConnectorExecutable#activate(InboundConnectorContext)`](./src/main/java/io/camunda/connector/api/inbound/InboundConnectorExecutable.java) and [`InboundConnectorExecutable#deactivate()`](./src/main/java/io/camunda/connector/api/inbound/InboundConnectorExecutable.java) to define the connector logic.
+An inbound Connector implements [`InboundConnectorExecutable#activate(InboundConnectorContext)`](./src/main/java/com/anyilanxin/connector/api/inbound/InboundConnectorExecutable.java) and [`InboundConnectorExecutable#deactivate()`](./src/main/java/com/anyilanxin/connector/api/inbound/InboundConnectorExecutable.java) to define the connector logic.
 
 ```java
 @InboundConnector(
     name = "SUBSCRIPTION",
-    type = "io.camunda.example.SubscriptionConnector:1"
+    type = "com.anyilanxin.example:subscription-connector:1"
 )
 public class SubscriptionConnector implements InboundConnectorExecutable {
 

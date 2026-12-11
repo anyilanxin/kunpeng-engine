@@ -13,8 +13,8 @@ Include the job worker runtime utilities as maven dependency:
 ```xml
 
 <dependency>
-    <groupId>io.camunda.connector</groupId>
-    <artifactId>connector-runtime-core</artifactId>
+    <groupId>com.anyilanxin.kunpeng</groupId>
+    <artifactId>kunpeng-connector-runtime-core</artifactId>
     <version>${version.connectors}</version>
 </dependency>
 ```
@@ -25,7 +25,6 @@ You can create a job worker by wrapping a Connector function like this:
 import com.anyilanxin.kunpeng.client.KunpengClient;
 import com.anyilanxin.connector.slack.outbound.SlackFunction;
 import com.anyilanxin.connector.runtime.jobworker.api.outbound.ConnectorJobHandler;
-import io.camunda.zeebe.client.ZeebeClient;
 
 public class Main {
 
@@ -59,7 +58,7 @@ Outbound Connector configuration example:
 
 ```
 CONNECTOR_SLACK_FUNCTION=com.anyilanxin.connector.runtime.util.outbound.SlackFunction
-CONNECTOR_SLACK_TYPE=io.camunda.connector:SLACK
+CONNECTOR_SLACK_TYPE=com.anyilanxin.connector:SLACK
 CONNECTOR_SLACK_INPUT_VARIABLES=foo,bar
 CONNECTOR_SLACK_TIMEOUT=10000 # optional
 ```
@@ -68,7 +67,7 @@ Inbound Connector configuration example:
 
 ```
 CONNECTOR_KAFKA_SUBSCRIPTION_EXECUTABLE=com.anyilanxin.connector.runtime.util.outbound.KafkaSubscription
-CONNECTOR_KAFKA_SUBSCRIPTION_TYPE=io.camunda.connector:KAFKA_SUBSCRIPTION
+CONNECTOR_KAFKA_SUBSCRIPTION_TYPE=com.anyilanxin.connector:KAFKA_SUBSCRIPTION
 ```
 
 When using discovery via environment variables, you can omit the

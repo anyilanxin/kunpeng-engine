@@ -18,9 +18,9 @@ Add the following dependency to your project:
 
 ```xml
 <dependency>
-  <groupId>io.camunda.connector</groupId>
-  <artifactId>jackson-datatype-feel</artifactId>
-  <version>${version.camunda-connector}</version>
+  <groupId>com.anyilanxin.kunpeng</groupId>
+  <artifactId>kunpeng-connector-jackson-datatype-feel</artifactId>
+  <version>${version.kunpeng-connector}</version>
 </dependency>
 ```
 

@@ -10,17 +10,14 @@ To add the embeddable Connector runtime to your Spring Boot project, add the fol
 
 ```xml
 <dependency>
-  <groupId>io.camunda.connector</groupId>
-  <artifactId>connector-runtime-spring</artifactId>
+  <groupId>com.anyilanxin.kunpeng</groupId>
+  <artifactId>kunpeng-connector-runtime-spring</artifactId>
   <version>${version.connectors}</version>
 </dependency>
 ```
 
-Refer to the [Releases](https://github.com/camunda/connectors-bundle/releases) page for the latest version.
-
 ## Spring Configuration
 
 The following Spring `@Configuration` classes are available to configure the Connector Runtime:
-* [`OutboundConnectorRuntimeConfiguration`](src/main/java/io/camunda/connector/runtime/outbound/OutboundConnectorRuntimeConfiguration.java) - for outbound Connectors
-* [`InboundConnectorRuntimeConfiguration`](src/main/java/io/camunda/connector/runtime/inbound/InboundConnectorRuntimeConfiguration.java) - for inbound Connectors
-* [`WebhookConnectorRuntimeConfiguration`](src/main/java/io/camunda/connector/runtime/inbound/WebhookConnectorConfiguration.java) - for inbound webhook Connectors. This enables the webhook REST endpoint.
+* [`OutboundConnectorRuntimeConfiguration`](src/main/java/com/anyilanxin/connector/runtime/outbound/OutboundConnectorRuntimeConfiguration.java) - for outbound Connectors
+

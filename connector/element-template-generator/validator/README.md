@@ -1,6 +1,6 @@
 # Element Template Validator
 
-Validates Camunda element templates (`../..`) against the
+Validates element templates (`../..`) against the
 upstream JSON schema and a set of semantic rules.
 
 ## Build
@@ -69,13 +69,13 @@ diverge from the conventions enforced here.
 | Rule id          | What it checks                                                                                                                                              |
 |------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `json-parse`     | The file is syntactically valid JSON.                                                                                                                       |
-| `duplicate-keys` | No object contains the same key twice. Mirrors the duplicate-key check the Camunda Web Modeler runs at editor save-time. Reports the offending line/column. |
+| `duplicate-keys` | No object contains the same key twice. Mirrors the duplicate-key check modeling tools run at editor save-time. Reports the offending line/column. |
 
 ### Single-file rules (run on every non-versioned template)
 
 | Rule id                       | What it checks                                                                                                                                                                                                |
 |-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `schema`                      | Conformance to the upstream Camunda element-template JSON schema (fetched at startup).                                                                                                                        |
+| `schema`                      | Conformance to the element-template JSON schema (fetched at startup from the pinned package).                                                                                                                        |
 | `preset-target-exists`        | Each `presets` entry's key references an existing top-level property; if the property declares `choices`, the preset value must be one of them.                                                               |
 | `condition-target-exists`     | Every `property` referenced from a `condition` (simple `{property, equals\|oneOf}` or compound `{allMatch: [...]}`) must exist in the template's top-level `properties[]`.                                    |
 | `condition-value-in-choices`  | When a condition compares against a property that declares `choices`, the `equals` / `oneOf` value(s) must be one of the declared choices. Choice sets are unioned across duplicate ids (lenient by default). |

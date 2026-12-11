@@ -27,8 +27,8 @@ Add the following plugin to your `pom.xml`:
 ```xml
 
 <plugin>
-  <groupId>io.camunda.connector</groupId>
-  <artifactId>element-template-generator-maven-plugin</artifactId>
+  <groupId>com.anyilanxin.kunpeng</groupId>
+  <artifactId>kunpeng-connector-element-template-maven-plugin</artifactId>
   <version>${version}</version>
   <executions>
     <execution>
@@ -67,7 +67,7 @@ by adding the following configuration to the plugin:
     <connectorClass>com.anyilanxin.connector.MyConnector</connectorClass>
   </connectorClasses>
   <includeDependencies>
-    <includeDependency>io.camunda.connector:my-connector-library</includeDependency>
+    <includeDependency>com.anyilanxin.example:my-connector-library</includeDependency>
   </includeDependencies>
 </configuration>
 ```
@@ -77,7 +77,7 @@ Note that the plugin will not resolve transitive dependencies of the specified d
 ## Hybrid mode
 
 If you want to generate an element template for a Connector that should work in Hybrid mode
-(multiple runtimes running against the same Camunda cluster), you can use the
+(multiple runtimes running against the same engine cluster), you can use the
 `generate-hybrid-templates` parameter:
 
 ```xml

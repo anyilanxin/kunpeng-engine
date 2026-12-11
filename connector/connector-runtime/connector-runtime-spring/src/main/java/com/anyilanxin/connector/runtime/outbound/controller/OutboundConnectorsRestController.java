@@ -49,7 +49,7 @@ public class OutboundConnectorsRestController {
   // null when MeterRegistry is not in the application context (e.g. no Actuator)
   private final MeterRegistry meterRegistry;
 
-  @Value("${camunda.connector.hostname:${HOSTNAME:localhost}}")
+  @Value("${kunpeng.connector.hostname:${HOSTNAME:localhost}}")
   private String hostname;
 
   public OutboundConnectorsRestController(

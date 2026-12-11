@@ -28,8 +28,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest(
     classes = {TestConnectorRuntimeApplication.class},
     properties = {
-      "camunda.connector.secretprovider.discovery.enabled=false",
-      "camunda.connector.secretprovider.environment.prefix=secrets."
+      "kunpeng.connector.secretprovider.discovery.enabled=false",
+      "kunpeng.connector.secretprovider.environment.prefix=secrets."
     })
 public class EnvironmentSecretProviderTest {
 

@@ -1,0 +1,38 @@
+server:
+  port: 8080
+  max-http-request-header-size: 1MB
+
+logging:
+  pattern:
+    level: "%5p %mdc"
+
+management:
+  server:
+    base-path: /actuator
+  endpoints:
+    web:
+      exposure:
+        include: metrics,health,prometheus,loggers
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: kunpengClient
+        liveness:
+          include: kunpengClient
+        startup:
+          include: startupCheck
+      show-components: always
+      show-details: always
+
+kunpeng:
+  client:
+    worker:
+      defaults:
+        max-jobs-active: 100
+        stream-enabled: true
+
+spring:
+  http:
+    converters:
+      preferred-json-mapper: jackson2

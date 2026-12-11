@@ -51,8 +51,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(
     classes = TestConnectorRuntimeApplication.class,
     properties = {
-      "camunda.connector.hostname=localhost",
-      "camunda.connector.broker.monitoring.enabled=false",
+      "kunpeng.connector.hostname=localhost",
+      "kunpeng.connector.broker.monitoring.enabled=false",
     })
 @AutoConfigureMockMvc
 class OutboundConnectorsRestControllerTest {

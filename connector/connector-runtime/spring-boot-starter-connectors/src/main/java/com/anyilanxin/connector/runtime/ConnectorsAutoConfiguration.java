@@ -31,17 +31,12 @@ import com.anyilanxin.connector.runtime.annotation.ConnectorsObjectMapper;
 import com.anyilanxin.connector.runtime.annotation.OutboundConnectorObjectMapper;
 import com.anyilanxin.connector.runtime.core.secret.SecretProviderAggregator;
 import com.anyilanxin.connector.runtime.core.secret.SecretProviderDiscovery;
-import com.anyilanxin.connector.runtime.secret.ConsoleSecretProvider;
 import com.anyilanxin.connector.runtime.secret.EnvironmentSecretProvider;
-import com.anyilanxin.connector.runtime.secret.console.ConsoleSecretApiClient;
-import com.anyilanxin.connector.runtime.secret.console.JwtCredential;
 import com.anyilanxin.connector.validation.impl.DefaultValidationProvider;
 import com.anyilanxin.kunpeng.client.KunpengClient;
 import com.anyilanxin.kunpeng.client.spring.configuration.KunpengAutoConfiguration;
-import com.anyilanxin.kunpeng.client.spring.properties.KunpengClientProperties;
 import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.Validation;
-import java.net.URL;
 import java.time.Duration;
 import java.util.LinkedList;
 import java.util.List;
@@ -76,27 +71,20 @@ public class ConnectorsAutoConfiguration {
 
   private final ObjectProvider<OAuthTokenCache> oAuthTokenCacheProvider;
 
-  @Value("${camunda.connector.secretprovider.discovery.enabled:true}")
+  @Value("${kunpeng.connector.secretprovider.discovery.enabled:true}")
   Boolean secretProviderLookupEnabled;
 
-  @Value("${camunda.connector.secretprovider.environment.prefix:SECRET_}")
+  @Value("${kunpeng.connector.secretprovider.environment.prefix:SECRET_}")
   String environmentSecretProviderPrefix;
 
-  @Value("${camunda.connector.secretprovider.environment.physicaltenantaware:false}")
+  @Value("${kunpeng.connector.secretprovider.environment.physicaltenantaware:false}")
   boolean environmentSecretProviderPhysicalTenantAware;
 
-  @Value("${camunda.connector.secretprovider.environment.tenantaware:false}")
+  @Value("${kunpeng.connector.secretprovider.environment.tenantaware:false}")
   boolean environmentSecretProviderTenantAware;
 
-  @Value("${camunda.connector.secretprovider.environment.processdefinitionaware:false}")
+  @Value("${kunpeng.connector.secretprovider.environment.processdefinitionaware:false}")
   boolean environmentSecretProviderProcessDefinitionAware;
-
-  @Value(
-      "${camunda.connector.secretprovider.console.endpoint:https://cluster-api.cloud.camunda.io/secrets}")
-  String consoleSecretsApiEndpoint;
-
-  @Value("${camunda.connector.secretprovider.console.audience:secrets.camunda.io}")
-  String consoleSecretsApiAudience;
 
   public ConnectorsAutoConfiguration(
       final ObjectProvider<OAuthTokenCache> oAuthTokenCacheProvider) {
@@ -117,7 +105,7 @@ public class ConnectorsAutoConfiguration {
 
   /**
    * Initializes and exposes the shared {@link OAuthTokenCache}, configured from {@code
-   * camunda.connector.oauth.cache.skew-buffer} property.
+   * kunpeng.connector.oauth.cache.skew-buffer} property.
    *
    * <p>The cache instance is also registered in {@link OAuthTokenCacheHolder} so that non-Spring
    * HTTP client code (which cannot use dependency injection) can access it.
@@ -152,7 +140,7 @@ public class ConnectorsAutoConfiguration {
 
   @Bean
   @ConditionalOnProperty(
-      name = "camunda.connector.secretprovider.environment.enabled",
+      name = "kunpeng.connector.secretprovider.environment.enabled",
       havingValue = "true",
       matchIfMissing = true)
   public EnvironmentSecretProvider defaultSecretProvider(final Environment environment) {
@@ -162,46 +150,6 @@ public class ConnectorsAutoConfiguration {
         environmentSecretProviderPhysicalTenantAware,
         environmentSecretProviderTenantAware,
         environmentSecretProviderProcessDefinitionAware);
-  }
-
-  @Bean
-  @ConditionalOnProperty(
-      name = "camunda.connector.secretprovider.console.enabled",
-      havingValue = "true")
-  public ConsoleSecretProvider consoleSecretProvider(
-      final ConsoleSecretApiClient consoleSecretApiClient) {
-    return new ConsoleSecretProvider(consoleSecretApiClient, Duration.ofSeconds(20));
-  }
-
-  @Bean
-  @ConditionalOnProperty(
-      name = "camunda.connector.secretprovider.console.enabled",
-      havingValue = "true")
-  public ConsoleSecretApiClient consoleSecretApiClient(
-      final KunpengClientProperties clientProperties) {
-
-    if (!clientProperties.getMode().equals(KunpengClientProperties.ClientMode.saas)) {
-      throw new RuntimeException(
-          "Console Secrets require a SaaS environment, but the client is configured for "
-              + clientProperties.getMode());
-    }
-
-    final var authProperties = clientProperties.getAuth();
-    final URL issuerUrl;
-    try {
-      issuerUrl = authProperties.getTokenUrl().toURL();
-    } catch (final Exception e) {
-      throw new RuntimeException("Invalid token URL: " + authProperties.getTokenUrl(), e);
-    }
-
-    final var jwtCredential =
-        new JwtCredential(
-            authProperties.getClientId(),
-            authProperties.getClientSecret(),
-            consoleSecretsApiAudience,
-            issuerUrl,
-            null);
-    return new ConsoleSecretApiClient(consoleSecretsApiEndpoint, jwtCredential);
   }
 
   @Bean(defaultCandidate = false)

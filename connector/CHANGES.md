@@ -110,6 +110,25 @@ constrained by the upstream release cadence.
    `KUNPENG_TEMPLATE_SCHEMA_URL`) and its binding-form / version-consistency rules match the
    `kunpeng:` binding types.
 
+12. **Runtime starter aligned with the engine client and stripped of SaaS/cloud remnants**: the
+   health-indicator override bean was renamed to `kunpengClientHealthIndicator` (the old
+   `zeebeClient` name no longer matched the client starter's `@ConditionalOnMissingBean` and the
+   override silently stopped working); secret-provider condition keys were unified under
+   `kunpeng.connector.secretprovider.*` (they still read the `camunda.` prefix while the
+   `@Value` bindings already used `kunpeng.`, so toggles did not apply); the SaaS-mode
+   `ClientMode`/`mode` property and the whole Console secret provider chain (two beans, six
+   classes, test, `kunpeng.connector.secretprovider.console.*` metadata) were removed — this
+   engine has no SaaS console; remaining `camunda.connector.*` property keys across the runtime
+   (instance forwarding, broker monitoring, host name, virtual threads) were migrated to
+   `kunpeng.connector.*` together with their tests. The `application.properties` files of the
+   starter (main + test) and the runtime application were converted to `application.yml` with
+   health groups pointing at `kunpengClient`; the default client endpoint in docs and templates
+   is the engine's real gRPC port `127.0.0.1:24108` (not the upstream 26500). Documentation was
+   overhauled: the runtime-tree, starter and application READMEs were rewritten to describe this
+   engine (upstream bundle/Docker/SaaS links removed, dead config tables dropped, coordinates
+   under `com.anyilanxin.kunpeng`), the SDK/generator READMEs were corrected, and a top-level
+   bilingual `connector/README(.zh-CN).md` now documents the tree layout.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0. The license headers now carry the anyilanxin

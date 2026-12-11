@@ -36,9 +36,10 @@ public class ConnectorsObservabilityAutoConfiguration {
   }
 
   @Bean(
-      name = "zeebeClientHealthIndicator") // overrides the health indicator from the client starter
-  public ZeebeHealthIndicator zeebeClientHealthIndicator(KunpengClient client) {
-    return new ZeebeHealthIndicator(client);
+      name =
+          "kunpengClientHealthIndicator") // overrides the health indicator from the client starter
+  public KunpengHealthIndicator kunpengClientHealthIndicator(final KunpengClient client) {
+    return new KunpengHealthIndicator(client);
   }
 
   @Bean(name = "startupCheck")
