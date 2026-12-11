@@ -1,0 +1,24 @@
+<!--
+  Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU Affero General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU Affero General Public License for more details.
+
+  You should have received a copy of the GNU Affero General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<!-- Orcheng brand mark · light：缺口环（O）+ 中心网关菱形；透明底，用于浅色表面；
+     环 #2563EB / 菱形 #6366F1；笔画：环 12、菱形 10（200 视图） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M 165.78 76.06 A 70 70 0 1 1 112.16 31.08" stroke="#2563EB" stroke-width="12"/>
+    <path d="M 100 84 L 116 100 L 100 116 L 84 100 Z" stroke="#6366F1" stroke-width="10"/>
+  </g>
+</svg>

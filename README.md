@@ -1,4 +1,11 @@
-# Distributed Process Orchestration Engine
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/orcheng-lockup-dark-en.svg">
+    <img src="docs/brand/orcheng-lockup-light-en.svg" width="420" alt="Orcheng — Distributed Process Orchestration Engine">
+  </picture>
+</p>
+
+# Orcheng · Distributed Process Orchestration Engine
 
 English | [简体中文](README.zh-CN.md)
 
@@ -9,18 +16,28 @@ English | [简体中文](README.zh-CN.md)
 [![Release](https://img.shields.io/github/v/release/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/releases)
 [![Issues](https://img.shields.io/github/issues/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/issues)
 
-Kunpeng provides visibility into and control over business processes that span multiple microservices.
+Orcheng is a distributed process orchestration engine: define business processes visually in [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/) and orchestrate them across microservices. A partitioned event log replicated with Raft makes every step replayable and fault-tolerant; sinks fan results out into the stores of your choice, so the engine runs without a relational database; stateless gateways front the broker cluster and throughput scales horizontally with partitions.
+
+In one line: visibility into and control over business processes that span multiple microservices.
+
+## Why the name
+
+The name fuses the two things the engine does — **ORCH**estration plus **ENG**ine — into `ORCH + ENG`. The spelling carries a bilingual nod to the project's origin: the tail, **cheng**, is the pinyin of 程 ("process"), the word at the heart of process orchestration, so the name reads the same story in both languages.
+
+It is pronounced **or-CHENG**, with the stress on the first syllable — a name meant to sit comfortably in both English and Chinese.
+
+> Repository coordinates (the Maven group, image and distribution names) keep the previous identifier until the rename migration completes; features and documentation are unaffected.
 
 ## How it works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/kunpeng-overview-dark-en.svg">
-  <img src="docs/kunpeng-overview-light-en.svg" alt="How Kunpeng works">
+  <img src="docs/kunpeng-overview-light-en.svg" alt="How Orcheng works">
 </picture>
 
 Clients spread load dynamically across stateless gateways, which route each request to the leading partition of a Raft group. There the BPMN 2.0 engine executes processes and appends every step to the partition's event log; the same log fans out through multiple sinks into multiple external stores — resumable, and off the execution path. On the client side, a connector runtime hosts integrations as job workers: REST and script connectors out of the box, extensible via the SDK to Kafka, RocketMQ, email, and more.
 
-**Why Kunpeng?**
+**Why Orcheng?**
 
 * Define processes visually in [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/)
 * Choose your programming language
