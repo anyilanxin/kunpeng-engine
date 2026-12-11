@@ -104,8 +104,8 @@ public class ValidatorCommand implements Callable<Integer> {
       names = "--schema-url",
       description =
           "Override the JSON-schema URL used by the schema rule. If unset, falls back to the "
-              + "CAMUNDA_TEMPLATE_SCHEMA_URL environment variable, then to the pinned default "
-              + "(zeebe-element-templates-json-schema@"
+              + "KUNPENG_TEMPLATE_SCHEMA_URL environment variable, then to the pinned default "
+              + "(@kunpeng-io/element-templates-json-schema@"
               + SchemaRule.SCHEMA_VERSION
               + ").")
   private String schemaUrl;
@@ -136,7 +136,7 @@ public class ValidatorCommand implements Callable<Integer> {
     if (schemaUrl != null && !schemaUrl.isBlank()) {
       return schemaUrl;
     }
-    String fromEnv = System.getenv("CAMUNDA_TEMPLATE_SCHEMA_URL");
+    String fromEnv = System.getenv("KUNPENG_TEMPLATE_SCHEMA_URL");
     if (fromEnv != null && !fromEnv.isBlank()) {
       return fromEnv;
     }

@@ -23,8 +23,8 @@ import com.anyilanxin.connector.api.annotation.Variable;
 import com.anyilanxin.connector.generator.dsl.*;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.PropertyBinding;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
@@ -56,13 +56,13 @@ public class TemplatePropertiesUtil {
           new JakartaValidationAnnotationProcessor(), new TemplatePropertyAnnotationProcessor());
 
   public static List<PropertyBuilder> extractTemplatePropertiesFromParameter(
-      Parameter parameter, TemplateGenerationContext context) {
+      final Parameter parameter, final TemplateGenerationContext context) {
 
-    var type = parameter.getType();
-    var annotation = parameter.getAnnotation(TemplateProperty.class);
+    final var type = parameter.getType();
+    final var annotation = parameter.getAnnotation(TemplateProperty.class);
     if (!isContainerType(parameter.getType(), annotation)) {
       // If the type is a primitive, String, Enum or Number, return a single property
-      var property = buildProperty(parameter, parameter.getName(), type, context);
+      final var property = buildProperty(parameter, parameter.getName(), type, context);
       if (property != null) {
         return List.of(property);
       } else {
@@ -74,7 +74,7 @@ public class TemplatePropertiesUtil {
     return extractTemplatePropertiesFromType(type, context);
   }
 
-  public static boolean shouldMapBindingsForParameter(Parameter parameter) {
+  public static boolean shouldMapBindingsForParameter(final Parameter parameter) {
     return isContainerType(parameter.getType(), parameter.getAnnotation(TemplateProperty.class));
   }
 
@@ -98,7 +98,7 @@ public class TemplatePropertiesUtil {
    * @return a list of {@link PropertyBuilder} instances
    */
   public static List<PropertyBuilder> extractTemplatePropertiesFromType(
-      Class<?> type, TemplateGenerationContext context) {
+      final Class<?> type, final TemplateGenerationContext context) {
 
     if (type == Void.class) {
       // If the type is Void, return an empty list
@@ -109,24 +109,24 @@ public class TemplatePropertiesUtil {
       return handleSealedType(type, context);
     }
 
-    var fields = getAllFields(type);
-    var properties = new ArrayList<PropertyBuilder>();
+    final var fields = getAllFields(type);
+    final var properties = new ArrayList<PropertyBuilder>();
 
-    for (Field field : fields) {
+    for (final Field field : fields) {
       if (isContainerType(field.getType(), field.getAnnotation(TemplateProperty.class))) {
-        var nestedPropertiesAnnotation = field.getAnnotation(NestedProperties.class);
-        boolean hasPathPrefix =
+        final var nestedPropertiesAnnotation = field.getAnnotation(NestedProperties.class);
+        final boolean hasPathPrefix =
             nestedPropertiesAnnotation == null || nestedPropertiesAnnotation.addNestedPath();
-        boolean hasConditionOverride =
+        final boolean hasConditionOverride =
             nestedPropertiesAnnotation != null
                 && StringUtils.isNotBlank(nestedPropertiesAnnotation.condition().property());
-        boolean hasGroupOverride =
+        final boolean hasGroupOverride =
             nestedPropertiesAnnotation != null
                 && StringUtils.isNotBlank(nestedPropertiesAnnotation.group());
 
         try {
           // analyze recursively
-          var nestedProperties =
+          final var nestedProperties =
               extractTemplatePropertiesFromType(field.getType(), context).stream()
                   .peek(
                       builder -> {
@@ -144,7 +144,7 @@ public class TemplatePropertiesUtil {
                       })
                   .toList();
           properties.addAll(nestedProperties);
-        } catch (StackOverflowError e) {
+        } catch (final StackOverflowError e) {
           throw new RuntimeException(
               "Failed to analyze container field "
                   + field.getName()
@@ -170,7 +170,7 @@ public class TemplatePropertiesUtil {
    * @param properties the properties to group
    * @return a list of {@link PropertyGroup} instances
    */
-  public static List<PropertyGroupBuilder> groupProperties(List<PropertyBuilder> properties) {
+  public static List<PropertyGroupBuilder> groupProperties(final List<PropertyBuilder> properties) {
     return properties.stream()
         .map(PropertyBuilder::build)
         .filter(property -> property.getGroup() != null)
@@ -187,14 +187,14 @@ public class TemplatePropertiesUtil {
   }
 
   private static PropertyBuilder buildProperty(
-      AnnotatedElement declaredProperty,
-      String declaredName,
-      Class<?> type,
-      TemplateGenerationContext context) {
+      final AnnotatedElement declaredProperty,
+      final String declaredName,
+      final Class<?> type,
+      final TemplateGenerationContext context) {
 
-    var templatePropertyAnnotation = declaredProperty.getAnnotation(TemplateProperty.class);
-    var variableAnnotation = declaredProperty.getAnnotation(Variable.class);
-    var headerAnnotation = declaredProperty.getAnnotation(Header.class);
+    final var templatePropertyAnnotation = declaredProperty.getAnnotation(TemplateProperty.class);
+    final var variableAnnotation = declaredProperty.getAnnotation(Variable.class);
+    final var headerAnnotation = declaredProperty.getAnnotation(Header.class);
 
     String name, label, tooltip = null, exampleValue = null, placeholder = null;
     String bindingName = declaredName;
@@ -246,7 +246,7 @@ public class TemplatePropertiesUtil {
       label = transformIdIntoLabel(name);
     }
 
-    PropertyBuilder propertyBuilder =
+    final PropertyBuilder propertyBuilder =
         createPropertyBuilder(type, templatePropertyAnnotation, context)
             .id(name)
             .label(label)
@@ -255,25 +255,25 @@ public class TemplatePropertiesUtil {
             .exampleValue(exampleValue)
             .binding(createBinding(bindingName, context));
 
-    for (AnnotationProcessor processor : fieldProcessors) {
+    for (final AnnotationProcessor processor : fieldProcessors) {
       processor.process(declaredProperty, type, propertyBuilder, context);
     }
     return propertyBuilder;
   }
 
   private static void addPathPrefixToBuilder(
-      PropertyBuilder builder, String path, TemplateGenerationContext context) {
-    var originalId = builder.getId();
+      final PropertyBuilder builder, final String path, final TemplateGenerationContext context) {
+    final var originalId = builder.getId();
     builder.id(path + "." + originalId);
-    var binding = builder.getBinding();
+    final var binding = builder.getBinding();
 
-    if (binding instanceof ZeebeInput) {
-      builder.binding(createBinding(path + "." + ((ZeebeInput) binding).name(), context));
-    } else if (binding instanceof ZeebeProperty) {
-      builder.binding(createBinding(path + "." + ((ZeebeProperty) binding).name(), context));
+    if (binding instanceof KunpengInput) {
+      builder.binding(createBinding(path + "." + ((KunpengInput) binding).name(), context));
+    } else if (binding instanceof KunpengProperty) {
+      builder.binding(createBinding(path + "." + ((KunpengProperty) binding).name(), context));
     }
 
-    if (builder instanceof DiscriminatorPropertyBuilder discriminatorPropertyBuilder) {
+    if (builder instanceof final DiscriminatorPropertyBuilder discriminatorPropertyBuilder) {
       discriminatorPropertyBuilder
           .getDependantProperties()
           .forEach(
@@ -284,22 +284,22 @@ public class TemplatePropertiesUtil {
   }
 
   private static PropertyCondition addConditionPrefix(
-      PropertyCondition condition, String path, String discriminatorPropertyId) {
+      final PropertyCondition condition, final String path, final String discriminatorPropertyId) {
     switch (condition) {
-      case AllMatch allMatchCondition -> {
+      case final AllMatch allMatchCondition -> {
         return new AllMatch(
             allMatchCondition.allMatch().stream()
                 .map(
                     subCondition -> addConditionPrefix(subCondition, path, discriminatorPropertyId))
                 .toList());
       }
-      case Equals equalsCondition -> {
+      case final Equals equalsCondition -> {
         if (!equalsCondition.property().equals(discriminatorPropertyId)) {
           return equalsCondition;
         }
         return new Equals(path + "." + equalsCondition.property(), equalsCondition.equals());
       }
-      case OneOf oneOfCondition -> {
+      case final OneOf oneOfCondition -> {
         if (!oneOfCondition.property().equals(discriminatorPropertyId)) {
           return oneOfCondition;
         }
@@ -309,14 +309,14 @@ public class TemplatePropertiesUtil {
     }
   }
 
-  private static List<DropdownModel> createDropdownModelList(Class<?> enumType) {
+  private static List<DropdownModel> createDropdownModelList(final Class<?> enumType) {
     return Arrays.stream(enumType.getEnumConstants())
         .map(
             enumConstant -> {
               try {
-                Field enumValue = enumType.getField(((Enum<?>) enumConstant).name());
+                final Field enumValue = enumType.getField(((Enum<?>) enumConstant).name());
                 if (enumValue.isAnnotationPresent(DropdownItem.class)) {
-                  DropdownItem enumLabel = enumValue.getAnnotation(DropdownItem.class);
+                  final DropdownItem enumLabel = enumValue.getAnnotation(DropdownItem.class);
                   return new DropdownModel(
                       enumLabel.label(), enumValue.getName(), enumLabel.order());
                 } else {
@@ -325,14 +325,14 @@ public class TemplatePropertiesUtil {
                       ((Enum<?>) enumConstant).name(),
                       0);
                 }
-              } catch (NoSuchFieldException e) {
+              } catch (final NoSuchFieldException e) {
                 throw new RuntimeException(e);
               }
             })
         .toList();
   }
 
-  public static boolean isNumberClass(Class<?> clazz) {
+  public static boolean isNumberClass(final Class<?> clazz) {
     if (clazz == null) {
       return false;
     }
@@ -347,7 +347,9 @@ public class TemplatePropertiesUtil {
   }
 
   private static PropertyBuilder createPropertyBuilder(
-      Class<?> parameterType, TemplateProperty annotation, TemplateGenerationContext context) {
+      final Class<?> parameterType,
+      final TemplateProperty annotation,
+      final TemplateGenerationContext context) {
     PropertyType type;
     List<DropdownModel> dropdownChoices = new ArrayList<>();
 
@@ -377,13 +379,13 @@ public class TemplatePropertiesUtil {
       }
     }
 
-    List<DropdownChoice> dropdownChoiceList =
+    final List<DropdownChoice> dropdownChoiceList =
         dropdownChoices.stream()
             .sorted(Comparator.comparingInt(DropdownModel::order))
             .map(dropdownModel -> new DropdownChoice(dropdownModel.label(), dropdownModel.value()))
             .toList();
 
-    var builder =
+    final var builder =
         switch (type) {
           case Boolean -> BooleanProperty.builder();
           case Number -> NumberProperty.builder();
@@ -404,8 +406,8 @@ public class TemplatePropertiesUtil {
     return builder;
   }
 
-  private static PropertyBuilder createConfigurationPropertyBuilder(Class<?> parameterType) {
-    var templateAnnotation =
+  private static PropertyBuilder createConfigurationPropertyBuilder(final Class<?> parameterType) {
+    final var templateAnnotation =
         parameterType.getAnnotation(com.anyilanxin.connector.api.annotation.Configuration.class);
     if (templateAnnotation == null) {
       throw new IllegalStateException(
@@ -427,9 +429,9 @@ public class TemplatePropertiesUtil {
    * com.anyilanxin.connector.generator.java.annotation.TemplateProperty#secret()} is preserved.
    */
   public static List<PropertyBuilder> extractConfigurationTemplatePropertiesFromType(
-      Class<?> type, TemplateGenerationContext context) {
-    var builders = extractTemplatePropertiesFromType(type, context);
-    for (var builder : builders) {
+      final Class<?> type, final TemplateGenerationContext context) {
+    final var builders = extractTemplatePropertiesFromType(type, context);
+    for (final var builder : builders) {
       // Override binding: configuration-template properties use {"type":"property","name":<id>}
       builder.binding(new PropertyBinding.ConfigurationTemplateProperty(builder.getId()));
       // No feel on configuration-template properties (values are atomic literals / secret refs)
@@ -441,26 +443,26 @@ public class TemplatePropertiesUtil {
     return builders;
   }
 
-  public static boolean isOutbound(TemplateGenerationContext context) {
+  public static boolean isOutbound(final TemplateGenerationContext context) {
     return switch (context) {
-      case TemplateGenerationContext.Inbound unused -> false;
-      case Outbound unused -> true;
+      case final TemplateGenerationContext.Inbound unused -> false;
+      case final Outbound unused -> true;
     };
   }
 
   private static List<PropertyBuilder> handleSealedType(
-      Class<?> type, TemplateGenerationContext context) {
-    var subTypes =
+      final Class<?> type, final TemplateGenerationContext context) {
+    final var subTypes =
         Arrays.stream(type.getPermittedSubclasses())
             .filter(
                 subType -> {
-                  var annotation = subType.getAnnotation(TemplateSubType.class);
+                  final var annotation = subType.getAnnotation(TemplateSubType.class);
                   return annotation == null || !annotation.ignore();
                 })
             .toList();
-    var properties = new ArrayList<PropertyBuilder>();
+    final var properties = new ArrayList<PropertyBuilder>();
 
-    var discriminatorIdAndLabel =
+    final var discriminatorIdAndLabel =
         extractIdAndLabelFromAnnotationOrDeriveFromType(
             type,
             TemplateDiscriminatorProperty.class,
@@ -472,26 +474,26 @@ public class TemplatePropertiesUtil {
             },
             TemplateDiscriminatorProperty::label);
 
-    Map<String, String> values = new LinkedHashMap<>();
+    final Map<String, String> values = new LinkedHashMap<>();
 
-    for (Class<?> subType : subTypes) {
-      var subTypeIdAndName =
+    for (final Class<?> subType : subTypes) {
+      final var subTypeIdAndName =
           extractIdAndLabelFromAnnotationOrDeriveFromType(
               subType, TemplateSubType.class, TemplateSubType::id, TemplateSubType::label);
 
       values.put(subTypeIdAndName.getKey(), subTypeIdAndName.getValue());
 
-      var currentSubTypeProperties =
+      final var currentSubTypeProperties =
           extractTemplatePropertiesFromType(subType, context).stream()
               .peek(
                   property -> {
                     if (property.getCondition() == null) {
-                      var condition =
+                      final var condition =
                           new Equals(discriminatorIdAndLabel.getKey(), subTypeIdAndName.getKey());
                       property.condition(condition);
                     } else {
-                      if (property.getCondition() instanceof AllMatch allMatch) {
-                        var conditions = new ArrayList<>(allMatch.allMatch());
+                      if (property.getCondition() instanceof final AllMatch allMatch) {
+                        final var conditions = new ArrayList<>(allMatch.allMatch());
                         conditions.add(
                             new Equals(
                                 discriminatorIdAndLabel.getKey(), subTypeIdAndName.getKey()));
@@ -516,16 +518,16 @@ public class TemplatePropertiesUtil {
       throw new IllegalStateException("Sealed type " + type + " has no subtypes");
     }
 
-    var discriminatorAnnotation = type.getAnnotation(TemplateDiscriminatorProperty.class);
+    final var discriminatorAnnotation = type.getAnnotation(TemplateDiscriminatorProperty.class);
 
-    String discriminatorBindingName;
+    final String discriminatorBindingName;
     if (discriminatorAnnotation != null && !discriminatorAnnotation.name().isBlank()) {
       discriminatorBindingName = discriminatorAnnotation.name();
     } else {
       discriminatorBindingName = discriminatorIdAndLabel.getKey();
     }
 
-    var discriminator =
+    final var discriminator =
         new DiscriminatorPropertyBuilder()
             .dependantProperties(properties)
             .choices(
@@ -553,21 +555,21 @@ public class TemplatePropertiesUtil {
                     ? null
                     : discriminatorAnnotation.defaultValue());
 
-    var result = new ArrayList<>(List.of(discriminator));
+    final var result = new ArrayList<>(List.of(discriminator));
     result.addAll(properties);
     return result;
   }
 
   private static <T extends Annotation>
       Map.Entry<String, String> extractIdAndLabelFromAnnotationOrDeriveFromType(
-          Class<?> type,
-          Class<T> annotationClass,
-          Function<T, String> idExtractor,
-          Function<T, String> labelExtractor) {
+          final Class<?> type,
+          final Class<T> annotationClass,
+          final Function<T, String> idExtractor,
+          final Function<T, String> labelExtractor) {
 
-    var annotation = type.getAnnotation(annotationClass);
+    final var annotation = type.getAnnotation(annotationClass);
     if (annotation != null) {
-      var id = idExtractor.apply(annotation);
+      final var id = idExtractor.apply(annotation);
       var name = labelExtractor.apply(annotation);
       if (name.isBlank()) {
         name = transformIdIntoLabel(type.getSimpleName());
@@ -579,16 +581,16 @@ public class TemplatePropertiesUtil {
     }
   }
 
-  public static String transformIdIntoLabel(String id) {
+  public static String transformIdIntoLabel(final String id) {
     // uppercase ids are preserved
     if (id.toUpperCase().equals(id)) {
       return id;
     }
     // A simple attempt to transform camelCase into a normal sentence (first letter capitalized,
     // spaces)
-    var label = new StringBuilder();
+    final var label = new StringBuilder();
     for (int i = 0; i < id.length(); i++) {
-      char c = id.charAt(i);
+      final char c = id.charAt(i);
       if (i == 0) {
         label.append(Character.toUpperCase(c));
       } else if (Character.isUpperCase(c)
@@ -601,8 +603,9 @@ public class TemplatePropertiesUtil {
     return label.toString();
   }
 
-  private static boolean isContainerType(Class<?> type, TemplateProperty propertyAnnotation) {
-    boolean hasManualTypeOverride =
+  private static boolean isContainerType(
+      final Class<?> type, final TemplateProperty propertyAnnotation) {
+    final boolean hasManualTypeOverride =
         propertyAnnotation != null && propertyAnnotation.type() != PropertyType.Unknown;
     // true if object with fields, false if primitive or collection or map or array
     // or if the type has a manual type override
@@ -621,11 +624,12 @@ public class TemplatePropertiesUtil {
         && !Map.class.isAssignableFrom(type);
   }
 
-  static PropertyBinding createBinding(String propertyName, TemplateGenerationContext context) {
+  static PropertyBinding createBinding(
+      final String propertyName, final TemplateGenerationContext context) {
     if (context instanceof Outbound) {
-      return new ZeebeInput(propertyName);
+      return new KunpengInput(propertyName);
     } else {
-      return new ZeebeProperty(propertyName);
+      return new KunpengProperty(propertyName);
     }
   }
 }

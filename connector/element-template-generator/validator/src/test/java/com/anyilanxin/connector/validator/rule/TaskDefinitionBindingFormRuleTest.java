@@ -36,7 +36,7 @@ class TaskDefinitionBindingFormRuleTest {
     JsonNode t =
         read(
             "{ \"properties\": [{ \"type\": \"Hidden\", \"value\": \"io.camunda:foo:1\","
-                + " \"binding\": { \"type\": \"zeebe:taskDefinition\", \"property\": \"type\" } }] }");
+                + " \"binding\": { \"type\": \"kunpeng:taskDefinition\", \"property\": \"type\" } }] }");
     assertThat(rule.apply(FILE, t)).isEmpty();
   }
 
@@ -45,13 +45,13 @@ class TaskDefinitionBindingFormRuleTest {
     JsonNode t =
         read(
             "{ \"properties\": [{ \"type\": \"Hidden\", \"value\": \"io.camunda:foo:1\","
-                + " \"binding\": { \"type\": \"zeebe:taskDefinition:type\" } }] }");
+                + " \"binding\": { \"type\": \"kunpeng:taskDefinition:type\" } }] }");
     List<Finding> findings = rule.apply(FILE, t);
     assertThat(findings).hasSize(1);
     assertThat(findings.get(0).jsonPointer()).isEqualTo("/properties/0/binding/type");
     assertThat(findings.get(0).message())
-        .contains("zeebe:taskDefinition:type")
-        .contains("zeebe:taskDefinition");
+        .contains("kunpeng:taskDefinition:type")
+        .contains("kunpeng:taskDefinition");
   }
 
   @Test
@@ -59,9 +59,9 @@ class TaskDefinitionBindingFormRuleTest {
     JsonNode t =
         read(
             "{ \"properties\": ["
-                + "{ \"binding\": { \"type\": \"zeebe:taskDefinition:type\" } },"
-                + "{ \"binding\": { \"type\": \"zeebe:input\", \"name\": \"x\" } },"
-                + "{ \"binding\": { \"type\": \"zeebe:taskDefinition:type\" } } ] }");
+                + "{ \"binding\": { \"type\": \"kunpeng:taskDefinition:type\" } },"
+                + "{ \"binding\": { \"type\": \"kunpeng:input\", \"name\": \"x\" } },"
+                + "{ \"binding\": { \"type\": \"kunpeng:taskDefinition:type\" } } ] }");
     List<Finding> findings = rule.apply(FILE, t);
     assertThat(findings).hasSize(2);
     assertThat(findings.get(0).jsonPointer()).isEqualTo("/properties/0/binding/type");
@@ -73,9 +73,9 @@ class TaskDefinitionBindingFormRuleTest {
     JsonNode t =
         read(
             "{ \"properties\": ["
-                + "{ \"binding\": { \"type\": \"zeebe:input\", \"name\": \"x\" } },"
-                + "{ \"binding\": { \"type\": \"zeebe:property\", \"name\": \"y\" } },"
-                + "{ \"binding\": { \"type\": \"zeebe:taskHeader\", \"key\": \"k\" } } ] }");
+                + "{ \"binding\": { \"type\": \"kunpeng:input\", \"name\": \"x\" } },"
+                + "{ \"binding\": { \"type\": \"kunpeng:property\", \"name\": \"y\" } },"
+                + "{ \"binding\": { \"type\": \"kunpeng:taskHeader\", \"key\": \"k\" } } ] }");
     assertThat(rule.apply(FILE, t)).isEmpty();
   }
 

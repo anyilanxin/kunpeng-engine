@@ -22,8 +22,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.anyilanxin.connector.generator.java.annotation.FeelMode;
@@ -44,7 +44,7 @@ public class ElementTemplateSerializationTest {
   @Test
   void serializationTest() throws Exception {
     // given
-    var elementTemplate =
+    final var elementTemplate =
         ElementTemplate.builderForOutbound()
             .id("io.camunda.connector.Template.v1")
             .type("io.camunda:template:1")
@@ -66,13 +66,13 @@ public class ElementTemplateSerializationTest {
                             .description("The username for authentication.")
                             .constraints(PropertyConstraints.builder().notEmpty(true).build())
                             .feel(FeelMode.optional)
-                            .binding(new ZeebeInput("authentication.user")),
+                            .binding(new KunpengInput("authentication.user")),
                         StringProperty.builder()
                             .label("Token")
                             .description("The token for authentication.")
                             .constraints(PropertyConstraints.builder().notEmpty(true).build())
                             .feel(FeelMode.staticFeel)
-                            .binding(new ZeebeInput("authentication.token")))
+                            .binding(new KunpengInput("authentication.token")))
                     .build(),
                 PropertyGroup.builder()
                     .id("compose")
@@ -82,19 +82,19 @@ public class ElementTemplateSerializationTest {
                             .choices(List.of(new DropdownChoice("message", "Compose a message")))
                             .label("Type")
                             .description("The type of message to compose")
-                            .binding(new ZeebeInput("compose.type")),
+                            .binding(new KunpengInput("compose.type")),
                         DropdownProperty.builder()
                             .choices(
                                 List.of(
                                     new DropdownChoice("With topic", "withTopic"),
                                     new DropdownChoice("Without topic", "withoutTopic")))
                             .label("With topic?")
-                            .binding(new ZeebeInput("compose.withTopic")),
+                            .binding(new KunpengInput("compose.withTopic")),
                         TextProperty.builder()
                             .label("Topic")
                             .description("The topic of the message")
                             .feel(FeelMode.optional)
-                            .binding(new ZeebeInput("compose.topic"))
+                            .binding(new KunpengInput("compose.topic"))
                             .condition(
                                 new AllMatch(
                                     new Equals("compose.type", "message"),
@@ -102,7 +102,7 @@ public class ElementTemplateSerializationTest {
                         TextProperty.builder()
                             .label("Message")
                             .feel(FeelMode.optional)
-                            .binding(new ZeebeInput("message"))
+                            .binding(new KunpengInput("message"))
                             .condition(new PropertyCondition.Equals("compose.type", "message"))
                             .constraints(PropertyConstraints.builder().notEmpty(true).build()))
                     .build(),
@@ -114,12 +114,12 @@ public class ElementTemplateSerializationTest {
                         StringProperty.builder()
                             .label("Result Variable")
                             .description("Name of variable to store the response in")
-                            .binding(new ZeebeTaskHeader("resultVariable")),
+                            .binding(new KunpengTaskHeader("resultVariable")),
                         TextProperty.builder()
                             .label("Result Expression")
                             .description("Expression to map the response into process variables")
                             .feel(FeelMode.required)
-                            .binding(new ZeebeTaskHeader("resultExpression")))
+                            .binding(new KunpengTaskHeader("resultExpression")))
                     .build(),
                 PropertyGroup.builder()
                     .id("errors")
@@ -131,16 +131,16 @@ public class ElementTemplateSerializationTest {
                                 "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/\" target=\"_blank\">documentation</a>.")
                             .group("errors")
                             .feel(FeelMode.required)
-                            .binding(new ZeebeTaskHeader("errorExpression")))
+                            .binding(new KunpengTaskHeader("errorExpression")))
                     .build())
             .build();
 
     // when
-    var jsonString = objectMapper.writeValueAsString(elementTemplate);
+    final var jsonString = objectMapper.writeValueAsString(elementTemplate);
 
     // then
-    var path = Path.of(ClassLoader.getSystemResource("test-element-template.json").toURI());
-    var referenceJsonString = Files.readString(path);
+    final var path = Path.of(ClassLoader.getSystemResource("test-element-template.json").toURI());
+    final var referenceJsonString = Files.readString(path);
     JSONAssert.assertEquals(referenceJsonString, jsonString, true);
   }
 
@@ -159,13 +159,13 @@ public class ElementTemplateSerializationTest {
               PropertyGroup.builder()
                   .id("default")
                   .label("Properties")
-                  .properties(StringProperty.builder().label("Foo").binding(new ZeebeInput("foo")))
+                  .properties(StringProperty.builder().label("Foo").binding(new KunpengInput("foo")))
                   .build());
     }
 
     @Test
     void defaultCategorySerialization() throws Exception {
-      var json = objectMapper.writeValueAsString(builder().build());
+      final var json = objectMapper.writeValueAsString(builder().build());
 
       JSONAssert.assertEquals(
           "{\"category\":{\"id\":\"connectors\",\"name\":\"Connectors\"}}", json, false);
@@ -173,7 +173,7 @@ public class ElementTemplateSerializationTest {
 
     @Test
     void customCategorySerialization() throws Exception {
-      var json =
+      final var json =
           objectMapper.writeValueAsString(
               builder()
                   .category(new ElementTemplateCategory("test-category", "Test Category"))
@@ -185,7 +185,7 @@ public class ElementTemplateSerializationTest {
 
     @Test
     void blankCategoryIsRejected() {
-      var builder = builder().category(new ElementTemplateCategory("", ""));
+      final var builder = builder().category(new ElementTemplateCategory("", ""));
 
       assertThatThrownBy(builder::build)
           .isInstanceOf(IllegalArgumentException.class)
@@ -194,7 +194,7 @@ public class ElementTemplateSerializationTest {
 
     @Test
     void nullCategoryIsRejected() {
-      var builder = builder().category(null);
+      final var builder = builder().category(null);
 
       assertThatThrownBy(builder::build)
           .isInstanceOf(IllegalArgumentException.class)

@@ -35,7 +35,7 @@ import com.anyilanxin.connector.script.ScriptEvaluator;
     description = "A connector to execute a script",
     icon = "script.svg")
 public class ScriptOutboundFunction implements OutboundConnectorFunction {
-  public static final String SCRIPT_CONNECTOR_ID = "io.camunda.community:script-connector";
+  public static final String SCRIPT_CONNECTOR_ID = "com.anyilanxin.connector:script-connector";
   public static final int SCRIPT_CONNECTOR_VERSION = 1;
   public static final String SCRIPT_CONNECTOR_TYPE =
       SCRIPT_CONNECTOR_ID + ":" + SCRIPT_CONNECTOR_VERSION;

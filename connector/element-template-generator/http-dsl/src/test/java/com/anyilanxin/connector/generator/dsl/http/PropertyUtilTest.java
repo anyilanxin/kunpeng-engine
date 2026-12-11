@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorElementType;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
 import com.anyilanxin.connector.generator.dsl.Property;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
 import com.anyilanxin.connector.generator.dsl.PropertyGroup;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.BearerAuth;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.NoAuth;
@@ -42,7 +42,7 @@ public class PropertyUtilTest {
   // Helpers
   // ---------------------------------------------------------------------------
 
-  private static HttpOperation opWithAuth(String id, List<HttpAuthentication> authOverride) {
+  private static HttpOperation opWithAuth(final String id, final List<HttpAuthentication> authOverride) {
     return new HttpOperation(
         id,
         id,
@@ -53,7 +53,7 @@ public class PropertyUtilTest {
         authOverride);
   }
 
-  private static HttpOperation opNoOverride(String id) {
+  private static HttpOperation opNoOverride(final String id) {
     return opWithAuth(id, null);
   }
 
@@ -63,11 +63,11 @@ public class PropertyUtilTest {
 
   @Test
   void serverDiscriminator_singleServer_shouldBeStringPropertyWithServerUrl() {
-    var server = new HttpServerData("https://api.example.com", "Example API");
-    var group = serverDiscriminatorPropertyGroup(List.of(server));
+    final var server = new HttpServerData("https://api.example.com", "Example API");
+    final var group = serverDiscriminatorPropertyGroup(List.of(server));
 
     assertThat(group.properties()).hasSize(1);
-    var prop = group.properties().getFirst();
+    final var prop = group.properties().getFirst();
     assertThat(prop.getType()).isEqualTo("String");
     assertThat(prop.getValue()).isEqualTo("https://api.example.com");
     assertThat(prop.getId()).isEqualTo("baseUrl");
@@ -75,31 +75,31 @@ public class PropertyUtilTest {
 
   @Test
   void serverDiscriminator_noServers_shouldBeStringPropertyWithNoDefaultValue() {
-    var group = serverDiscriminatorPropertyGroup(List.of());
+    final var group = serverDiscriminatorPropertyGroup(List.of());
 
     assertThat(group.properties()).hasSize(1);
-    var prop = group.properties().getFirst();
+    final var prop = group.properties().getFirst();
     assertThat(prop.getType()).isEqualTo("String");
     assertThat(prop.getId()).isEqualTo("baseUrl");
   }
 
   @Test
   void serverDiscriminator_nullServers_shouldBehaveLikeNoServers() {
-    var group = serverDiscriminatorPropertyGroup(null);
+    final var group = serverDiscriminatorPropertyGroup(null);
 
     assertThat(group.properties()).hasSize(1);
-    var prop = group.properties().getFirst();
+    final var prop = group.properties().getFirst();
     assertThat(prop.getType()).isEqualTo("String");
     assertThat(prop.getId()).isEqualTo("baseUrl");
   }
 
   @Test
   void serverDiscriminator_multipleServers_shouldBeDropdown() {
-    var servers =
+    final var servers =
         List.of(
             new HttpServerData("https://api1.example.com", "API 1"),
             new HttpServerData("https://api2.example.com", "API 2"));
-    var group = serverDiscriminatorPropertyGroup(servers);
+    final var group = serverDiscriminatorPropertyGroup(servers);
 
     assertThat(group.properties()).hasSize(1);
     assertThat(group.properties().getFirst().getType()).isEqualTo("Dropdown");
@@ -112,13 +112,13 @@ public class PropertyUtilTest {
   @Test
   void authGroup_allOpsWithSameSingleOverrideAuth_shouldBeUnconditional() {
     // All 3 operations have the same bearer auth override — the Console API scenario
-    var bearer = BearerAuth.INSTANCE;
-    var op1 = opWithAuth("op1", List.of(bearer));
-    var op2 = opWithAuth("op2", List.of(bearer));
-    var op3 = opWithAuth("op3", List.of(bearer));
+    final var bearer = BearerAuth.INSTANCE;
+    final var op1 = opWithAuth("op1", List.of(bearer));
+    final var op2 = opWithAuth("op2", List.of(bearer));
+    final var op3 = opWithAuth("op3", List.of(bearer));
 
-    List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
-    var result = authPropertyGroup(globalAuth, List.of(op1, op2, op3));
+    final List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
+    final var result = authPropertyGroup(globalAuth, List.of(op1, op2, op3));
 
     assertThat(result.unconditional()).isTrue();
     // All properties must have no condition
@@ -128,15 +128,15 @@ public class PropertyUtilTest {
 
   @Test
   void authGroup_allOpsWithSameSingleOverrideAuth_shouldEmitExactlyOneSetOfProperties() {
-    var bearer = BearerAuth.INSTANCE;
-    var ops =
+    final var bearer = BearerAuth.INSTANCE;
+    final var ops =
         List.of(
             opWithAuth("op1", List.of(bearer)),
             opWithAuth("op2", List.of(bearer)),
             opWithAuth("op3", List.of(bearer)));
 
-    List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
-    var result = authPropertyGroup(globalAuth, ops);
+    final List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
+    final var result = authPropertyGroup(globalAuth, ops);
 
     // BearerAuth emits: hidden authType discriminator + hidden bearer type setter + bearer token
     // = 3 properties. Should have exactly 3, not 3×3=9
@@ -145,14 +145,14 @@ public class PropertyUtilTest {
 
   @Test
   void authGroup_mixedOps_someGlobalSomeOverride_shouldBeConditional() {
-    var bearer = BearerAuth.INSTANCE;
-    List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
+    final var bearer = BearerAuth.INSTANCE;
+    final List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
 
-    var opGlobal1 = opNoOverride("op1");
-    var opGlobal2 = opNoOverride("op2");
-    var opOverride = opWithAuth("op3", List.of(bearer));
+    final var opGlobal1 = opNoOverride("op1");
+    final var opGlobal2 = opNoOverride("op2");
+    final var opOverride = opWithAuth("op3", List.of(bearer));
 
-    var result = authPropertyGroup(globalAuth, List.of(opGlobal1, opGlobal2, opOverride));
+    final var result = authPropertyGroup(globalAuth, List.of(opGlobal1, opGlobal2, opOverride));
 
     assertThat(result.unconditional()).isFalse();
     // At least some properties must have conditions
@@ -161,15 +161,15 @@ public class PropertyUtilTest {
 
   @Test
   void authGroup_mixedOps_shouldNotDuplicatePropertiesForSharedAuth() {
-    var bearer = BearerAuth.INSTANCE;
-    List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
+    final var bearer = BearerAuth.INSTANCE;
+    final List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
 
     // op1 and op2 both override with bearer — should produce one set of bearer props
-    var op1 = opWithAuth("op1", List.of(bearer));
-    var op2 = opWithAuth("op2", List.of(bearer));
-    var op3 = opNoOverride("op3"); // uses global NoAuth
+    final var op1 = opWithAuth("op1", List.of(bearer));
+    final var op2 = opWithAuth("op2", List.of(bearer));
+    final var op3 = opNoOverride("op3"); // uses global NoAuth
 
-    var result = authPropertyGroup(globalAuth, List.of(op1, op2, op3));
+    final var result = authPropertyGroup(globalAuth, List.of(op1, op2, op3));
 
     // bearer group: 3 props (authType discriminator + bearer type + token)
     // noAuth group: 2 props (authType discriminator + noAuth type)
@@ -179,19 +179,19 @@ public class PropertyUtilTest {
 
   @Test
   void authGroup_distinctOauthConfigsWithSameId_shouldNotBeDeduplicated() {
-    var contactsOauth = new OAuth2("https://token.example.com", Set.of("read:contacts"));
-    var dealsOauth = new OAuth2("https://token.example.com", Set.of("read:deals"));
+    final var contactsOauth = new OAuth2("https://token.example.com", Set.of("read:contacts"));
+    final var dealsOauth = new OAuth2("https://token.example.com", Set.of("read:deals"));
 
-    var contacts = opWithAuth("contacts", List.of(contactsOauth));
-    var deals = opWithAuth("deals", List.of(dealsOauth));
+    final var contacts = opWithAuth("contacts", List.of(contactsOauth));
+    final var deals = opWithAuth("deals", List.of(dealsOauth));
 
-    var result = authPropertyGroup(List.of(NoAuth.INSTANCE), List.of(contacts, deals));
+    final var result = authPropertyGroup(List.of(NoAuth.INSTANCE), List.of(contacts, deals));
 
     assertThat(result.unconditional()).isFalse();
     assertThat(result.group().properties())
         .filteredOn(
             property ->
-                property.getBinding() instanceof ZeebeInput binding
+                property.getBinding() instanceof final KunpengInput binding
                     && "authentication.scopes".equals(binding.name()))
         .extracting(Property::getValue)
         .containsExactlyInAnyOrder("read:contacts", "read:deals");
@@ -203,12 +203,12 @@ public class PropertyUtilTest {
 
   @Test
   void builder_unconditionalAuth_shouldPlaceAuthBeforeOperation() {
-    var bearer = BearerAuth.INSTANCE;
-    var op1 = opWithAuth("op1", List.of(bearer));
-    var op2 = opWithAuth("op2", List.of(bearer));
+    final var bearer = BearerAuth.INSTANCE;
+    final var op1 = opWithAuth("op1", List.of(bearer));
+    final var op2 = opWithAuth("op2", List.of(bearer));
 
-    List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
-    ElementTemplate template =
+    final List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
+    final ElementTemplate template =
         HttpOutboundElementTemplateBuilder.create()
             .id("test")
             .name("Test")
@@ -219,21 +219,21 @@ public class PropertyUtilTest {
                 new ConnectorElementType(Set.of(BpmnType.TASK), BpmnType.SERVICE_TASK, null, null))
             .build();
 
-    List<String> groupIds = template.groups().stream().map(PropertyGroup::id).toList();
-    int authIdx = groupIds.indexOf("authentication");
-    int opIdx = groupIds.indexOf("operation");
+    final List<String> groupIds = template.groups().stream().map(PropertyGroup::id).toList();
+    final int authIdx = groupIds.indexOf("authentication");
+    final int opIdx = groupIds.indexOf("operation");
     assertThat(authIdx).isLessThan(opIdx);
   }
 
   @Test
   void builder_conditionalAuth_shouldPlaceOperationBeforeAuth() {
-    var bearer = BearerAuth.INSTANCE;
+    final var bearer = BearerAuth.INSTANCE;
     // op1 uses bearer override, op2 uses global NoAuth → mixed → conditional
-    var op1 = opWithAuth("op1", List.of(bearer));
-    var op2 = opNoOverride("op2");
+    final var op1 = opWithAuth("op1", List.of(bearer));
+    final var op2 = opNoOverride("op2");
 
-    List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
-    ElementTemplate template =
+    final List<HttpAuthentication> globalAuth = List.of(NoAuth.INSTANCE);
+    final ElementTemplate template =
         HttpOutboundElementTemplateBuilder.create()
             .id("test")
             .name("Test")
@@ -244,15 +244,15 @@ public class PropertyUtilTest {
                 new ConnectorElementType(Set.of(BpmnType.TASK), BpmnType.SERVICE_TASK, null, null))
             .build();
 
-    List<String> groupIds = template.groups().stream().map(PropertyGroup::id).toList();
-    int authIdx = groupIds.indexOf("authentication");
-    int opIdx = groupIds.indexOf("operation");
+    final List<String> groupIds = template.groups().stream().map(PropertyGroup::id).toList();
+    final int authIdx = groupIds.indexOf("authentication");
+    final int opIdx = groupIds.indexOf("operation");
     assertThat(opIdx).isLessThan(authIdx);
   }
 
   @Test
   void builder_nullServers_shouldBehaveLikeEmptyServers() {
-    var template =
+    final var template =
         HttpOutboundElementTemplateBuilder.create()
             .id("test")
             .name("Test")
@@ -262,7 +262,7 @@ public class PropertyUtilTest {
                 new ConnectorElementType(Set.of(BpmnType.TASK), BpmnType.SERVICE_TASK, null, null))
             .build();
 
-    var serverGroup =
+    final var serverGroup =
         template.groups().stream().filter(group -> "server".equals(group.id())).findFirst();
 
     assertThat(serverGroup).isPresent();
@@ -278,10 +278,10 @@ public class PropertyUtilTest {
   @Test
   void shouldAddCorrectHeader() {
     // given
-    HttpOperationProperty property =
+    final HttpOperationProperty property =
         HttpOperationProperty.createHiddenProperty(
             "Content-Type", Target.HEADER, "", true, "multipart/form-data");
-    HttpOperation httpOperation =
+    final HttpOperation httpOperation =
         new HttpOperation(
             "POST_/mypath",
             "POST_/mypath",
@@ -292,8 +292,8 @@ public class PropertyUtilTest {
             null);
 
     // when
-    PropertyGroup propertyGroup = parametersPropertyGroup(List.of(httpOperation));
-    List<Property> properties = propertyGroup.properties();
+    final PropertyGroup propertyGroup = parametersPropertyGroup(List.of(httpOperation));
+    final List<Property> properties = propertyGroup.properties();
 
     // expected
     assertThat(properties).hasSize(5);

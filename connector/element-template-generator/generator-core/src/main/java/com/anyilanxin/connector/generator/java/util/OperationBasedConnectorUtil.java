@@ -44,11 +44,11 @@ public class OperationBasedConnectorUtil {
   public static String VARIABLE_PATH_SEPARATOR = ".";
 
   public static PropertyBuilder createOperationsProperty(
-      List<MethodWithAnnotation<Operation>> methods) {
+      final List<MethodWithAnnotation<Operation>> methods) {
     if (methods.isEmpty()) {
       throw new IllegalArgumentException("No operations found for the connector.");
     }
-    PropertyBuilder operationsProperty;
+    final PropertyBuilder operationsProperty;
     if (methods.size() == 1) {
       operationsProperty = HiddenProperty.builder();
     } else {
@@ -59,9 +59,9 @@ public class OperationBasedConnectorUtil {
                   methods.stream()
                       .map(
                           m -> {
-                            Operation operation = m.annotation();
-                            String operationName = getOperationName(operation);
-                            String operationId = getOperationId(operation);
+                            final Operation operation = m.annotation();
+                            final String operationName = getOperationName(operation);
+                            final String operationId = getOperationId(operation);
                             return new DropdownProperty.DropdownChoice(operationName, operationId);
                           })
                       .toList());
@@ -69,7 +69,7 @@ public class OperationBasedConnectorUtil {
 
     return operationsProperty
         .id(OPERATION_PROPERTY_ID)
-        .binding(new PropertyBinding.ZeebeTaskHeader(OPERATION_TASK_HEADER_KEY))
+        .binding(new PropertyBinding.KunpengTaskHeader(OPERATION_TASK_HEADER_KEY))
         .label("Operation")
         .description("The operation to execute")
         .feel(FeelMode.disabled)
@@ -78,14 +78,15 @@ public class OperationBasedConnectorUtil {
   }
 
   public static List<PropertyBuilder> getOperationProperties(
-      List<MethodWithAnnotation<Operation>> methods, TemplateGenerationContext context) {
+      final List<MethodWithAnnotation<Operation>> methods,
+      final TemplateGenerationContext context) {
     return methods.stream().flatMap(m -> getOperationProperties(m, context).stream()).toList();
   }
 
   private static List<PropertyBuilder> getOperationProperties(
-      MethodWithAnnotation<Operation> method, TemplateGenerationContext context) {
-    Operation operation = method.annotation();
-    List<Parameter> parameters =
+      final MethodWithAnnotation<Operation> method, final TemplateGenerationContext context) {
+    final Operation operation = method.annotation();
+    final List<Parameter> parameters =
         method.parameters().stream()
             .filter(
                 p ->
@@ -97,11 +98,11 @@ public class OperationBasedConnectorUtil {
     return parameters.stream()
         .map(
             parameter -> {
-              boolean shouldMapParameterBindings =
+              final boolean shouldMapParameterBindings =
                   TemplatePropertiesUtil.shouldMapBindingsForParameter(parameter);
-              Variable variable = parameter.getAnnotation(Variable.class);
+              final Variable variable = parameter.getAnnotation(Variable.class);
               if (variable != null) {
-                List<PropertyBuilder> properties =
+                final List<PropertyBuilder> properties =
                     TemplatePropertiesUtil.extractTemplatePropertiesFromParameter(
                         parameter, context);
                 return Stream.concat(
@@ -121,23 +122,25 @@ public class OperationBasedConnectorUtil {
   }
 
   private static List<PropertyBuilder> buildLinkedResourceProperties(
-      Class<?> type, Operation operation) {
-    TemplateLinkedResource[] annotations = type.getAnnotationsByType(TemplateLinkedResource.class);
+      final Class<?> type, final Operation operation) {
+    final TemplateLinkedResource[] annotations =
+        type.getAnnotationsByType(TemplateLinkedResource.class);
     if (annotations.length == 0) {
       return List.of();
     }
 
-    String operationId = getOperationId(operation);
-    String idPrefix = operationId + OPERATION_PROPERTY_SEPARATOR;
-    PropertyCondition.Equals baseCondition =
+    final String operationId = getOperationId(operation);
+    final String idPrefix = operationId + OPERATION_PROPERTY_SEPARATOR;
+    final PropertyCondition.Equals baseCondition =
         new PropertyCondition.Equals(OPERATION_PROPERTY_ID, operationId);
     return LinkedResourcePropertiesUtil.buildLinkedResourcePropertiesCore(
         annotations, idPrefix, baseCondition, OPERATION_GROUP_ID);
   }
 
-  private static PropertyBuilder buildHeaderProperty(Operation operation, Parameter parameter) {
-    Header header = parameter.getAnnotation(Header.class);
-    String headerName = getHeaderName(header);
+  private static PropertyBuilder buildHeaderProperty(
+      final Operation operation, final Parameter parameter) {
+    final Header header = parameter.getAnnotation(Header.class);
+    final String headerName = getHeaderName(header);
     if (headerName.isBlank()) {
       throw new IllegalArgumentException(
           "Header parameter '"
@@ -146,10 +149,10 @@ public class OperationBasedConnectorUtil {
               + getOperationName(operation)
               + "' is missing a name. Please provide a name using the @Header annotation.");
     }
-    TemplateProperty templateProperty = parameter.getAnnotation(TemplateProperty.class);
-    String id = concatenateOperationIdAndPropertyId(getOperationId(operation), headerName);
-    var builder =
-        StringProperty.builder().binding(new PropertyBinding.ZeebeTaskHeader(headerName)).id(id);
+    final TemplateProperty templateProperty = parameter.getAnnotation(TemplateProperty.class);
+    final String id = concatenateOperationIdAndPropertyId(getOperationId(operation), headerName);
+    final var builder =
+        StringProperty.builder().binding(new PropertyBinding.KunpengTaskHeader(headerName)).id(id);
     if (templateProperty != null) {
       builder
           .id(
@@ -175,15 +178,16 @@ public class OperationBasedConnectorUtil {
     return builder;
   }
 
-  public static String concatenateOperationIdAndPropertyId(String operationId, String propertyId) {
+  public static String concatenateOperationIdAndPropertyId(
+      final String operationId, final String propertyId) {
     return operationId + OPERATION_PROPERTY_SEPARATOR + propertyId;
   }
 
   private static PropertyBuilder mapProperty(
-      PropertyBuilder property,
-      Operation operation,
-      Variable variable,
-      boolean shouldMapParameterBindings) {
+      final PropertyBuilder property,
+      final Operation operation,
+      final Variable variable,
+      final boolean shouldMapParameterBindings) {
     setTemplatePropertyValues(property, operation);
     if (shouldMapParameterBindings) {
       property.binding(mapBinding(property.getBinding(), variable));
@@ -191,54 +195,57 @@ public class OperationBasedConnectorUtil {
     return property;
   }
 
-  private static void setTemplatePropertyValues(PropertyBuilder property, Operation operation) {
-    var id = concatenateOperationIdAndPropertyId(getOperationId(operation), property.getId());
-    var group =
+  private static void setTemplatePropertyValues(
+      final PropertyBuilder property, final Operation operation) {
+    final var id = concatenateOperationIdAndPropertyId(getOperationId(operation), property.getId());
+    final var group =
         property.getGroup() == null || property.getGroup().isBlank()
             ? OPERATION_GROUP_ID
             : property.getGroup();
     property.id(id).condition(mapCondition(property.getCondition(), operation)).group(group);
   }
 
-  private static PropertyCondition mapCondition(PropertyCondition condition, Operation operation) {
-    var operationId = getOperationId(operation);
-    var operationCondition = new PropertyCondition.Equals(OPERATION_PROPERTY_ID, operationId);
+  private static PropertyCondition mapCondition(
+      final PropertyCondition condition, final Operation operation) {
+    final var operationId = getOperationId(operation);
+    final var operationCondition = new PropertyCondition.Equals(OPERATION_PROPERTY_ID, operationId);
     return switch (condition) {
       case null -> new PropertyCondition.AllMatch(List.of(operationCondition));
-      case PropertyCondition.Equals eq ->
+      case final PropertyCondition.Equals eq ->
           new PropertyCondition.AllMatch(
               List.of(operationCondition, mapPropertyCondition(eq, operationId)));
-      case PropertyCondition.IsActive isActive ->
+      case final PropertyCondition.IsActive isActive ->
           new PropertyCondition.AllMatch(
               List.of(operationCondition, mapPropertyCondition(isActive, operationId)));
-      case PropertyCondition.AllMatch allMatch -> {
-        PropertyCondition.AllMatch allMatchPatched = mapPropertyCondition(allMatch, operationId);
+      case final PropertyCondition.AllMatch allMatch -> {
+        final PropertyCondition.AllMatch allMatchPatched =
+            mapPropertyCondition(allMatch, operationId);
         allMatchPatched.allMatch().add(operationCondition);
         yield allMatchPatched;
       }
-      case PropertyCondition.OneOf oneOf ->
+      case final PropertyCondition.OneOf oneOf ->
           new PropertyCondition.AllMatch(
               List.of(operationCondition, mapPropertyCondition(oneOf, operationId)));
     };
   }
 
   private static <T extends PropertyCondition> T mapPropertyCondition(
-      T condition, String operationId) {
+      final T condition, final String operationId) {
     return (T)
         switch (condition) {
-          case PropertyCondition.Equals eq ->
+          case final PropertyCondition.Equals eq ->
               new PropertyCondition.Equals(
                   concatenateOperationIdAndPropertyId(operationId, eq.property()), eq.equals());
-          case PropertyCondition.IsActive isActive ->
+          case final PropertyCondition.IsActive isActive ->
               new PropertyCondition.IsActive(
                   concatenateOperationIdAndPropertyId(operationId, isActive.property()),
                   isActive.isActive());
-          case PropertyCondition.OneOf oneOf ->
+          case final PropertyCondition.OneOf oneOf ->
               new PropertyCondition.OneOf(
                   concatenateOperationIdAndPropertyId(operationId, oneOf.property()),
                   oneOf.oneOf());
-          case PropertyCondition.AllMatch allMatch -> {
-            List<PropertyCondition> mappedConditions =
+          case final PropertyCondition.AllMatch allMatch -> {
+            final List<PropertyCondition> mappedConditions =
                 allMatch.allMatch().stream()
                     .map(nested -> mapPropertyCondition(nested, operationId))
                     .toList();
@@ -247,17 +254,20 @@ public class OperationBasedConnectorUtil {
         };
   }
 
-  private static String concatenateVariablePathWithName(String variablePath, String name) {
+  private static String concatenateVariablePathWithName(
+      final String variablePath, final String name) {
     return variablePath + VARIABLE_PATH_SEPARATOR + name;
   }
 
-  private static PropertyBinding mapBinding(PropertyBinding propertyBinding, Variable variable) {
-    String variableName = getVariableName(variable);
+  private static PropertyBinding mapBinding(
+      final PropertyBinding propertyBinding, final Variable variable) {
+    final String variableName = getVariableName(variable);
     if (!variableName.isBlank()) {
-      if (propertyBinding instanceof PropertyBinding.ZeebeInput(String name)) {
-        return new PropertyBinding.ZeebeInput(concatenateVariablePathWithName(variableName, name));
-      } else if (propertyBinding instanceof PropertyBinding.ZeebeTaskHeader(String key)) {
-        return new PropertyBinding.ZeebeTaskHeader(
+      if (propertyBinding instanceof PropertyBinding.KunpengInput(final String name)) {
+        return new PropertyBinding.KunpengInput(
+            concatenateVariablePathWithName(variableName, name));
+      } else if (propertyBinding instanceof PropertyBinding.KunpengTaskHeader(final String key)) {
+        return new PropertyBinding.KunpengTaskHeader(
             concatenateVariablePathWithName(variableName, key));
       } else {
         return propertyBinding;

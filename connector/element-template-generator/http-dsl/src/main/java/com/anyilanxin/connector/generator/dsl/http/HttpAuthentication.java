@@ -19,7 +19,7 @@ package com.anyilanxin.connector.generator.dsl.http;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.HiddenProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
 import com.anyilanxin.connector.generator.dsl.PropertyBuilder;
 import com.anyilanxin.connector.generator.dsl.PropertyConstraints;
 import com.anyilanxin.connector.generator.dsl.StringProperty;
@@ -35,14 +35,14 @@ import java.util.Set;
 
 public interface HttpAuthentication {
 
-  static List<PropertyBuilder> getPropertyPrefabs(HttpAuthentication auth) {
+  static List<PropertyBuilder> getPropertyPrefabs(final HttpAuthentication auth) {
     if (auth instanceof OAuth2) {
       return List.of(
           HiddenProperty.builder()
               .id(OAuthAuthentication.TYPE)
               .value(OAuthAuthentication.TYPE)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.type")),
+              .binding(new KunpengInput("authentication.type")),
           StringProperty.builder()
               .id("authentication.oauthTokenEndpoint")
               .label("Oauth token endpoint")
@@ -52,7 +52,7 @@ public interface HttpAuthentication {
               .feel(FeelMode.optional)
               .group("authentication")
               .value(((OAuth2) auth).tokenUrl())
-              .binding(new ZeebeInput("authentication.oauthTokenEndpoint")),
+              .binding(new KunpengInput("authentication.oauthTokenEndpoint")),
           StringProperty.builder()
               .id("authentication.clientId")
               .label("Client id")
@@ -61,7 +61,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.clientId")),
+              .binding(new KunpengInput("authentication.clientId")),
           StringProperty.builder()
               .id("authentication.clientSecret")
               .label("Client secret")
@@ -70,7 +70,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.clientSecret")),
+              .binding(new KunpengInput("authentication.clientSecret")),
           StringProperty.builder()
               .id("authentication.audience")
               .label("Audience")
@@ -78,7 +78,7 @@ public interface HttpAuthentication {
               .optional(true)
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.audience")),
+              .binding(new KunpengInput("authentication.audience")),
           StringProperty.builder()
               .id("authentication.scopes")
               .label("Scopes")
@@ -89,15 +89,15 @@ public interface HttpAuthentication {
               .value(String.join(" ", ((OAuth2) auth).scopes()))
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.scopes")));
+              .binding(new KunpengInput("authentication.scopes")));
     }
-    if (auth instanceof BasicAuth basic) {
+    if (auth instanceof final BasicAuth basic) {
       return List.of(
           HiddenProperty.builder()
               .id(BasicAuthentication.TYPE + "." + basic.key)
               .value(BasicAuthentication.TYPE)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.type")),
+              .binding(new KunpengInput("authentication.type")),
           StringProperty.builder()
               .id("authentication.username" + "." + auth.id())
               .label("Username")
@@ -105,7 +105,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.username")),
+              .binding(new KunpengInput("authentication.username")),
           StringProperty.builder()
               .id("authentication.password" + "." + auth.id())
               .label("Password")
@@ -113,7 +113,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.password")));
+              .binding(new KunpengInput("authentication.password")));
     }
     if (auth instanceof BearerAuth) {
       return List.of(
@@ -121,7 +121,7 @@ public interface HttpAuthentication {
               .id(BearerAuthentication.TYPE)
               .value(BearerAuthentication.TYPE)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.type")),
+              .binding(new KunpengInput("authentication.type")),
           StringProperty.builder()
               .id("authentication.token")
               .label("Bearer token")
@@ -129,7 +129,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.token")));
+              .binding(new KunpengInput("authentication.token")));
     }
     if (auth instanceof NoAuth) {
       return List.of(
@@ -137,17 +137,17 @@ public interface HttpAuthentication {
               .id(NoAuthentication.TYPE)
               .value(NoAuthentication.TYPE)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.type")));
+              .binding(new KunpengInput("authentication.type")));
     }
 
-    if (auth instanceof ApiKey apiKey) {
-      List<PropertyBuilder> propertyBuilderList = new ArrayList<>();
+    if (auth instanceof final ApiKey apiKey) {
+      final List<PropertyBuilder> propertyBuilderList = new ArrayList<>();
       propertyBuilderList.add(
           HiddenProperty.builder()
               .id(ApiKeyAuthentication.TYPE + "." + apiKey.key)
               .value(ApiKeyAuthentication.TYPE)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.type")));
+              .binding(new KunpengInput("authentication.type")));
       if (apiKey.in.isBlank()) {
         propertyBuilderList.add(
             DropdownProperty.builder()
@@ -159,14 +159,14 @@ public interface HttpAuthentication {
                 .label("API key location")
                 .value("headers")
                 .group("authentication")
-                .binding(new ZeebeInput("authentication.apiKeyLocation")));
+                .binding(new KunpengInput("authentication.apiKeyLocation")));
       } else {
         propertyBuilderList.add(
             HiddenProperty.builder()
                 .id("authentication.apiKeyLocation." + apiKey.key)
                 .value(apiKey.in)
                 .group("authentication")
-                .binding(new ZeebeInput("authentication.apiKeyLocation")));
+                .binding(new KunpengInput("authentication.apiKeyLocation")));
       }
       if (apiKey.key.isBlank()) {
         propertyBuilderList.add(
@@ -177,7 +177,7 @@ public interface HttpAuthentication {
                 .optional(false)
                 .constraints(PropertyConstraints.builder().notEmpty(true).build())
                 .group("authentication")
-                .binding(new ZeebeInput("authentication.name")));
+                .binding(new KunpengInput("authentication.name")));
       } else {
         propertyBuilderList.add(
             HiddenProperty.builder()
@@ -187,7 +187,7 @@ public interface HttpAuthentication {
                 .optional(false)
                 .constraints(PropertyConstraints.builder().notEmpty(true).build())
                 .group("authentication")
-                .binding(new ZeebeInput("authentication.name")));
+                .binding(new KunpengInput("authentication.name")));
       }
       propertyBuilderList.add(
           StringProperty.builder()
@@ -198,7 +198,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new ZeebeInput("authentication.value")));
+              .binding(new KunpengInput("authentication.value")));
       return propertyBuilderList;
     }
 
@@ -230,15 +230,15 @@ public interface HttpAuthentication {
 
     public final String key;
 
-    public BasicAuth(String key) {
+    public BasicAuth(final String key) {
       this.key = key;
     }
 
     public BasicAuth() {
-      this.key = "";
+      key = "";
     }
 
-    public static BasicAuth of(String key) {
+    public static BasicAuth of(final String key) {
       return new BasicAuth(key);
     }
 

@@ -24,7 +24,7 @@ import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorEl
 import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorMode;
 import com.anyilanxin.connector.generator.api.RestTemplateGenerator;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
 import com.anyilanxin.connector.generator.dsl.http.FactoryUtils;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.NoAuth;
@@ -69,7 +69,7 @@ public class OpenApiOutboundTemplateGenerator
    *     references (remote URLs or local files). Set to {@code false} when processing untrusted
    *     specs to prevent unintended network or filesystem access.
    */
-  public OpenApiOutboundTemplateGenerator(boolean resolveExternalRefs) {
+  public OpenApiOutboundTemplateGenerator(final boolean resolveExternalRefs) {
     super();
     this.resolveExternalRefs = resolveExternalRefs;
     // workaround for https://github.com/swagger-api/swagger-parser/issues/1857 (large yaml files)
@@ -84,50 +84,51 @@ public class OpenApiOutboundTemplateGenerator
   }
 
   @Override
-  public OpenApiGenerationSource prepareInput(List<String> parameters) {
-    var params = new ArrayList<>(parameters);
+  public OpenApiGenerationSource prepareInput(final List<String> parameters) {
+    final var params = new ArrayList<>(parameters);
     if (!resolveExternalRefs && !params.contains("--no-resolve-refs")) {
       params.add("--no-resolve-refs");
     }
     return new OpenApiGenerationSource(params);
   }
 
+  @Override
   public String getUsage() {
     return OpenApiGenerationSource.USAGE;
   }
 
-  private List<OperationParseResult> extractOperations(OpenApiGenerationSource input) {
+  private List<OperationParseResult> extractOperations(final OpenApiGenerationSource input) {
     return OperationUtil.extractOperations(
         input.openAPI(), input.includeOperations(), input.options());
   }
 
   @Override
-  public List<RestTemplateGenerator.Operation> operations(OpenApiGenerationSource input) {
-    var operations = extractOperations(input);
+  public List<RestTemplateGenerator.Operation> operations(final OpenApiGenerationSource input) {
+    final var operations = extractOperations(input);
     return FactoryUtils.transformOperationParseResults(operations);
   }
 
   @Override
-  public ScanResult scan(OpenApiGenerationSource input) {
-    var operations = extractOperations(input);
-    var supportedOperations =
+  public ScanResult scan(final OpenApiGenerationSource input) {
+    final var operations = extractOperations(input);
+    final var supportedOperations =
         operations.stream()
             .filter(OperationParseResult::supported)
             .map(OperationParseResult::builder)
             .toList();
-    var templates =
+    final var templates =
         buildTemplates(input.openAPI(), supportedOperations, GeneratorConfiguration.DEFAULT);
     if (templates.isEmpty()) {
       throw new IllegalArgumentException("No operations found in OpenAPI document");
     }
-    var template = templates.getFirst();
+    final var template = templates.getFirst();
     return new ScanResult(
         template.id(),
         template.name(),
         template.version(),
         (String)
             template.properties().stream()
-                .filter(p -> p.getBinding().equals(ZeebeTaskDefinition.TYPE))
+                .filter(p -> p.getBinding().equals(KunpengTaskDefinition.TYPE))
                 .findFirst()
                 .orElseThrow()
                 .getValue(),
@@ -136,15 +137,15 @@ public class OpenApiOutboundTemplateGenerator
 
   @Override
   public List<ElementTemplate> generate(
-      OpenApiGenerationSource source, GeneratorConfiguration configuration) {
+      final OpenApiGenerationSource source, final GeneratorConfiguration configuration) {
 
-    var operations =
+    final var operations =
         OperationUtil.extractOperations(
             source.openAPI(), source.includeOperations(), source.options());
     if (operations.isEmpty()) {
       throw new IllegalArgumentException("No operations found in OpenAPI document");
     }
-    var supportedOperations =
+    final var supportedOperations =
         operations.stream()
             .filter(
                 op -> {
@@ -164,8 +165,8 @@ public class OpenApiOutboundTemplateGenerator
   }
 
   private List<ElementTemplate> buildTemplates(
-      OpenAPI openAPI,
-      List<HttpOperationBuilder> operationBuilders,
+      final OpenAPI openAPI,
+      final List<HttpOperationBuilder> operationBuilders,
       GeneratorConfiguration configuration) {
 
     if (configuration == null) {
@@ -197,9 +198,9 @@ public class OpenApiOutboundTemplateGenerator
       elementTypes = Set.of(DEFAULT_ELEMENT_TYPE);
     }
 
-    List<ElementTemplate> templates = new ArrayList<>();
-    for (var elementType : elementTypes) {
-      var template = buildTemplate(openAPI, operationBuilders, configuration, authentication);
+    final List<ElementTemplate> templates = new ArrayList<>();
+    for (final var elementType : elementTypes) {
+      final var template = buildTemplate(openAPI, operationBuilders, configuration, authentication);
       template.elementType(elementType);
       templates.add(template.build());
     }
@@ -207,11 +208,11 @@ public class OpenApiOutboundTemplateGenerator
   }
 
   private HttpOutboundElementTemplateBuilder buildTemplate(
-      OpenAPI openAPI,
-      List<HttpOperationBuilder> operationBuilders,
-      GeneratorConfiguration configuration,
-      List<HttpAuthentication> authentication) {
-    var info = openAPI.getInfo();
+      final OpenAPI openAPI,
+      final List<HttpOperationBuilder> operationBuilders,
+      final GeneratorConfiguration configuration,
+      final List<HttpAuthentication> authentication) {
+    final var info = openAPI.getInfo();
     return HttpOutboundElementTemplateBuilder.create(
             ConnectorMode.HYBRID.equals(configuration.connectorMode()))
         .id(
@@ -232,16 +233,16 @@ public class OpenApiOutboundTemplateGenerator
         .authentication(authentication);
   }
 
-  private String getIdFromApiTitle(String title) {
+  private String getIdFromApiTitle(final String title) {
     return title.trim().replace(" ", "-");
   }
 
-  private int processVersion(String openAPIDocVersion) {
+  private int processVersion(final String openAPIDocVersion) {
     // open API doc version is a string, usually a semantic version, but it's not guaranteed
     // if it contains numbers and no letters, we only keep the numbers and parse as int
     // otherwise we transform characters to their ascii value and sum them up
 
-    String onlyNumbers = openAPIDocVersion.replaceAll("[^0-9]", "");
+    final String onlyNumbers = openAPIDocVersion.replaceAll("[^0-9]", "");
     if (!onlyNumbers.isEmpty()) {
       return Integer.parseInt(onlyNumbers);
     } else {
@@ -249,7 +250,7 @@ public class OpenApiOutboundTemplateGenerator
     }
   }
 
-  private List<HttpServerData> extractServers(List<Server> servers) {
+  private List<HttpServerData> extractServers(final List<Server> servers) {
     if (servers == null) {
       return Collections.emptyList();
     }
@@ -258,7 +259,7 @@ public class OpenApiOutboundTemplateGenerator
         .collect(Collectors.toList());
   }
 
-  private String getServerLabel(Server server) {
+  private String getServerLabel(final Server server) {
     return Optional.ofNullable(server.getDescription()).orElse(server.getUrl());
   }
 }

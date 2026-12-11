@@ -4,7 +4,7 @@ A collection of runtime utilities to wrap Connector functions as job workers and
 This artifact can be used to build custom Connector runtimes.
 If you are looking for a ready-to-use Connector runtime, refer to the
 [Spring Connector Runtime](../connector-runtime-spring) or a
-corresponding [Spring Boot starter](../spring-boot-starter-camunda-connectors).
+corresponding [Spring Boot starter](../spring-boot-starter-connectors).
 
 ## Wrapping a Connector function
 

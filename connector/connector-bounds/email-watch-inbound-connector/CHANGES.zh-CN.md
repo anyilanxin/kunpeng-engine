@@ -45,6 +45,14 @@
    贡献者文件第一行写 `Copyright camunda-community-hub contributors`（并非 camunda services GmbH
    的代码）；原本无头的文件补完整 Apache 2.0 头。
 
+8. 入站 element templates 改为注解生成，不再手写维护：`EmailWatchInboundFunction` 补全
+   `@ElementTemplate` 注解（start/intermediate 两类元素形态，模板 id
+   `com.anyilanxin.connector:email-watch-service.*`），`EmailWatchProperties` 改造为带
+   `@TemplateProperty` 的 record 并附 `EmailWatchPropertiesWrapper` 包装 record 适配 `inbound.*`
+   绑定约定（`bindProperties` 经包装解包）；连接器 type 现为
+   `com.anyilanxin.connector:emailwatchserviceinbound:1`；生成模板自动补齐标准的 activation、
+   correlation 与输出映射分组。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。

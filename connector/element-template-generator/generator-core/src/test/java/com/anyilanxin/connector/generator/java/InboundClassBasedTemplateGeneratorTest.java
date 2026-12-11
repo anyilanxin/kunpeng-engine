@@ -28,10 +28,9 @@ import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
 import com.anyilanxin.connector.generator.dsl.HiddenProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding;
 import com.anyilanxin.connector.generator.dsl.PropertyBinding.MessageProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeSubscriptionProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengSubscriptionProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.IsActive;
@@ -54,11 +53,11 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
 
     @Test
     void connectorTypeProperty() {
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
-      for (var template : templates) {
-        var property =
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
+      for (final var template : templates) {
+        final var property =
             template.properties().stream()
-                .filter(p -> p.getBinding().equals(ZeebeProperty.TYPE))
+                .filter(p -> p.getBinding().equals(KunpengProperty.TYPE))
                 .findFirst()
                 .orElseThrow();
         assertThat(property.getType()).isEqualTo("Hidden");
@@ -68,23 +67,23 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
 
     @Test
     void resultVariableProperty() {
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
-      for (var template : templates) {
-        var property = getPropertyByLabel("Result variable", template);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
+      for (final var template : templates) {
+        final var property = getPropertyByLabel("Result variable", template);
         assertThat(property.getType()).isEqualTo("String");
-        assertThat(property.getBinding().type()).isEqualTo("zeebe:property");
+        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
         assertThat(property.getFeel()).isNull();
       }
     }
 
     @Test
     void resultVariablePropertyWithValue() {
-      var templates =
+      final var templates =
           generator.generate(MyConnectorExecutable.MinimallyAnnotatedWithResultVariable.class);
-      for (var template : templates) {
-        var property = getPropertyByLabel("Result variable", template);
+      for (final var template : templates) {
+        final var property = getPropertyByLabel("Result variable", template);
         assertThat(property.getType()).isEqualTo("String");
-        assertThat(property.getBinding().type()).isEqualTo("zeebe:property");
+        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
         assertThat(property.getFeel()).isNull();
         assertThat(property.getValue()).isEqualTo("myResultVariable");
       }
@@ -92,23 +91,23 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
 
     @Test
     void resultExpressionProperty() {
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
-      for (var template : templates) {
-        var property = getPropertyByLabel("Result expression", template);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
+      for (final var template : templates) {
+        final var property = getPropertyByLabel("Result expression", template);
         assertThat(property.getType()).isEqualTo("Text");
-        assertThat(property.getBinding().type()).isEqualTo("zeebe:property");
+        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
         assertThat(property.getFeel()).isEqualTo(FeelMode.required);
       }
     }
 
     @Test
     void resultExpressionPropertyWithValue() {
-      var templates =
+      final var templates =
           generator.generate(MyConnectorExecutable.MinimallyAnnotatedWithResultExpression.class);
-      for (var template : templates) {
-        var property = getPropertyByLabel("Result expression", template);
+      for (final var template : templates) {
+        final var property = getPropertyByLabel("Result expression", template);
         assertThat(property.getType()).isEqualTo("Text");
-        assertThat(property.getBinding().type()).isEqualTo("zeebe:property");
+        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
         assertThat(property.getFeel()).isEqualTo(FeelMode.required);
         assertThat(property.getValue()).isEqualTo("={ myResponse: request }");
       }
@@ -116,22 +115,22 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
 
     @Test
     void resultExpressionProperty_tooltipPopulated_whenOutputDataClassHasExample() {
-      var templates =
+      final var templates =
           generator.generate(MyConnectorExecutable.MinimallyAnnotatedWithOutputDataClass.class);
-      for (var template : templates) {
-        var property = getPropertyByLabel("Result expression", template);
+      for (final var template : templates) {
+        final var property = getPropertyByLabel("Result expression", template);
         assertThat(property.getTooltip()).contains("orderId").contains("123");
       }
     }
 
     @Test
     void activationConditionProperty() {
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
-      for (var template : templates) {
-        var property = getPropertyByLabel("Activation condition", template);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
+      for (final var template : templates) {
+        final var property = getPropertyByLabel("Activation condition", template);
         assertThat(property.getType()).isEqualTo("String");
-        assertThat(property.getBinding().type()).isEqualTo("zeebe:property");
-        assertThat(((ZeebeProperty) property.getBinding()).name()).isEqualTo("activationCondition");
+        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
+        assertThat(((KunpengProperty) property.getBinding()).name()).isEqualTo("activationCondition");
         assertThat(property.getFeel()).isEqualTo(FeelMode.required);
       }
     }
@@ -143,7 +142,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void allInboundElementTypesAreGeneratedByDefault() {
       // given
-      List<ConnectorElementType> expectedTypes =
+      final List<ConnectorElementType> expectedTypes =
           List.of(
               new ConnectorElementType(
                   Set.of(BpmnType.INTERMEDIATE_CATCH_EVENT, BpmnType.INTERMEDIATE_THROW_EVENT),
@@ -158,12 +157,12 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
                   Set.of(BpmnType.BOUNDARY_EVENT), BpmnType.BOUNDARY_EVENT, null, null));
 
       // when
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class);
 
       // then
       assertThat(templates).hasSize(expectedTypes.size());
-      for (var template : templates) {
-        var expectedType =
+      for (final var template : templates) {
+        final var expectedType =
             expectedTypes.stream()
                 .filter(t -> t.elementType().equals(template.elementType().originalType()))
                 .findFirst()
@@ -177,20 +176,20 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void messageTypes_haveMessageIdProperty() {
       // given
-      var type =
+      final var type =
           new ConnectorElementType(
               Set.of(BpmnType.START_EVENT), BpmnType.MESSAGE_START_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL, null, null, null, Set.of(type), Map.of());
 
       // when
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
 
       // then
       assertThat(templates).hasSize(1);
-      var template = templates.getFirst();
-      var property = getPropertyById("messageNameUuid", template);
+      final var template = templates.getFirst();
+      final var property = getPropertyById("messageNameUuid", template);
       assertThat(property).isNotNull();
       assertThat(property.getType()).isEqualTo("String");
       assertThat(property.getLabel()).isEqualTo("Message name");
@@ -203,57 +202,57 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void nonMessageTypes_dontHaveMessageIdProperty() {
       // given
-      var type =
+      final var type =
           new ConnectorElementType(Set.of(BpmnType.START_EVENT), BpmnType.START_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL, null, null, null, Set.of(type), Map.of());
 
       // when
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
 
       // then
       assertThat(templates).hasSize(1);
-      var template = templates.getFirst();
+      final var template = templates.getFirst();
       assertThrows(Exception.class, () -> getPropertyById("messageNameUuid", template));
     }
 
     @Test
     void intermediateMessageEvents_haveCorrelationProperties() {
       // given
-      var type1 =
+      final var type1 =
           new ConnectorElementType(
               Set.of(BpmnType.INTERMEDIATE_CATCH_EVENT),
               BpmnType.INTERMEDIATE_CATCH_EVENT,
               null,
               null);
-      var type2 =
+      final var type2 =
           new ConnectorElementType(
               Set.of(BpmnType.BOUNDARY_EVENT), BpmnType.BOUNDARY_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL, null, null, null, Set.of(type1, type2), Map.of());
 
       // when
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
 
       // then
       assertThat(templates).hasSize(2);
-      for (var template : templates) {
-        var correlationKeyProperty = getPropertyById("correlationKeyProcess", template);
+      for (final var template : templates) {
+        final var correlationKeyProperty = getPropertyById("correlationKeyProcess", template);
         assertThat(correlationKeyProperty).isNotNull();
         assertThat(correlationKeyProperty.getType()).isEqualTo("String");
         assertThat(correlationKeyProperty.getBinding().type())
-            .isEqualTo("bpmn:Message#zeebe:subscription#property");
-        assertThat(((ZeebeSubscriptionProperty) correlationKeyProperty.getBinding()).name())
+            .isEqualTo("bpmn:Message#kunpeng:subscription#property");
+        assertThat(((KunpengSubscriptionProperty) correlationKeyProperty.getBinding()).name())
             .isEqualTo("correlationKey");
 
-        var correlationKeyExpressionProperty = getPropertyById("correlationKeyPayload", template);
+        final var correlationKeyExpressionProperty = getPropertyById("correlationKeyPayload", template);
         assertThat(correlationKeyExpressionProperty).isNotNull();
         assertThat(correlationKeyExpressionProperty.getType()).isEqualTo("String");
         assertThat(correlationKeyExpressionProperty.getBinding().type())
-            .isEqualTo("zeebe:property");
-        assertThat(((ZeebeProperty) correlationKeyExpressionProperty.getBinding()).name())
+            .isEqualTo("kunpeng:property");
+        assertThat(((KunpengProperty) correlationKeyExpressionProperty.getBinding()).name())
             .isEqualTo("correlationKeyExpression");
         assertThat(correlationKeyExpressionProperty.getCondition()).isNull();
       }
@@ -262,20 +261,20 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void messageStartEvent_hasCorrelationProperties() {
       // given
-      var type =
+      final var type =
           new ConnectorElementType(
               Set.of(BpmnType.START_EVENT), BpmnType.MESSAGE_START_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL, null, null, null, Set.of(type), Map.of());
 
       // when
-      var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
+      final var templates = generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config);
 
       // then
       assertThat(templates).hasSize(1);
-      var template = templates.getFirst();
-      var correlationRequiredProperty = getPropertyById("correlationRequired", template);
+      final var template = templates.getFirst();
+      final var correlationRequiredProperty = getPropertyById("correlationRequired", template);
       assertThat(correlationRequiredProperty).isNotNull();
       assertThat(correlationRequiredProperty.getType()).isEqualTo("Dropdown");
       assertThat(((DropdownProperty) correlationRequiredProperty).getChoices())
@@ -283,31 +282,31 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
               new DropdownChoice("Correlation not required", "notRequired"),
               new DropdownChoice("Correlation required", "required"));
 
-      var correlationKeyProcessProperty = getPropertyById("correlationKeyProcess", template);
+      final var correlationKeyProcessProperty = getPropertyById("correlationKeyProcess", template);
       assertThat(correlationKeyProcessProperty).isNotNull();
       assertThat(correlationKeyProcessProperty.getType()).isEqualTo("String");
       assertThat(correlationKeyProcessProperty.getBinding().type())
-          .isEqualTo("bpmn:Message#zeebe:subscription#property");
-      assertThat(((ZeebeSubscriptionProperty) correlationKeyProcessProperty.getBinding()).name())
+          .isEqualTo("bpmn:Message#kunpeng:subscription#property");
+      assertThat(((KunpengSubscriptionProperty) correlationKeyProcessProperty.getBinding()).name())
           .isEqualTo("correlationKey");
       assertThat(correlationKeyProcessProperty.getCondition())
           .isEqualTo(new Equals("correlationRequired", "required"));
 
-      var correlationKeyPayloadProperty = getPropertyById("correlationKeyPayload", template);
+      final var correlationKeyPayloadProperty = getPropertyById("correlationKeyPayload", template);
       assertThat(correlationKeyPayloadProperty).isNotNull();
       assertThat(correlationKeyPayloadProperty.getType()).isEqualTo("String");
-      assertThat(correlationKeyPayloadProperty.getBinding().type()).isEqualTo("zeebe:property");
-      assertThat(((ZeebeProperty) correlationKeyPayloadProperty.getBinding()).name())
+      assertThat(correlationKeyPayloadProperty.getBinding().type()).isEqualTo("kunpeng:property");
+      assertThat(((KunpengProperty) correlationKeyPayloadProperty.getBinding()).name())
           .isEqualTo("correlationKeyExpression");
       assertThat(correlationKeyPayloadProperty.getCondition()).isNotNull();
       assertThat(correlationKeyPayloadProperty.getCondition())
           .isEqualTo(new Equals("correlationRequired", "required"));
 
-      var messageIdExpressionProperty = getPropertyById("messageIdExpression", template);
+      final var messageIdExpressionProperty = getPropertyById("messageIdExpression", template);
       assertThat(messageIdExpressionProperty).isNotNull();
       assertThat(messageIdExpressionProperty.getType()).isEqualTo("String");
-      assertThat(messageIdExpressionProperty.getBinding().type()).isEqualTo("zeebe:property");
-      assertThat(((ZeebeProperty) messageIdExpressionProperty.getBinding()).name())
+      assertThat(messageIdExpressionProperty.getBinding().type()).isEqualTo("kunpeng:property");
+      assertThat(((KunpengProperty) messageIdExpressionProperty.getBinding()).name())
           .isEqualTo("messageIdExpression");
     }
   }
@@ -315,23 +314,23 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
   @Test
   void stringProperty_hasCorrectDefaults() {
     // given
-    var type =
+    final var type =
         new ConnectorElementType(
             Set.of(BpmnType.START_EVENT), BpmnType.MESSAGE_START_EVENT, null, null);
-    var config =
+    final var config =
         new GeneratorConfiguration(ConnectorMode.NORMAL, null, null, null, Set.of(type), Map.of());
 
     // when
-    var template =
+    final var template =
         generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config).getFirst();
 
-    var property = getPropertyByLabel("Prop 1", template);
+    final var property = getPropertyByLabel("Prop 1", template);
 
     assertThat(property).isInstanceOf(StringProperty.class);
     assertThat(property.getType()).isEqualTo("String");
     assertThat(property.isOptional()).isFalse();
     assertThat(property.getFeel()).isEqualTo(null);
-    assertThat(property.getBinding()).isEqualTo(new PropertyBinding.ZeebeProperty("prop1"));
+    assertThat(property.getBinding()).isEqualTo(new KunpengProperty("prop1"));
     assertThat(property.getConstraints()).isNull();
   }
 
@@ -341,15 +340,15 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void deduplicationFeatureFlagNotSet_shouldNotAddDeduplicationProperties() {
       // given
-      var type =
+      final var type =
           new ConnectorElementType(
               Set.of(BpmnType.START_EVENT), BpmnType.MESSAGE_START_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL, null, null, null, Set.of(type), Map.of());
 
       // when
-      var template =
+      final var template =
           generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config).getFirst();
 
       // then
@@ -359,10 +358,10 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void deduplicationFeatureFlagTrue_shouldAddDeduplicationProperties() {
       // given
-      var type =
+      final var type =
           new ConnectorElementType(
               Set.of(BpmnType.START_EVENT), BpmnType.MESSAGE_START_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL,
               null,
@@ -372,7 +371,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
               Map.of(GenerationFeature.INBOUND_DEDUPLICATION, true));
 
       // when
-      var template =
+      final var template =
           generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config).getFirst();
 
       // then
@@ -382,10 +381,10 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     @Test
     void deduplicationFeatureFlagFalse_shouldNotAddDeduplicationProperties() {
       // given
-      var type =
+      final var type =
           new ConnectorElementType(
               Set.of(BpmnType.START_EVENT), BpmnType.MESSAGE_START_EVENT, null, null);
-      var config =
+      final var config =
           new GeneratorConfiguration(
               ConnectorMode.NORMAL,
               null,
@@ -395,46 +394,46 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
               Map.of(GenerationFeature.INBOUND_DEDUPLICATION, false));
 
       // when
-      var template =
+      final var template =
           generator.generate(MyConnectorExecutable.MinimallyAnnotated.class, config).getFirst();
 
       // then
       assertThrows(Exception.class, () -> assertDeduplicationProperties(template));
     }
 
-    private void assertDeduplicationProperties(ElementTemplate template) {
-      var manualModeFlagProperty = getPropertyById("deduplicationModeManualFlag", template);
+    private void assertDeduplicationProperties(final ElementTemplate template) {
+      final var manualModeFlagProperty = getPropertyById("deduplicationModeManualFlag", template);
       assertThat(manualModeFlagProperty).isNotNull();
       assertThat(manualModeFlagProperty.getType()).isEqualTo("Boolean");
-      assertThat(manualModeFlagProperty.getBinding().type()).isEqualTo("zeebe:property");
-      assertThat(((ZeebeProperty) manualModeFlagProperty.getBinding()).name())
+      assertThat(manualModeFlagProperty.getBinding().type()).isEqualTo("kunpeng:property");
+      assertThat(((KunpengProperty) manualModeFlagProperty.getBinding()).name())
           .isEqualTo("deduplicationModeManualFlag");
       assertThat(manualModeFlagProperty.getValue()).isEqualTo(Boolean.FALSE);
 
-      var manualModeProperty = getPropertyById("deduplicationModeManual", template);
+      final var manualModeProperty = getPropertyById("deduplicationModeManual", template);
       assertThat(manualModeProperty).isNotNull();
       assertThat(manualModeProperty.getType()).isEqualTo("Hidden");
-      assertThat(manualModeProperty.getBinding().type()).isEqualTo("zeebe:property");
-      assertThat(((ZeebeProperty) manualModeProperty.getBinding()).name())
+      assertThat(manualModeProperty.getBinding().type()).isEqualTo("kunpeng:property");
+      assertThat(((KunpengProperty) manualModeProperty.getBinding()).name())
           .isEqualTo("deduplicationMode");
       assertThat(manualModeProperty.getValue()).isEqualTo("MANUAL");
       assertThat(manualModeProperty.getCondition())
           .isEqualTo(new IsActive("deduplicationId", true));
 
-      var autoModeProperty = getPropertyById("deduplicationModeAuto", template);
+      final var autoModeProperty = getPropertyById("deduplicationModeAuto", template);
       assertThat(autoModeProperty).isNotNull();
       assertThat(autoModeProperty.getType()).isEqualTo("Hidden");
-      assertThat(autoModeProperty.getBinding().type()).isEqualTo("zeebe:property");
-      assertThat(((ZeebeProperty) autoModeProperty.getBinding()).name())
+      assertThat(autoModeProperty.getBinding().type()).isEqualTo("kunpeng:property");
+      assertThat(((KunpengProperty) autoModeProperty.getBinding()).name())
           .isEqualTo("deduplicationMode");
       assertThat(autoModeProperty.getValue()).isEqualTo("AUTO");
       assertThat(autoModeProperty.getCondition()).isEqualTo(new IsActive("deduplicationId", false));
 
-      var deduplicationKeyProperty = getPropertyById("deduplicationId", template);
+      final var deduplicationKeyProperty = getPropertyById("deduplicationId", template);
       assertThat(deduplicationKeyProperty).isNotNull();
       assertThat(deduplicationKeyProperty.getType()).isEqualTo("String");
-      assertThat(deduplicationKeyProperty.getBinding().type()).isEqualTo("zeebe:property");
-      assertThat(((ZeebeProperty) deduplicationKeyProperty.getBinding()).name())
+      assertThat(deduplicationKeyProperty.getBinding().type()).isEqualTo("kunpeng:property");
+      assertThat(((KunpengProperty) deduplicationKeyProperty.getBinding()).name())
           .isEqualTo("deduplicationId");
       assertThat(deduplicationKeyProperty.getCondition())
           .isEqualTo(new Equals("deduplicationModeManualFlag", true));
@@ -443,7 +442,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
 
   @Test
   void supportsExtensionProperties() {
-    var template =
+    final var template =
         generator
             .generate(MyConnectorExecutable.MinimallyAnnotatedWithExtensionProperties.class)
             .getFirst();
@@ -451,19 +450,19 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     assertThat(template.properties())
         .filteredOn(
             p ->
-                p.getBinding().type().equals("zeebe:property")
-                    && ((ZeebeProperty) p.getBinding()).name().startsWith("myExtensionProperty"))
+                p.getBinding().type().equals("kunpeng:property")
+                    && ((KunpengProperty) p.getBinding()).name().startsWith("myExtensionProperty"))
         .hasSize(2)
         .satisfiesExactlyInAnyOrder(
             p -> {
               assertThat(p).isInstanceOf(HiddenProperty.class);
-              assertThat(p.getBinding()).isEqualTo(new ZeebeProperty("myExtensionProperty1"));
+              assertThat(p.getBinding()).isEqualTo(new KunpengProperty("myExtensionProperty1"));
               assertThat(p.getValue()).isEqualTo("value1");
               assertThat(p.getCondition()).isNull();
             },
             p -> {
               assertThat(p).isInstanceOf(HiddenProperty.class);
-              assertThat(p.getBinding()).isEqualTo(new ZeebeProperty("myExtensionProperty2"));
+              assertThat(p.getBinding()).isEqualTo(new KunpengProperty("myExtensionProperty2"));
               assertThat(p.getValue()).isEqualTo("value2");
               assertThat(p.getCondition())
                   .isEqualTo(new PropertyCondition.Equals("prop1", "value1"));

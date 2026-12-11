@@ -57,7 +57,7 @@ public class ElementTemplateBuilderTest {
                     StringProperty.builder()
                         .id("propA1")
                         .group("groupA")
-                        .binding(new PropertyBinding.ZeebeTaskHeader("propA1"))
+                        .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
                         .value("a1"))
                 .build())
         .steps(List.of(new LeafStep("Step", "Step description", List.of("keyword"), "presetId")))
@@ -80,14 +80,14 @@ public class ElementTemplateBuilderTest {
 
   @Test
   void fromRoundTripsEveryField() {
-    var original = templateWithEveryFieldPopulated();
+    final var original = templateWithEveryFieldPopulated();
 
-    var rebuilt = ElementTemplateBuilder.from(original).build();
+    final var rebuilt = ElementTemplateBuilder.from(original).build();
 
     assertThat(rebuilt).isEqualTo(original);
   }
 
-  private ElementTemplate templateWithElementType(BpmnType elementType) {
+  private ElementTemplate templateWithElementType(final BpmnType elementType) {
     return ElementTemplate.builderForOutbound()
         .id("io.camunda.connector.Template.v1")
         .type("io.camunda:template:1")
@@ -103,8 +103,8 @@ public class ElementTemplateBuilderTest {
    * null}, mirroring what Jackson produces when deserializing a template from JSON: {@link
    * ElementTypeWrapper#originalType()} is {@code @JsonIgnore}d and therefore never populated.
    */
-  private ElementTemplate withoutOriginalType(ElementTemplate template) {
-    var wrapper = template.elementType();
+  private ElementTemplate withoutOriginalType(final ElementTemplate template) {
+    final var wrapper = template.elementType();
     return new ElementTemplate(
         template.id(),
         template.name(),
@@ -126,18 +126,18 @@ public class ElementTemplateBuilderTest {
 
   @Test
   void fromPreservesElementTypeWhenOriginalTypeAvailable() {
-    var base = templateWithElementType(MESSAGE_START_EVENT);
+    final var base = templateWithElementType(MESSAGE_START_EVENT);
 
-    var rebuilt = ElementTemplateBuilder.from(base).build();
+    final var rebuilt = ElementTemplateBuilder.from(base).build();
 
     assertThat(rebuilt.elementType().originalType()).isEqualTo(MESSAGE_START_EVENT);
   }
 
   @Test
   void fromReconstructsElementTypeWhenOriginalTypeIsMissing() {
-    var deserializedLike = withoutOriginalType(templateWithElementType(MESSAGE_START_EVENT));
+    final var deserializedLike = withoutOriginalType(templateWithElementType(MESSAGE_START_EVENT));
 
-    var rebuilt = ElementTemplateBuilder.from(deserializedLike).build();
+    final var rebuilt = ElementTemplateBuilder.from(deserializedLike).build();
 
     assertThat(rebuilt.elementType().originalType()).isEqualTo(MESSAGE_START_EVENT);
   }
@@ -147,9 +147,9 @@ public class ElementTemplateBuilderTest {
     // RECEIVE_TASK.isMessage() is true, but a receive task has no eventDefinition of its own --
     // resolveType() must not equate "isMessage()" with "has an eventDefinition" or this type can
     // never be reconstructed once originalType is stripped (e.g. after deserializing from JSON).
-    var deserializedLike = withoutOriginalType(templateWithElementType(RECEIVE_TASK));
+    final var deserializedLike = withoutOriginalType(templateWithElementType(RECEIVE_TASK));
 
-    var rebuilt = ElementTemplateBuilder.from(deserializedLike).build();
+    final var rebuilt = ElementTemplateBuilder.from(deserializedLike).build();
 
     assertThat(rebuilt.elementType().originalType()).isEqualTo(RECEIVE_TASK);
   }
@@ -159,11 +159,11 @@ public class ElementTemplateBuilderTest {
     // START_EVENT and MESSAGE_START_EVENT both serialize to value "bpmn:StartEvent"; only
     // eventDefinition tells them apart, and that must still resolve correctly when originalType
     // is missing.
-    var startEvent = withoutOriginalType(templateWithElementType(START_EVENT));
-    var messageStartEvent = withoutOriginalType(templateWithElementType(MESSAGE_START_EVENT));
+    final var startEvent = withoutOriginalType(templateWithElementType(START_EVENT));
+    final var messageStartEvent = withoutOriginalType(templateWithElementType(MESSAGE_START_EVENT));
 
-    var rebuiltStartEvent = ElementTemplateBuilder.from(startEvent).build();
-    var rebuiltMessageStartEvent = ElementTemplateBuilder.from(messageStartEvent).build();
+    final var rebuiltStartEvent = ElementTemplateBuilder.from(startEvent).build();
+    final var rebuiltMessageStartEvent = ElementTemplateBuilder.from(messageStartEvent).build();
 
     assertThat(rebuiltStartEvent.elementType().originalType()).isEqualTo(START_EVENT);
     assertThat(rebuiltMessageStartEvent.elementType().originalType())
@@ -175,8 +175,8 @@ public class ElementTemplateBuilderTest {
     // A wrapper carrying an eventDefinition this generator never produces (e.g. a hand-authored
     // bpmn:TimerEventDefinition on a start event) must not be silently reinterpreted as
     // MESSAGE_START_EVENT just because *some* eventDefinition is present.
-    var base = withoutOriginalType(templateWithElementType(START_EVENT));
-    var unresolvableWrapper =
+    final var base = withoutOriginalType(templateWithElementType(START_EVENT));
+    final var unresolvableWrapper =
         new ElementTypeWrapper(base.elementType().value(), "bpmn:TimerEventDefinition", null);
 
     assertThat(unresolvableWrapper.resolveType()).isNull();
@@ -186,15 +186,15 @@ public class ElementTemplateBuilderTest {
   void replacePropertyRejectsReplacementWithNullId() {
     // A non-configurable type's Hidden property has no id (see #type(String, boolean)), so two
     // of them landing in the same builder would otherwise be indistinguishable by id.
-    var builder =
+    final var builder =
         ElementTemplate.builderForOutbound()
             .id("io.camunda.connector.Template.v1")
             .type("io.camunda:template:1")
             .name("Template: Some Function")
             .version(1);
 
-    var replacementWithoutId =
-        HiddenProperty.builder().binding(new PropertyBinding.ZeebeTaskHeader("someHeader")).build();
+    final var replacementWithoutId =
+        HiddenProperty.builder().binding(new PropertyBinding.KunpengTaskHeader("someHeader")).build();
 
     assertThatThrownBy(() -> builder.replaceProperty(replacementWithoutId))
         .isInstanceOf(IllegalArgumentException.class)
@@ -217,12 +217,12 @@ public class ElementTemplateBuilderTest {
                     StringProperty.builder()
                         .id("propA1")
                         .group("groupA")
-                        .binding(new PropertyBinding.ZeebeTaskHeader("propA1"))
+                        .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
                         .value("a1"),
                     StringProperty.builder()
                         .id("propA2")
                         .group("groupA")
-                        .binding(new PropertyBinding.ZeebeTaskHeader("propA2"))
+                        .binding(new PropertyBinding.KunpengTaskHeader("propA2"))
                         .value("a2"))
                 .build(),
             PropertyGroup.builder()
@@ -232,7 +232,7 @@ public class ElementTemplateBuilderTest {
                     StringProperty.builder()
                         .id("propB1")
                         .group("groupB")
-                        .binding(new PropertyBinding.ZeebeTaskHeader("propB1"))
+                        .binding(new PropertyBinding.KunpengTaskHeader("propB1"))
                         .value("b1"))
                 .build())
         .build();
@@ -244,15 +244,15 @@ public class ElementTemplateBuilderTest {
    * ElementTemplateBuilder#type(String, boolean)}) ahead of the named ones under test -- strip it
    * so assertions can focus on {@code propA1}/{@code propA2}/{@code propB1} ordering.
    */
-  private List<String> namedPropertyIds(ElementTemplate template) {
+  private List<String> namedPropertyIds(final ElementTemplate template) {
     return template.properties().stream().map(p -> p.id).filter(Objects::nonNull).toList();
   }
 
   @Test
   void removePropertiesRemovesMatchingPropertiesAndLeavesOthersIntact() {
-    var base = baseWithGroupsAndProperties();
+    final var base = baseWithGroupsAndProperties();
 
-    var rebuilt =
+    final var rebuilt =
         ElementTemplateBuilder.from(base).removeProperties(p -> "propA1".equals(p.id)).build();
 
     assertThat(namedPropertyIds(rebuilt)).containsExactly("propA2", "propB1");
@@ -260,9 +260,9 @@ public class ElementTemplateBuilderTest {
 
   @Test
   void removePropertyGroupsRemovesMatchingGroupsAndLeavesOthersIntact() {
-    var base = baseWithGroupsAndProperties();
+    final var base = baseWithGroupsAndProperties();
 
-    var rebuilt =
+    final var rebuilt =
         ElementTemplateBuilder.from(base)
             .removePropertyGroups(g -> "groupA".equals(g.id()))
             .build();
@@ -275,17 +275,17 @@ public class ElementTemplateBuilderTest {
 
   @Test
   void replacePropertyReplacesMatchingPropertyInPlace() {
-    var base = baseWithGroupsAndProperties();
+    final var base = baseWithGroupsAndProperties();
 
-    var replacement =
+    final var replacement =
         StringProperty.builder()
             .id("propA2")
             .group("groupA")
-            .binding(new PropertyBinding.ZeebeTaskHeader("propA2"))
+            .binding(new PropertyBinding.KunpengTaskHeader("propA2"))
             .value("replaced")
             .build();
 
-    var rebuilt = ElementTemplateBuilder.from(base).replaceProperty(replacement).build();
+    final var rebuilt = ElementTemplateBuilder.from(base).replaceProperty(replacement).build();
 
     assertThat(namedPropertyIds(rebuilt)).containsExactly("propA1", "propA2", "propB1");
     assertThat(rebuilt.properties().get(2)).isSameAs(replacement);
@@ -296,17 +296,17 @@ public class ElementTemplateBuilderTest {
     // The javadoc on replaceProperty guarantees position is preserved because a later property's
     // condition may reference an earlier one by id -- appending instead of replacing in place
     // would silently break that ordering guarantee.
-    var base = baseWithGroupsAndProperties();
+    final var base = baseWithGroupsAndProperties();
 
-    var replacement =
+    final var replacement =
         StringProperty.builder()
             .id("propA1")
             .group("groupA")
-            .binding(new PropertyBinding.ZeebeTaskHeader("propA1"))
+            .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
             .value("replaced")
             .build();
 
-    var rebuilt = ElementTemplateBuilder.from(base).replaceProperty(replacement).build();
+    final var rebuilt = ElementTemplateBuilder.from(base).replaceProperty(replacement).build();
 
     assertThat(namedPropertyIds(rebuilt)).containsExactly("propA1", "propA2", "propB1");
     assertThat(rebuilt.properties().get(1)).isSameAs(replacement);
@@ -314,9 +314,9 @@ public class ElementTemplateBuilderTest {
 
   @Test
   void reorderPropertiesByGroupMovesWholeGroupBeforeAnotherPreservingIntraGroupOrder() {
-    var base = baseWithGroupsAndProperties();
+    final var base = baseWithGroupsAndProperties();
 
-    var rebuilt =
+    final var rebuilt =
         ElementTemplateBuilder.from(base)
             .reorderPropertiesByGroup(List.of("groupB", "groupA"))
             .build();
@@ -329,7 +329,7 @@ public class ElementTemplateBuilderTest {
     // Three groups declared in order A, B, C; only C is named in groupOrder. A and B must both
     // land after C, but stay in their original A-before-B relative order -- not merely "somewhere
     // at the end" in arbitrary order.
-    var base =
+    final var base =
         ElementTemplate.builderForOutbound()
             .id("io.camunda.connector.Template.v1")
             .type("io.camunda:template:1")
@@ -345,7 +345,7 @@ public class ElementTemplateBuilderTest {
                         StringProperty.builder()
                             .id("propA1")
                             .group("groupA")
-                            .binding(new PropertyBinding.ZeebeTaskHeader("propA1"))
+                            .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
                             .value("a1"))
                     .build(),
                 PropertyGroup.builder()
@@ -355,7 +355,7 @@ public class ElementTemplateBuilderTest {
                         StringProperty.builder()
                             .id("propB1")
                             .group("groupB")
-                            .binding(new PropertyBinding.ZeebeTaskHeader("propB1"))
+                            .binding(new PropertyBinding.KunpengTaskHeader("propB1"))
                             .value("b1"))
                     .build(),
                 PropertyGroup.builder()
@@ -365,12 +365,12 @@ public class ElementTemplateBuilderTest {
                         StringProperty.builder()
                             .id("propC1")
                             .group("groupC")
-                            .binding(new PropertyBinding.ZeebeTaskHeader("propC1"))
+                            .binding(new PropertyBinding.KunpengTaskHeader("propC1"))
                             .value("c1"))
                     .build())
             .build();
 
-    var rebuilt =
+    final var rebuilt =
         ElementTemplateBuilder.from(base).reorderPropertiesByGroup(List.of("groupC")).build();
 
     assertThat(namedPropertyIds(rebuilt)).containsExactly("propC1", "propA1", "propB1");
@@ -378,17 +378,17 @@ public class ElementTemplateBuilderTest {
 
   @Test
   void reorderPropertiesByGroupComposesWithReplaceProperty() {
-    var base = baseWithGroupsAndProperties();
+    final var base = baseWithGroupsAndProperties();
 
-    var replacement =
+    final var replacement =
         StringProperty.builder()
             .id("propA2")
             .group("groupA")
-            .binding(new PropertyBinding.ZeebeTaskHeader("propA2"))
+            .binding(new PropertyBinding.KunpengTaskHeader("propA2"))
             .value("replaced")
             .build();
 
-    var rebuilt =
+    final var rebuilt =
         ElementTemplateBuilder.from(base)
             .replaceProperty(replacement)
             .reorderPropertiesByGroup(List.of("groupB", "groupA"))

@@ -88,6 +88,28 @@ constrained by the upstream release cadence.
    first line instead — they are NOT camunda Services GmbH code; files with no header whatsoever
    received the full Apache 2.0 header.
 
+11. **Connector id/type contracts moved to the `com.anyilanxin.connector` namespace, and the inbound
+   element templates are now generator-driven**: all four connector-bounds modules declare their
+   element-template ids and runtime types under the `com.anyilanxin.connector` prefix (script
+   `com.anyilanxin.connector:script-connector`, rest `com.anyilanxin.connector:http-json-v2` /
+   `com.anyilanxin.connector:http-json:1`, email-watch `com.anyilanxin.connector:emailwatchserviceinbound:1`,
+   file-watch `com.anyilanxin.connector:watchserviceinbound:1`); the generated templates, the versioned
+   snapshots and the hybrid variant follow. The two inbound connectors gained full `@ElementTemplate`
+   annotations on their functions and `@TemplateProperty`-annotated record property classes wrapped for
+   the `inbound.*` binding convention, so their start/intermediate templates are produced by the same
+   `kunpeng.element-template` Gradle plugin (including the activation, correlation and output-mapping
+   groups the generator derives) instead of hand-written JSON files; runtime `bindProperties` now goes
+   through the wrapper records. The property-binding types emitted by the generator moved to the
+   `kunpeng:` namespace (`kunpeng:input`, `kunpeng:taskHeader`, `kunpeng:taskDefinition`,
+   `kunpeng:property`, `kunpeng:linkedResource`, and the message-subscription form
+   `bpmn:Message#kunpeng:subscription#property` — binding records renamed `ZeebeXxx` to
+   `KunpengXxx`), and the `$schema` reference of every generated template (current, hybrid and
+   versioned snapshots) now points at the `@kunpeng-io/element-templates-json-schema` package
+   (`https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json`); the
+   validator pins that package (default `2026.11.1`, env override renamed
+   `KUNPENG_TEMPLATE_SCHEMA_URL`) and its binding-form / version-consistency rules match the
+   `kunpeng:` binding types.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0. The license headers now carry the anyilanxin

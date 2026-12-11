@@ -29,7 +29,7 @@ Exit code is `0` if no findings, `1` otherwise.
 | Flag | Default | Description |
 |------|---------|-------------|
 | `-d`, `--directory` | `./connectors` | Root directory to scan for `element-templates/*.json` files. |
-| `--schema-url` | pinned unpkg.com URL | HTTP/HTTPS URL of the JSON schema. Falls back to `CAMUNDA_TEMPLATE_SCHEMA_URL` env var, then the pinned default. Only `http`/`https` URLs are supported. |
+| `--schema-url` | pinned unpkg.com URL | HTTP/HTTPS URL of the JSON schema. Falls back to `KUNPENG_TEMPLATE_SCHEMA_URL` env var, then the pinned default. Only `http`/`https` URLs are supported. |
 | `--skip-directory` | `target, node_modules, .git, .idea, .m2` | Directory names pruned during traversal (by exact name, not path). Repeatable or comma-separated. When specified, replaces the default set entirely. |
 | `--skip-connector` | `agentic-ai` | Connector directory names skipped entirely. Repeatable or comma-separated. When specified, replaces the default set entirely. |
 | `--no-color` | off | Disable ANSI color in the output. Color is also auto-disabled when no console is attached (e.g. when output is piped or captured by CI). |
@@ -38,7 +38,7 @@ Exit code is `0` if no findings, `1` otherwise.
 # override the schema URL
 ./.../element-template-validator --schema-url https://example.com/schema.json
 # or via env var:
-CAMUNDA_TEMPLATE_SCHEMA_URL=https://example.com/schema.json ./.../element-template-validator
+KUNPENG_TEMPLATE_SCHEMA_URL=https://example.com/schema.json ./.../element-template-validator
 
 # add a custom directory to skip (replaces the default set — include defaults if you still want them)
 ./.../element-template-validator --skip-directory target,node_modules,.git,.idea,.m2,my-dir
@@ -51,7 +51,7 @@ CAMUNDA_TEMPLATE_SCHEMA_URL=https://example.com/schema.json ./.../element-templa
 ```
 
 The schema URL defaults to a **pinned** version
-(`@camunda/zeebe-element-templates-json-schema@<version>`) so validator behavior is reproducible
+(`@kunpeng-io/element-templates-json-schema@<version>`) so validator behavior is reproducible
 across CI runs and local machines. Bump the constant in `SchemaRule.SCHEMA_VERSION` deliberately,
 in lockstep with the connectors-team upgrade.
 
@@ -84,7 +84,7 @@ diverge from the conventions enforced here.
 | `default-value-in-choices`    | For Dropdown properties with both a default `value` and a `choices` list, the default must be one of the choices.                                                                                             |
 | `unique-group-id`             | No two `groups[]` entries may share an `id`.                                                                                                                                                                  |
 | `unique-property-id`          | No two `properties[]` entries may share an `id` within the same template. Exception: duplicate-id properties whose visibility `condition`s are pairwise mutually exclusive (same gating `property`, disjoint `equals`/`oneOf` value sets) are tolerated — that's the established "switching" pattern (e.g. one Dropdown variant per parent operationGroup). Properties without a condition are always live, so any duplicate involving an unconditional property is still flagged. |
-| `task-definition-binding-form`| The legacy binding type `zeebe:taskDefinition:type` is not allowed; use the canonical form `{ "type": "zeebe:taskDefinition", "property": "type" }`. The schema accepts both spellings, but generator output and all current templates use the canonical form. |
+| `task-definition-binding-form`| The legacy binding type `kunpeng:taskDefinition:type` is not allowed; use the canonical form `{ "type": "kunpeng:taskDefinition", "property": "type" }`. The schema accepts both spellings, but generator output and all current templates use the canonical form. |
 | `empty-group`                 | Every declared `groups[].id` must be referenced by at least one property.                                                                                                                                     |
 
 ### Operations-metadata rules
@@ -113,7 +113,7 @@ place.
 |----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `hybrid-parity`                  | For every `hybrid/<base>-hybrid.json`, the non-hybrid sibling must exist and declare the same `properties[].id` and `groups[].id`. Known-intentional differences (`taskDefinitionType`, `connectorType` on the hybrid side; `deduplication*`, `consumeUnmatchedEvents`, `messageTtl` on the non-hybrid side) are allowlisted. Additionally, `steps` and `presets` must be deep-equal between hybrid and non-hybrid (skipped for connectors on the ops-metadata ignore list). |
 | `versioned-template-consistency` | For each `versioned/<base>-<N>.json`, the file's `version` field must equal `N`. Files whose filename suffix starts with `0` (e.g. `-0`, `-01`, `-02`) are pre-versioning snapshots — a missing `version` field is tolerated, but a present one must still match. |
-| `element-template-version-consistency` | When a template declares a property bound to the `elementTemplateVersion` task header (`binding.key == "elementTemplateVersion"`, `binding.type == "zeebe:taskHeader"`), that property's `value` must equal the template's top-level `version` (as a string). Only fires when the bound property is present; runs on `versioned/` snapshots too, where the value must match the snapshot's own `version`. |
+| `element-template-version-consistency` | When a template declares a property bound to the `elementTemplateVersion` task header (`binding.key == "elementTemplateVersion"`, `binding.type == "kunpeng:taskHeader"`), that property's `value` must equal the template's top-level `version` (as a string). Only fires when the bound property is present; runs on `versioned/` snapshots too, where the value must match the snapshot's own `version`. |
 | `current-version-bump`           | For each non-versioned template, the `version` field must be exactly one higher than the highest-versioned snapshot under the same `element-templates/` subtree that shares the same `id`. If no snapshot shares the id (e.g. an intentional `.vN` → `.v(N+1)` rename starts a new lineage), the rule is silent. |
 | `unique-id-version`              | No two templates (current or versioned) may share both the same `id` and the same `version`. The Modeler dedupes by id+version on import, so duplicates collide silently. Catches snapshots that weren't promoted to a new version and content changes that forgot to bump the version. |
 

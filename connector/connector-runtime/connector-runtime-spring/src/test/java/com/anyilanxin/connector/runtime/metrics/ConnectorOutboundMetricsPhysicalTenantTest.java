@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  */
 class ConnectorOutboundMetricsPhysicalTenantTest {
 
-  private static final String TYPE = "io.camunda:http-json:1";
+  private static final String TYPE = "com.anyilanxin.connector:http-json:1";
 
   private static ActivatedJob job() {
     var job = mock(ActivatedJob.class);

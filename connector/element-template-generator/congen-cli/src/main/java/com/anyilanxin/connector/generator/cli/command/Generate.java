@@ -43,7 +43,7 @@ public class Generate implements Callable<Integer> {
               Dialects.getDraft7(), builder -> builder.schemaLoader(Builder::fetchRemoteResources))
           .getSchema(
               SchemaLocation.of(
-                  "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json"));
+                  "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json"));
 
   private static final ObjectMapper mapper =
       JsonMapper.builder().addModule(new ElementTemplateModule()).build();

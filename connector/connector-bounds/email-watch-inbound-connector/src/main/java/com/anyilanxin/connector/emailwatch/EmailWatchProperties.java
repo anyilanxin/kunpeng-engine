@@ -16,94 +16,52 @@
  */
 package com.anyilanxin.connector.emailwatch;
 
+import com.anyilanxin.connector.generator.java.annotation.FeelMode;
+import com.anyilanxin.connector.generator.java.annotation.TemplateProperty;
+import jakarta.validation.constraints.NotBlank;
+
 /** Configuration properties for inbound Connector */
-public class EmailWatchProperties {
+public record EmailWatchProperties(
+    @TemplateProperty(id = "username", label = "Username", group = "auth", feel = FeelMode.optional)
+        @NotBlank String username,
+    @TemplateProperty(id = "password", label = "Password", group = "auth", feel = FeelMode.optional)
+        @NotBlank String password,
+    @TemplateProperty(
+            id = "url",
+            label = "IMAP protocol host URL",
+            description = "URL to IMAP protocol email server",
+            group = "config",
+            feel = FeelMode.optional)
+        @NotBlank String url,
+    @TemplateProperty(
+            id = "port",
+            label = "Port",
+            description = "Port used by IMAP protocol email server",
+            group = "config",
+            feel = FeelMode.optional)
+        @NotBlank String port,
+    @TemplateProperty(
+            id = "timeout",
+            label = "Connection timeout",
+            description = "Connection timeout in milliseconds",
+            group = "config",
+            feel = FeelMode.optional)
+        @NotBlank String timeout,
+    @TemplateProperty(
+            id = "folder",
+            label = "Folder",
+            description = "Folder to monitor, typically INBOX",
+            group = "config",
+            feel = FeelMode.optional)
+        @NotBlank String folder,
+    @TemplateProperty(
+            id = "pollingInterval",
+            label = "Polling interval",
+            description = "Long polling interval, in seconds",
+            group = "config",
+            feel = FeelMode.optional)
+        @NotBlank String pollingInterval) {
 
-  private String username;
-  private String password;
-  private String url;
-  private String port;
-  private String timeout;
-  private String folder;
-  private String pollingInterval;
-
-  public String getUsername() {
-    return username;
-  }
-
-  public String getPassword() {
-    return password;
-  }
-
-  public String getUrl() {
-    return url;
-  }
-
-  public String getPort() {
-    return port;
-  }
-
-  public String getTimeout() {
-    return timeout;
-  }
-
-  public String getFolder() {
-    return folder;
-  }
-
-  public String getPollingInterval() {
-    return pollingInterval;
-  }
-
-  public void setUsername(String username) {
-    this.username = username;
-  }
-
-  public void setPassword(String password) {
-    this.password = password;
-  }
-
-  public void setUrl(String url) {
-    this.url = url;
-  }
-
-  public void setPort(String port) {
-    this.port = port;
-  }
-
-  public void setTimeout(String timeout) {
-    this.timeout = timeout;
-  }
-
-  public void setFolder(String folder) {
-    this.folder = folder;
-  }
-
-  public void setPollingInterval(String pollingInterval) {
-    this.pollingInterval = pollingInterval;
-  }
-
-  @Override
-  public String toString() {
-    return "EmailWatchProperties{"
-        + "username='"
-        + username
-        + '\''
-        + "url='"
-        + url
-        + '\''
-        + "port='"
-        + port
-        + '\''
-        + "timeout='"
-        + timeout
-        + '\''
-        + "folder='"
-        + folder
-        + '\''
-        + "polling interval='"
-        + pollingInterval
-        + '\''
-        + '}';
-  }
+  /** Binds the {@code inbound.*} element properties to {@link EmailWatchProperties}. */
+  public record EmailWatchPropertiesWrapper(EmailWatchProperties inbound) {}
 }

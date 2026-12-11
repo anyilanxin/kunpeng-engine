@@ -42,6 +42,10 @@
    贡献者文件第一行写 `Copyright camunda-community-hub contributors`（并非 camunda services GmbH
    的代码）；原本无头的文件补完整 Apache 2.0 头。
 
+6. element-template id 与连接器 type 迁移到 `com.anyilanxin.connector` 命名空间：
+   `SCRIPT_CONNECTOR_ID` 现为 `com.anyilanxin.connector:script-connector`（type
+   `com.anyilanxin.connector:script-connector:1`），生成模板与 `fileNames` 映射同步。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。

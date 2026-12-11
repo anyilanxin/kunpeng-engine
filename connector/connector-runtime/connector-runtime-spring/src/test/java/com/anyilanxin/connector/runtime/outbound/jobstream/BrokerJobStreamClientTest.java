@@ -45,7 +45,7 @@ import org.junit.jupiter.api.Test;
 class BrokerJobStreamClientTest {
 
   private static final String JOB_STREAMS_PATH = "/actuator/jobstreams";
-  private static final String JOB_TYPE = "io.camunda:http-json:1";
+  private static final String JOB_TYPE = "com.anyilanxin.connector:http-json:1";
   private static final String STREAM_ID = "stream-abc-123";
 
   // ---------------------------------------------------------------------------
@@ -62,7 +62,7 @@ class BrokerJobStreamClientTest {
                     """
                     {
                       "remote": [
-                        {"jobType": "io.camunda:http-json:1", "consumers": [{"id": "stream-abc-123"}]}
+                        {"jobType": "com.anyilanxin.connector:http-json:1", "consumers": [{"id": "stream-abc-123"}]}
                       ],
                       "client": []
                     }
@@ -90,7 +90,7 @@ class BrokerJobStreamClientTest {
                     """
                     {
                       "remote": [
-                        {"jobType": "io.camunda:http-json:1", "consumers": [{"id": "stream-abc-123"}]}
+                        {"jobType": "com.anyilanxin.connector:http-json:1", "consumers": [{"id": "stream-abc-123"}]}
                       ],
                       "client": []
                     }
@@ -153,7 +153,7 @@ class BrokerJobStreamClientTest {
                     """
                     {
                       "remote": [
-                        {"jobType": "io.camunda:http-json:1", "consumers": [{"id": "stream-abc-123"}]}
+                        {"jobType": "com.anyilanxin.connector:http-json:1", "consumers": [{"id": "stream-abc-123"}]}
                       ],
                       "client": []
                     }

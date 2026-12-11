@@ -22,7 +22,7 @@ import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorEl
 import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorMode;
 import com.anyilanxin.connector.generator.api.RestTemplateGenerator;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
 import com.anyilanxin.connector.generator.dsl.http.FactoryUtils;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication;
 import com.anyilanxin.connector.generator.dsl.http.HttpOperationBuilder;
@@ -60,7 +60,7 @@ public class PostmanCollectionOutboundTemplateGenerator
   }
 
   @Override
-  public PostmanCollectionsGenerationSource prepareInput(List<String> parameters) {
+  public PostmanCollectionsGenerationSource prepareInput(final List<String> parameters) {
     LOG.info("Supplied the following params: " + parameters);
     return new PostmanCollectionsGenerationSource(parameters);
   }
@@ -73,20 +73,20 @@ public class PostmanCollectionOutboundTemplateGenerator
   }
 
   @Override
-  public List<Operation> operations(PostmanCollectionsGenerationSource input) {
-    var operations = extractOperations(input);
+  public List<Operation> operations(final PostmanCollectionsGenerationSource input) {
+    final var operations = extractOperations(input);
     return FactoryUtils.transformOperationParseResults(operations);
   }
 
   @Override
-  public ScanResult scan(PostmanCollectionsGenerationSource input) {
-    var templates = generate(input, null);
+  public ScanResult scan(final PostmanCollectionsGenerationSource input) {
+    final var templates = generate(input, null);
     if (templates.isEmpty()) {
       throw new RuntimeException("Scan did not return any template");
     }
-    var firstTemplate = templates.getFirst();
+    final var firstTemplate = templates.getFirst();
 
-    var supportedOperations = extractSupportedOperations(input);
+    final var supportedOperations = extractSupportedOperations(input);
 
     return new ScanResult(
         firstTemplate.id(),
@@ -94,34 +94,35 @@ public class PostmanCollectionOutboundTemplateGenerator
         firstTemplate.version(),
         (String)
             firstTemplate.properties().stream()
-                .filter(p -> p.getBinding().equals(ZeebeTaskDefinition.TYPE))
+                .filter(p -> p.getBinding().equals(KunpengTaskDefinition.TYPE))
                 .findFirst()
                 .orElseThrow()
                 .getValue(),
         supportedOperations);
   }
 
-  private List<OperationParseResult> extractOperations(PostmanCollectionsGenerationSource source) {
+  private List<OperationParseResult> extractOperations(
+      final PostmanCollectionsGenerationSource source) {
     return PostmanOperationUtil.extractOperations(source.collection(), source.includeOperations());
   }
 
   @Override
   public List<ElementTemplate> generate(
-      PostmanCollectionsGenerationSource source, GeneratorConfiguration configuration) {
+      final PostmanCollectionsGenerationSource source, GeneratorConfiguration configuration) {
     if (configuration == null) {
       configuration = GeneratorConfiguration.DEFAULT;
     }
 
     LOG.info("Running with the following configuration: " + configuration);
 
-    var supportedOperations = extractSupportedOperations(source);
+    final var supportedOperations = extractSupportedOperations(source);
 
     return buildTemplates(source.collection(), supportedOperations, configuration);
   }
 
   private List<HttpOperationBuilder> extractSupportedOperations(
-      PostmanCollectionsGenerationSource source) {
-    var operations = extractOperations(source);
+      final PostmanCollectionsGenerationSource source) {
+    final var operations = extractOperations(source);
     if (operations.isEmpty()) {
       throw new IllegalArgumentException("No operations found in the Postman Collection document");
     }
@@ -143,9 +144,9 @@ public class PostmanCollectionOutboundTemplateGenerator
   }
 
   private List<ElementTemplate> buildTemplates(
-      PostmanCollectionV210 postmanCollectionJson,
-      List<HttpOperationBuilder> operationBuilders,
-      GeneratorConfiguration configuration) {
+      final PostmanCollectionV210 postmanCollectionJson,
+      final List<HttpOperationBuilder> operationBuilders,
+      final GeneratorConfiguration configuration) {
 
     var elementTypes = configuration.elementTypes();
     if (elementTypes == null) {
@@ -163,9 +164,9 @@ public class PostmanCollectionOutboundTemplateGenerator
       elementTypes = Set.of(DEFAULT_ELEMENT_TYPE);
     }
 
-    List<ElementTemplate> templates = new ArrayList<>();
-    for (var elementType : elementTypes) {
-      var template =
+    final List<ElementTemplate> templates = new ArrayList<>();
+    for (final var elementType : elementTypes) {
+      final var template =
           buildTemplate(
               postmanCollectionJson,
               operationBuilders,
@@ -178,11 +179,11 @@ public class PostmanCollectionOutboundTemplateGenerator
   }
 
   private HttpOutboundElementTemplateBuilder buildTemplate(
-      PostmanCollectionV210 postmanCollectionJson,
-      List<HttpOperationBuilder> operationBuilders,
-      GeneratorConfiguration configuration,
-      List<HttpAuthentication> authentication) {
-    var info = postmanCollectionJson.info();
+      final PostmanCollectionV210 postmanCollectionJson,
+      final List<HttpOperationBuilder> operationBuilders,
+      final GeneratorConfiguration configuration,
+      final List<HttpAuthentication> authentication) {
+    final var info = postmanCollectionJson.info();
     return HttpOutboundElementTemplateBuilder.create(
             ConnectorMode.HYBRID.equals(configuration.connectorMode()))
         .id(
@@ -201,7 +202,7 @@ public class PostmanCollectionOutboundTemplateGenerator
         .servers(List.of(new HttpServerData(EMPTY_FEEL_STRING, "")));
   }
 
-  private String getIdFromApiTitle(PostmanCollectionV210.Info info) {
+  private String getIdFromApiTitle(final PostmanCollectionV210.Info info) {
     return info.name().trim().replace(" ", "-").toLowerCase();
   }
 }

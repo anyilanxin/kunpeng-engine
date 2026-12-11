@@ -1,4 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.anyilanxin.connector.runtime.OutboundConnectorsAutoConfiguration,\
-com.anyilanxin.connector.runtime.ConnectorsAutoConfiguration,\
-com.anyilanxin.connector.runtime.ConnectorsObservabilityAutoConfiguration

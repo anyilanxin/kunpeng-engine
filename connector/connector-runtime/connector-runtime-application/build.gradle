@@ -10,7 +10,7 @@ configure(jarInfo) {
 
 
 dependencies {
-    implementation project(':connector:connector-runtime:spring-boot-starter-camunda-connectors')
+    implementation project(':connector:connector-runtime:spring-boot-starter-connectors')
     implementation 'org.springframework:spring-context'
     implementation 'org.springframework.boot:spring-boot-autoconfigure'
     implementation 'org.springframework.boot:spring-boot'

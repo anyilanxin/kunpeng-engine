@@ -1,5 +1,5 @@
 {
-    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "$schema": "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json",
     "keywords": [
         "HTTP",
         "REST",
@@ -55,7 +55,7 @@
     "version": 13,
     "engines": {"camunda": "^8.9"},
     "name": "REST Outbound Connector",
-    "id": "io.camunda.connectors.HttpJson.v2",
+    "id": "com.anyilanxin.connector:http-json-v2",
     "category": {
         "name": "Connectors",
         "id": "connectors"
@@ -65,16 +65,16 @@
         {
             "binding": {
                 "property": "type",
-                "type": "zeebe:taskDefinition"
+                "type": "kunpeng:taskDefinition"
             },
             "type": "Hidden",
-            "value": "io.camunda:http-json:1"
+            "value": "com.anyilanxin.connector:http-json:1"
         },
         {
             "description": "Choose the authentication type. Select 'None' if no authentication is necessary",
             "binding": {
                 "name": "authentication.type",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "Type",
             "id": "authentication.type",
@@ -113,7 +113,7 @@
             "description": "Choose type: Send API key in header or as query parameter.",
             "binding": {
                 "name": "authentication.apiKeyLocation",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Api key location",
@@ -142,7 +142,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.name",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "API key name",
@@ -160,7 +160,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.value",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "API key value",
@@ -178,7 +178,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.username",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Username",
@@ -196,7 +196,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.password",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Password",
@@ -214,7 +214,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.token",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Bearer token",
@@ -233,7 +233,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.oauthTokenEndpoint",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "OAuth 2.0 token endpoint",
@@ -258,7 +258,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.clientId",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Client ID",
@@ -277,7 +277,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.clientSecret",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Client secret",
@@ -296,7 +296,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.audience",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": true,
             "label": "Audience",
@@ -313,7 +313,7 @@
             "description": "Send client ID and client secret as Basic Auth request in the header, or as client credentials in the request body",
             "binding": {
                 "name": "authentication.clientAuthentication",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Client authentication",
@@ -342,7 +342,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.scopes",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": true,
             "label": "Scopes",
@@ -353,7 +353,7 @@
         {
             "binding": {
                 "name": "method",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Method",
@@ -389,7 +389,7 @@
             "feel": "optional",
             "binding": {
                 "name": "url",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "URL",
@@ -409,7 +409,7 @@
             "feel": "required",
             "binding": {
                 "name": "headers",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": true,
             "label": "Headers",
@@ -422,7 +422,7 @@
             "feel": "required",
             "binding": {
                 "name": "queryParameters",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": true,
             "label": "Query parameters",
@@ -434,7 +434,7 @@
             "description": "Skip the default URL decoding and encoding behavior",
             "binding": {
                 "name": "skipEncoding",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": true,
             "label": "Skip URL encoding",
@@ -447,7 +447,7 @@
             "feel": "static",
             "binding": {
                 "name": "followRedirects",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Follow redirects",
@@ -461,7 +461,7 @@
             "feel": "static",
             "binding": {
                 "name": "connectionTimeoutInSeconds",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Connection timeout in seconds",
@@ -482,7 +482,7 @@
             "feel": "static",
             "binding": {
                 "name": "readTimeoutInSeconds",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Read timeout in seconds",
@@ -512,7 +512,7 @@
             "feel": "optional",
             "binding": {
                 "name": "body",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": true,
             "label": "Request body",
@@ -534,7 +534,7 @@
             "feel": "static",
             "binding": {
                 "name": "ignoreNullValues",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "optional": false,
             "label": "Ignore null values",
@@ -546,7 +546,7 @@
         {
             "description": "Version of the element template",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "elementTemplateVersion"
             },
             "label": "Version",
@@ -558,19 +558,19 @@
         {
             "description": "ID of the element template",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "elementTemplateId"
             },
             "label": "ID",
             "id": "id",
             "type": "Hidden",
-            "value": "io.camunda.connectors.HttpJson.v2",
+            "value": "com.anyilanxin.connector:http-json-v2",
             "group": "connector"
         },
         {
             "description": "Name of variable to store the response in. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-variable\" target=\"_blank\">documentation<\/a>.",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "resultVariable"
             },
             "label": "Result variable",
@@ -583,7 +583,7 @@
             "description": "Expression to map the response into process variables. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-expression\" target=\"_blank\">documentation<\/a>.",
             "feel": "required",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "resultExpression"
             },
             "label": "Result expression",
@@ -596,7 +596,7 @@
             "description": "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/\" target=\"_blank\">documentation<\/a>.",
             "feel": "required",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "errorExpression"
             },
             "label": "Error expression",
@@ -609,7 +609,7 @@
             "feel": "optional",
             "binding": {
                 "property": "retries",
-                "type": "zeebe:taskDefinition"
+                "type": "kunpeng:taskDefinition"
             },
             "label": "Retries",
             "id": "retryCount",
@@ -620,7 +620,7 @@
         {
             "description": "ISO-8601 duration to wait between retries",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "retryBackoff"
             },
             "label": "Retry backoff",
@@ -632,7 +632,7 @@
         {
             "description": "ISO-8601 duration after which Zeebe considers this job timed out if not yet completed. Leave empty to use the default timeout",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "jobTimeout"
             },
             "optional": true,

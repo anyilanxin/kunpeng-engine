@@ -60,6 +60,14 @@ files — without being constrained by the upstream release cadence.
    `Copyright camunda-community-hub contributors` first (not camunda Services GmbH code); headerless
    files received the full Apache 2.0 header.
 
+9. Inbound element templates are now generated from annotations instead of being hand-written:
+   `FileWatchInboundFunction` carries `@ElementTemplate` (start/intermediate element types with
+   `com.anyilanxin.connector:watch-service.*` template ids) and `FileWatchProperties` became a
+   `@TemplateProperty`-annotated record with a `FileWatchPropertiesWrapper` record for the
+   `inbound.*` binding convention (`bindProperties` goes through the wrapper). The connector type is
+   now `com.anyilanxin.connector:watchserviceinbound:1`. The generated templates additionally provide
+   the standard activation, correlation and output-mapping groups.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0.

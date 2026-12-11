@@ -17,8 +17,8 @@
 package com.anyilanxin.connector.generator.dsl;
 
 import com.anyilanxin.connector.generator.dsl.ElementTemplate.ElementTypeWrapper;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
 import com.anyilanxin.connector.generator.java.annotation.BpmnType;
 import com.anyilanxin.connector.generator.java.annotation.FeelMode;
 import java.util.ArrayList;
@@ -52,7 +52,7 @@ public class ElementTemplateBuilder {
   protected Set<String> appliesTo;
   protected BpmnType elementType;
 
-  private ElementTemplateBuilder(Mode mode) {
+  private ElementTemplateBuilder(final Mode mode) {
     this.mode = mode;
   }
 
@@ -73,11 +73,11 @@ public class ElementTemplateBuilder {
    * #replaceProperty(Property)} to adjust what was inherited, and {@link #properties(Property...)}
    * / {@link #propertyGroups(PropertyGroup...)} to layer on what's new.
    */
-  public static ElementTemplateBuilder from(ElementTemplate base) {
+  public static ElementTemplateBuilder from(final ElementTemplate base) {
     Objects.requireNonNull(base, "base must not be null");
-    boolean outbound =
-        base.properties().stream().anyMatch(p -> p.binding instanceof ZeebeTaskDefinition);
-    ElementTemplateBuilder builder =
+    final boolean outbound =
+        base.properties().stream().anyMatch(p -> p.binding instanceof KunpengTaskDefinition);
+    final ElementTemplateBuilder builder =
         new ElementTemplateBuilder(outbound ? Mode.OUTBOUND : Mode.INBOUND);
     builder.id = base.id();
     builder.name = base.name();
@@ -108,7 +108,7 @@ public class ElementTemplateBuilder {
    * Removes every property matching {@code predicate}. Use after {@link #from(ElementTemplate)} to
    * prune an inherited base template before layering on new properties.
    */
-  public ElementTemplateBuilder removeProperties(Predicate<Property> predicate) {
+  public ElementTemplateBuilder removeProperties(final Predicate<Property> predicate) {
     properties.removeIf(predicate);
     return this;
   }
@@ -117,7 +117,7 @@ public class ElementTemplateBuilder {
    * Removes every property group matching {@code predicate}. See {@link
    * #removeProperties(Predicate)}.
    */
-  public ElementTemplateBuilder removePropertyGroups(Predicate<PropertyGroup> predicate) {
+  public ElementTemplateBuilder removePropertyGroups(final Predicate<PropertyGroup> predicate) {
     groups.removeIf(predicate);
     return this;
   }
@@ -129,7 +129,7 @@ public class ElementTemplateBuilder {
    * mechanisms the derived connector doesn't support).
    */
   public ElementTemplateBuilder removeConfigurationTemplates(
-      Predicate<ConfigurationTemplate> predicate) {
+      final Predicate<ConfigurationTemplate> predicate) {
     configurationTemplates.removeIf(predicate);
     return this;
   }
@@ -145,7 +145,7 @@ public class ElementTemplateBuilder {
    * @throws IllegalArgumentException if {@code replacement.id} is {@code null} -- id-less
    *     properties (e.g. a non-configurable type's hidden property) can't be matched unambiguously
    */
-  public ElementTemplateBuilder replaceProperty(Property replacement) {
+  public ElementTemplateBuilder replaceProperty(final Property replacement) {
     Objects.requireNonNull(replacement, "replacement must not be null");
     if (replacement.id == null) {
       throw new IllegalArgumentException("replacement.id must not be null");
@@ -168,19 +168,19 @@ public class ElementTemplateBuilder {
   protected boolean isTypeAssigned() {
     return switch (mode) {
       case INBOUND ->
-          properties.stream().anyMatch(property -> property.binding.equals(ZeebeProperty.TYPE));
+          properties.stream().anyMatch(property -> property.binding.equals(KunpengProperty.TYPE));
       case OUTBOUND ->
           properties.stream()
-              .anyMatch(property -> property.binding.equals(ZeebeTaskDefinition.TYPE));
+              .anyMatch(property -> property.binding.equals(KunpengTaskDefinition.TYPE));
     };
   }
 
-  public ElementTemplateBuilder type(String type) {
+  public ElementTemplateBuilder type(final String type) {
     return type(type, false);
   }
 
-  public ElementTemplateBuilder type(String type, boolean configurable) {
-    Property property;
+  public ElementTemplateBuilder type(final String type, final boolean configurable) {
+    final Property property;
     switch (mode) {
       case INBOUND:
         if (configurable) {
@@ -188,14 +188,14 @@ public class ElementTemplateBuilder {
               PropertyGroup.builder().id("connectorType").label("Connector type").build());
           property =
               StringProperty.builder()
-                  .binding(ZeebeProperty.TYPE)
+                  .binding(KunpengProperty.TYPE)
                   .value(type)
                   .id("connectorType")
                   .group("connectorType")
                   .feel(FeelMode.disabled)
                   .build();
         } else {
-          property = HiddenProperty.builder().binding(ZeebeProperty.TYPE).value(type).build();
+          property = HiddenProperty.builder().binding(KunpengProperty.TYPE).value(type).build();
         }
         break;
       case OUTBOUND:
@@ -207,14 +207,15 @@ public class ElementTemplateBuilder {
                   .build());
           property =
               StringProperty.builder()
-                  .binding(ZeebeTaskDefinition.TYPE)
+                  .binding(KunpengTaskDefinition.TYPE)
                   .value(type)
                   .id("taskDefinitionType")
                   .group("taskDefinitionType")
                   .feel(FeelMode.disabled)
                   .build();
         } else {
-          property = HiddenProperty.builder().binding(ZeebeTaskDefinition.TYPE).value(type).build();
+          property =
+              HiddenProperty.builder().binding(KunpengTaskDefinition.TYPE).value(type).build();
         }
         break;
       default:
@@ -224,85 +225,84 @@ public class ElementTemplateBuilder {
     return this;
   }
 
-  public ElementTemplateBuilder id(String id) {
+  public ElementTemplateBuilder id(final String id) {
     this.id = id;
     return this;
   }
 
-  public ElementTemplateBuilder name(String name) {
+  public ElementTemplateBuilder name(final String name) {
     this.name = name;
     return this;
   }
 
-  public ElementTemplateBuilder version(long version) {
+  public ElementTemplateBuilder version(final long version) {
     this.version = version;
     return this;
   }
 
-  public ElementTemplateBuilder category(ElementTemplateCategory category) {
+  public ElementTemplateBuilder category(final ElementTemplateCategory category) {
     this.category = category;
     return this;
   }
 
-  public ElementTemplateBuilder engines(Engines engines) {
+  public ElementTemplateBuilder engines(final Engines engines) {
     this.engines = engines;
     return this;
   }
 
-  public ElementTemplateBuilder icon(ElementTemplateIcon icon) {
+  public ElementTemplateBuilder icon(final ElementTemplateIcon icon) {
     this.icon = icon;
     return this;
   }
 
-  public ElementTemplateBuilder documentationRef(String documentationRef) {
+  public ElementTemplateBuilder documentationRef(final String documentationRef) {
     this.documentationRef = documentationRef;
     return this;
   }
 
-  public ElementTemplateBuilder description(String description) {
+  public ElementTemplateBuilder description(final String description) {
     this.description = description;
     return this;
   }
 
-  public ElementTemplateBuilder keywords(String[] keywords) {
+  public ElementTemplateBuilder keywords(final String[] keywords) {
     this.keywords = keywords;
     return this;
   }
 
-  public ElementTemplateBuilder appliesTo(Set<BpmnType> appliesTo) {
+  public ElementTemplateBuilder appliesTo(final Set<BpmnType> appliesTo) {
     this.appliesTo = appliesTo.stream().map(BpmnType::getName).collect(Collectors.toSet());
     return this;
   }
 
-  public ElementTemplateBuilder appliesTo(BpmnType... appliesTo) {
+  public ElementTemplateBuilder appliesTo(final BpmnType... appliesTo) {
     this.appliesTo = Arrays.stream(appliesTo).map(BpmnType::getName).collect(Collectors.toSet());
     return this;
   }
 
-  public ElementTemplateBuilder elementType(BpmnType elementType) {
+  public ElementTemplateBuilder elementType(final BpmnType elementType) {
     this.elementType = elementType;
     return this;
   }
 
-  public ElementTemplateBuilder propertyGroups(PropertyGroup... groups) {
+  public ElementTemplateBuilder propertyGroups(final PropertyGroup... groups) {
     this.groups.addAll(Arrays.asList(groups));
-    this.properties.addAll(
-        Arrays.stream(groups).flatMap(group -> group.properties().stream()).toList());
+    properties.addAll(Arrays.stream(groups).flatMap(group -> group.properties().stream()).toList());
     return this;
   }
 
-  public ElementTemplateBuilder propertyGroups(Collection<PropertyGroup> groups) {
+  public ElementTemplateBuilder propertyGroups(final Collection<PropertyGroup> groups) {
     this.groups.addAll(groups);
-    this.properties.addAll(groups.stream().flatMap(group -> group.properties().stream()).toList());
+    properties.addAll(groups.stream().flatMap(group -> group.properties().stream()).toList());
     return this;
   }
 
-  public ElementTemplateBuilder properties(Property... properties) {
+  public ElementTemplateBuilder properties(final Property... properties) {
     this.properties.addAll(Arrays.asList(properties));
     return this;
   }
 
-  public ElementTemplateBuilder properties(Collection<Property> properties) {
+  public ElementTemplateBuilder properties(final Collection<Property> properties) {
     this.properties.addAll(properties);
     return this;
   }
@@ -320,7 +320,7 @@ public class ElementTemplateBuilder {
    * the list, and the Modeler properties panel displays each group's section in the order its
    * properties first appear here (independent of the {@code groups} list's own order).
    */
-  public ElementTemplateBuilder reorderPropertiesByGroup(List<String> groupOrder) {
+  public ElementTemplateBuilder reorderPropertiesByGroup(final List<String> groupOrder) {
     properties.sort(
         Comparator.comparingInt(
             p -> {
@@ -329,24 +329,24 @@ public class ElementTemplateBuilder {
               if (p.group == null) {
                 return Integer.MAX_VALUE;
               }
-              int rank = groupOrder.indexOf(p.group);
+              final int rank = groupOrder.indexOf(p.group);
               return rank < 0 ? Integer.MAX_VALUE : rank;
             }));
     return this;
   }
 
-  public ElementTemplateBuilder steps(Collection<Step> steps) {
+  public ElementTemplateBuilder steps(final Collection<Step> steps) {
     this.steps.addAll(steps);
     return this;
   }
 
-  public ElementTemplateBuilder presets(Collection<Preset> presets) {
+  public ElementTemplateBuilder presets(final Collection<Preset> presets) {
     this.presets.addAll(presets);
     return this;
   }
 
   public ElementTemplateBuilder configurationTemplates(
-      Collection<ConfigurationTemplate> configurationTemplates) {
+      final Collection<ConfigurationTemplate> configurationTemplates) {
     this.configurationTemplates.addAll(configurationTemplates);
     return this;
   }

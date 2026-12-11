@@ -24,11 +24,39 @@ import com.anyilanxin.connector.filewatch.FileWatchEvent;
 import com.anyilanxin.connector.filewatch.FileWatchProperties;
 import com.anyilanxin.connector.filewatch.subscription.WatchServiceSubscription;
 import com.anyilanxin.connector.filewatch.subscription.WatchServiceSubscriptionEvent;
+import com.anyilanxin.connector.generator.java.annotation.BpmnType;
+import com.anyilanxin.connector.generator.java.annotation.ElementTemplate;
+import com.anyilanxin.connector.generator.java.annotation.ElementTemplate.ConnectorElementType;
+import com.anyilanxin.connector.generator.java.annotation.ElementTemplate.PropertyGroup;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-@InboundConnector(name = "WATCHSERVICEINBOUNDCONNECTOR", type = "io.camunda:watchserviceinbound:1")
+@InboundConnector(
+    name = "WATCHSERVICEINBOUNDCONNECTOR",
+    type = "com.anyilanxin.connector:watchserviceinbound:1")
+@ElementTemplate(
+    id = "com.anyilanxin.connector:watch-service",
+    name = "File Watch Inbound Connector",
+    description = "Listen for Create, Modify, and Delete file events",
+    version = 1,
+    inputDataClass = FileWatchProperties.FileWatchPropertiesWrapper.class,
+    icon = "icon.svg",
+    propertyGroups = {
+      @PropertyGroup(id = "config", label = "Connector Configuration"),
+    },
+    elementTypes = {
+      @ConnectorElementType(
+          appliesTo = BpmnType.START_EVENT,
+          elementType = BpmnType.START_EVENT,
+          templateIdOverride = "com.anyilanxin.connector:watch-service-start",
+          templateNameOverride = "File Watch Inbound Connector"),
+      @ConnectorElementType(
+          appliesTo = {BpmnType.INTERMEDIATE_CATCH_EVENT, BpmnType.INTERMEDIATE_THROW_EVENT},
+          elementType = BpmnType.INTERMEDIATE_CATCH_EVENT,
+          templateIdOverride = "com.anyilanxin.connector:watch-service-intermediate",
+          templateNameOverride = "File Watch Intermediate Connector")
+    })
 public class FileWatchInboundFunction implements InboundConnectorExecutable {
 
   private WatchServiceSubscription subscription;
@@ -38,7 +66,10 @@ public class FileWatchInboundFunction implements InboundConnectorExecutable {
 
   @Override
   public void activate(InboundConnectorContext connectorContext) {
-    FileWatchProperties props = connectorContext.bindProperties(FileWatchProperties.class);
+    FileWatchProperties props =
+        connectorContext
+            .bindProperties(FileWatchProperties.FileWatchPropertiesWrapper.class)
+            .inbound();
     this.connectorContext = connectorContext;
     this.executorService = Executors.newSingleThreadExecutor();
 
@@ -46,9 +77,9 @@ public class FileWatchInboundFunction implements InboundConnectorExecutable {
         CompletableFuture.runAsync(
             () -> {
               new WatchServiceSubscription(
-                  props.getEventToMonitor(),
-                  props.getDirectory(),
-                  props.getPollingInterval(),
+                  props.eventToMonitor(),
+                  props.directory(),
+                  props.pollingInterval(),
                   this::onEvent);
             },
             this.executorService);

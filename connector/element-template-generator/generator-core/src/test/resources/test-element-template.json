@@ -1,5 +1,5 @@
 {
-    "$schema": "https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json",
+    "$schema": "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json",
     "keywords": [
         "foo",
         "bar"
@@ -38,7 +38,7 @@
         {
             "binding": {
                 "property": "type",
-                "type": "zeebe:taskDefinition"
+                "type": "kunpeng:taskDefinition"
             },
             "type": "Hidden",
             "value": "io.camunda:template:1"
@@ -48,7 +48,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.user",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "Username",
             "type": "String",
@@ -60,7 +60,7 @@
             "feel": "static",
             "binding": {
                 "name": "authentication.token",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "Token",
             "type": "String",
@@ -71,7 +71,7 @@
             "description": "The type of message to compose",
             "binding": {
                 "name": "compose.type",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "Type",
             "type": "Dropdown",
@@ -84,7 +84,7 @@
         {
             "binding": {
                 "name": "compose.withTopic",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "With topic?",
             "type": "Dropdown",
@@ -117,7 +117,7 @@
             "feel": "optional",
             "binding": {
                 "name": "compose.topic",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "Topic",
             "type": "Text",
@@ -132,7 +132,7 @@
             "feel": "optional",
             "binding": {
                 "name": "message",
-                "type": "zeebe:input"
+                "type": "kunpeng:input"
             },
             "label": "Message",
             "type": "Text",
@@ -143,7 +143,7 @@
             "description": "Name of variable to store the response in",
             "feel": "optional",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "resultVariable"
             },
             "label": "Result Variable",
@@ -154,7 +154,7 @@
             "description": "Expression to map the response into process variables",
             "feel": "required",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "resultExpression"
             },
             "label": "Result Expression",
@@ -165,7 +165,7 @@
             "description": "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/\" target=\"_blank\">documentation<\/a>.",
             "feel": "required",
             "binding": {
-                "type": "zeebe:taskHeader",
+                "type": "kunpeng:taskHeader",
                 "key": "errorExpression"
             },
             "label": "Error Expression",

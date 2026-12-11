@@ -23,6 +23,10 @@
    贡献者文件第一行写 `Copyright camunda-community-hub contributors`（并非 camunda services GmbH
    的代码）；原本无头的文件补完整 Apache 2.0 头。
 
+4. element-template id 与连接器 type 迁移到 `com.anyilanxin.connector` 命名空间：模板 id 现为
+   `com.anyilanxin.connector:http-json-v2`（hybrid 变体仍带后缀）、`TYPE` 现为
+   `com.anyilanxin.connector:http-json:1`；再生成的模板、versioned 快照与 README 类型表同步。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，

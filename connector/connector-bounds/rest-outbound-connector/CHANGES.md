@@ -30,6 +30,11 @@ renaming). This file carries the notes for local changes in this directory only:
    `Copyright camunda-community-hub contributors` first (not camunda Services GmbH code); headerless
    files received the full Apache 2.0 header.
 
+4. The element-template id and connector type moved to the `com.anyilanxin.connector` namespace: the
+   template id is now `com.anyilanxin.connector:http-json-v2` (hybrid variant suffixed as before) and
+   `TYPE` is `com.anyilanxin.connector:http-json:1`; the regenerated templates, the versioned snapshots
+   and the README type table follow.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0. The license headers carry the anyilanxin

@@ -53,6 +53,10 @@ constrained by the upstream release cadence.
    `Copyright camunda-community-hub contributors` first (not camunda Services GmbH code); headerless
    files received the full Apache 2.0 header.
 
+6. The element-template id and connector type moved to the `com.anyilanxin.connector` namespace:
+   `SCRIPT_CONNECTOR_ID` is now `com.anyilanxin.connector:script-connector` (type
+   `com.anyilanxin.connector:script-connector:1`); the generated template and the `fileNames` mapping follow.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0.

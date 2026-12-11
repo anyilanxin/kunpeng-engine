@@ -45,7 +45,7 @@ import com.anyilanxin.connector.rest.model.HttpJsonRequest;
     type = HttpJsonOutboundFunction.TYPE)
 @ElementTemplate(
     engineVersion = "^8.9",
-    id = "io.camunda.connectors.HttpJson.v2",
+    id = "com.anyilanxin.connector:http-json-v2",
     name = "REST Outbound Connector",
     description = "Invoke REST API",
     keywords = {
@@ -83,7 +83,7 @@ import com.anyilanxin.connector.rest.model.HttpJsonRequest;
     icon = "icon.svg")
 public class HttpJsonOutboundFunction implements OutboundConnectorFunction {
 
-  public static final String TYPE = "io.camunda:http-json:1";
+  public static final String TYPE = "com.anyilanxin.connector:http-json:1";
 
   private final HttpService httpService;
 

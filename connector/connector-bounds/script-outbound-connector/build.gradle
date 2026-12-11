@@ -5,7 +5,7 @@ plugins {
 
 elementTemplate {
     connectors = ['com.anyilanxin.connector.script.outbound.ScriptOutboundFunction']
-    fileNames = ['io.camunda.community:script-connector': 'script-connector.json']
+    fileNames = ['com.anyilanxin.connector:script-connector': 'script-connector.json']
 }
 
 description = "Script Outbound Connector"
@@ -31,5 +31,4 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testImplementation 'org.assertj:assertj-core'
-    testImplementation project(':connector:connector-runtime:spring-boot-starter-camunda-connectors')
 }

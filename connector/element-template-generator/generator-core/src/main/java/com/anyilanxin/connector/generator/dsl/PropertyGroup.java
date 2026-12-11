@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.connector.generator.dsl;
 
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskDefinition;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.ZeebeTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -40,20 +40,20 @@ public record PropertyGroup(
     Boolean openByDefault) {
 
   public static PropertyGroup outputGroupOutbound(
-      String resultVariableValue,
-      String resultExpressionValue,
-      String resultExpressionExampleTooltip) {
+      final String resultVariableValue,
+      final String resultExpressionValue,
+      final String resultExpressionExampleTooltip) {
     return PropertyGroup.builder()
         .id("output")
         .label("Output mapping")
         .properties(
             CommonProperties.resultVariable(resultVariableValue)
-                .binding(new ZeebeTaskHeader("resultVariable"))
+                .binding(new KunpengTaskHeader("resultVariable"))
                 .build(),
             withExampleTooltip(
                     CommonProperties.resultExpression(resultExpressionValue),
                     resultExpressionExampleTooltip)
-                .binding(new ZeebeTaskHeader("resultExpression"))
+                .binding(new KunpengTaskHeader("resultExpression"))
                 .build())
         .build();
   }
@@ -65,26 +65,28 @@ public record PropertyGroup(
               .label("Connector")
               .properties(
                   CommonProperties.version(version)
-                      .binding(new ZeebeTaskHeader("elementTemplateVersion"))
+                      .binding(new KunpengTaskHeader("elementTemplateVersion"))
                       .build(),
-                  CommonProperties.id(id).binding(new ZeebeTaskHeader("elementTemplateId")).build())
+                  CommonProperties.id(id)
+                      .binding(new KunpengTaskHeader("elementTemplateId"))
+                      .build())
               .build();
 
   public static PropertyGroup outputGroupInbound(
-      String resultVariableValue,
-      String resultExpressionValue,
-      String resultExpressionExampleTooltip) {
+      final String resultVariableValue,
+      final String resultExpressionValue,
+      final String resultExpressionExampleTooltip) {
     return PropertyGroup.builder()
         .id("output")
         .label("Output mapping")
         .properties(
             CommonProperties.resultVariable(resultVariableValue)
-                .binding(new ZeebeProperty("resultVariable"))
+                .binding(new KunpengProperty("resultVariable"))
                 .build(),
             withExampleTooltip(
                     CommonProperties.resultExpression(resultExpressionValue),
                     resultExpressionExampleTooltip)
-                .binding(new ZeebeProperty("resultExpression"))
+                .binding(new KunpengProperty("resultExpression"))
                 .build())
         .build();
   }
@@ -95,7 +97,7 @@ public record PropertyGroup(
           .label("Error handling")
           .properties(
               CommonProperties.errorExpression()
-                  .binding(new ZeebeTaskHeader("errorExpression"))
+                  .binding(new KunpengTaskHeader("errorExpression"))
                   .build())
           .build();
 
@@ -104,9 +106,11 @@ public record PropertyGroup(
           .id("retries")
           .label("Retries")
           .properties(
-              CommonProperties.retryCount().binding(ZeebeTaskDefinition.RETRIES).build(),
-              CommonProperties.retryBackoff().binding(new ZeebeTaskHeader("retryBackoff")).build(),
-              CommonProperties.jobTimeout().binding(new ZeebeTaskHeader("jobTimeout")).build())
+              CommonProperties.retryCount().binding(KunpengTaskDefinition.RETRIES).build(),
+              CommonProperties.retryBackoff()
+                  .binding(new KunpengTaskHeader("retryBackoff"))
+                  .build(),
+              CommonProperties.jobTimeout().binding(new KunpengTaskHeader("jobTimeout")).build())
           .build();
 
   public static PropertyGroup ACTIVATION_GROUP =
@@ -115,7 +119,7 @@ public record PropertyGroup(
           .label("Activation")
           .properties(
               CommonProperties.activationCondition()
-                  .binding(new ZeebeProperty("activationCondition"))
+                  .binding(new KunpengProperty("activationCondition"))
                   .build())
           .build();
 
@@ -125,10 +129,10 @@ public record PropertyGroup(
           .label("Activation")
           .properties(
               CommonProperties.activationCondition()
-                  .binding(new ZeebeProperty("activationCondition"))
+                  .binding(new KunpengProperty("activationCondition"))
                   .build(),
               CommonProperties.consumeUnmatchedEvents()
-                  .binding(new ZeebeProperty("consumeUnmatchedEvents"))
+                  .binding(new KunpengProperty("consumeUnmatchedEvents"))
                   .build())
           .build();
 
@@ -143,7 +147,8 @@ public record PropertyGroup(
           .properties(CommonProperties.synchronousResponse().build())
           .build();
 
-  public static PropertyGroup correlationGroupMessageStartEvent(boolean withSyncResponseEnabled) {
+  public static PropertyGroup correlationGroupMessageStartEvent(
+      final boolean withSyncResponseEnabled) {
     var messageIdExpression = CommonProperties.messageIdExpression();
     var messageTtl = CommonProperties.messageTtl();
     if (withSyncResponseEnabled) {
@@ -174,7 +179,7 @@ public record PropertyGroup(
   }
 
   public static PropertyGroup correlationGroupIntermediateCatchEventOrBoundaryOrReceive(
-      boolean withSyncResponseEnabled) {
+      final boolean withSyncResponseEnabled) {
 
     var messageIdExpression = CommonProperties.messageIdExpression();
     var messageTtl = CommonProperties.messageTtl();
@@ -216,11 +221,11 @@ public record PropertyGroup(
    * silently overwriting it.
    */
   private static PropertyBuilder withExampleTooltip(
-      PropertyBuilder builder, String exampleTooltip) {
+      final PropertyBuilder builder, final String exampleTooltip) {
     if (StringUtils.isBlank(exampleTooltip)) {
       return builder;
     }
-    var existingTooltip = builder.getTooltip();
+    final var existingTooltip = builder.getTooltip();
     return builder.tooltip(
         StringUtils.isNotBlank(existingTooltip)
             ? existingTooltip + exampleTooltip
@@ -257,27 +262,27 @@ public record PropertyGroup(
       return id;
     }
 
-    public PropertyGroupBuilder id(String id) {
+    public PropertyGroupBuilder id(final String id) {
       this.id = id;
       return this;
     }
 
-    public PropertyGroupBuilder label(String label) {
+    public PropertyGroupBuilder label(final String label) {
       this.label = label;
       return this;
     }
 
-    public PropertyGroupBuilder tooltip(String tooltip) {
+    public PropertyGroupBuilder tooltip(final String tooltip) {
       this.tooltip = tooltip;
       return this;
     }
 
-    public PropertyGroupBuilder openByDefault(Boolean openByDefault) {
+    public PropertyGroupBuilder openByDefault(final Boolean openByDefault) {
       this.openByDefault = openByDefault;
       return this;
     }
 
-    public PropertyGroupBuilder properties(PropertyBuilder... properties) {
+    public PropertyGroupBuilder properties(final PropertyBuilder... properties) {
       requireIdSet();
       this.properties.addAll(
           Stream.of(properties)
@@ -287,7 +292,7 @@ public record PropertyGroup(
       return this;
     }
 
-    public PropertyGroupBuilder properties(List<Property> properties) {
+    public PropertyGroupBuilder properties(final List<Property> properties) {
       requireIdSet();
       properties.forEach(
           property -> {
@@ -306,7 +311,7 @@ public record PropertyGroup(
       return this;
     }
 
-    public PropertyGroupBuilder properties(Property... properties) {
+    public PropertyGroupBuilder properties(final Property... properties) {
       return properties(List.of(properties));
     }
 
@@ -321,9 +326,11 @@ public record PropertyGroup(
     }
 
     @Override
-    public boolean equals(Object object) {
-      if (object == null || getClass() != object.getClass()) return false;
-      PropertyGroupBuilder that = (PropertyGroupBuilder) object;
+    public boolean equals(final Object object) {
+      if (object == null || getClass() != object.getClass()) {
+        return false;
+      }
+      final PropertyGroupBuilder that = (PropertyGroupBuilder) object;
       return Objects.equals(properties, that.properties)
           && Objects.equals(id, that.id)
           && Objects.equals(label, that.label)

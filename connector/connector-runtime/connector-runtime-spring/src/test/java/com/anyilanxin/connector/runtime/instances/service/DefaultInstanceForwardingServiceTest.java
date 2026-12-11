@@ -39,7 +39,7 @@ public class DefaultInstanceForwardingServiceTest {
     List<OutboundConnectorResponse> body =
         List.of(
             new OutboundConnectorResponse(
-                "HTTP JSON", "io.camunda:http-json:1", List.of("url"), null, true, "runtime-1"));
+                "HTTP JSON", "com.anyilanxin.connector:http-json:1", List.of("url"), null, true, "runtime-1"));
     DefaultInstanceForwardingService service =
         new DefaultInstanceForwardingService(mockHttpClient, "localhost");
     var mockHttpServletRequest = new MockHttpServletRequest(method, path);

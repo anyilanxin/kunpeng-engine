@@ -62,7 +62,7 @@ class OutboundConnectorsRestControllerTest {
 
   @MockitoBean private OutboundConnectorFactory connectorFactory;
 
-  private static final String TYPE_1 = "io.camunda:http-json:1";
+  private static final String TYPE_1 = "com.anyilanxin.connector:http-json:1";
   private static final String TYPE_2 = "io.camunda:slack:1";
   private static final String TYPE_DISABLED = "io.camunda:disabled-connector:1";
 
