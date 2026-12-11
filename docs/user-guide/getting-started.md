@@ -1,6 +1,6 @@
-# Kunpeng Getting Started: Startup & Ports Guide
+# Orcheng Getting Started: Startup & Ports Guide
 
-For users deploying and starting the Kunpeng engine from the distribution: how to build artifacts, choose a startup form, plan ports, and connect clients. See [dist/README.md](../../dist/README.md) for full assembly details.
+For users deploying and starting the Orcheng engine from the distribution: how to build artifacts, choose a startup form, plan ports, and connect clients. See [dist/README.md](../../dist/README.md) for full assembly details.
 
 English | [简体中文](getting-started.zh-CN.md)
 
@@ -12,14 +12,14 @@ English | [简体中文](getting-started.zh-CN.md)
 ## 2. Build Artifacts
 
 ```bash
-# Executable fat jar: dist/build/libs/kunpeng-<version>.jar
+# Executable fat jar: dist/build/libs/orcheng-<version>.jar
 ./gradlew :dist:bootJar
 
-# Distribution directory/archive (bin/kunpeng launch script + lib + config)
+# Distribution directory/archive (bin/orcheng launch script + lib + config)
 ./gradlew :dist:installDist
 ./gradlew :dist:distZip
 
-# Docker image (jib, local image kunpeng:<version>)
+# Docker image (jib, local image orcheng:<version>)
 ./gradlew :dist:jibDockerBuild
 
 # Docker image tar without registry access (base image from a local tar; the build itself
@@ -35,7 +35,7 @@ The offline flow above is also wrapped as a one-shot script; the only input is t
 ./docs/build-offline-image.sh /path/to/base-jre.tar
 ```
 
-The script runs `:dist:jibBuildLocalTar` (no registry access, docker not required for the build itself), then imports `dist/build/jib-image.tar` with `docker load` (this step requires a local docker daemon), and prints the resulting tags `kunpeng:<version>` and `kunpeng:latest`. The image tar stays at `dist/build/jib-image.tar` for transfer to offline hosts.
+The script runs `:dist:jibBuildLocalTar` (no registry access, docker not required for the build itself), then imports `dist/build/jib-image.tar` with `docker load` (this step requires a local docker daemon), and prints the resulting tags `orcheng:<version>` and `orcheng:latest`. The image tar stays at `dist/build/jib-image.tar` for transfer to offline hosts.
 
 ## 3. Mandatory JVM Arguments
 
@@ -46,7 +46,7 @@ Due to agrona constraints, launching the fat jar directly with `java -jar` requi
 --add-opens=java.base/java.util.zip=ALL-UNNAMED
 ```
 
-The distribution `bin/kunpeng` script and the jib image already include them; without them startup fails with `InaccessibleObjectException`.
+The distribution `bin/orcheng` script and the jib image already include them; without them startup fails with `InaccessibleObjectException`.
 
 ## 4. Port Model
 
@@ -58,13 +58,13 @@ Ports listened on after a default single-machine startup (broker + embedded gate
 |------|---------|----------|--------|-------|
 | 2024 | HTTP (REST / OpenAPI) | HTTP (TCP) | `server.port` | fixed default |
 | 9600 | Actuator (health, metrics, Prometheus) | HTTP (TCP) | `management.server.port` | fixed default |
-| 24108 | gRPC client access (gateway) | gRPC (HTTP/2, TCP) | `kunpeng.gateway.network.port` (embedded gateway: `kunpeng.broker.gateway.network.port`) | derived: start-port − port-offset |
-| 24109 | Cluster membership (SWIM) | Aeron (reliable UDP) | `kunpeng.cluster.start-port` | anchor port |
-| 24110 | Broker business (raft) traffic | Aeron (reliable UDP) | `kunpeng.broker.network.port` | derived: start-port + port-offset |
+| 24108 | gRPC client access (gateway) | gRPC (HTTP/2, TCP) | `orcheng.gateway.network.port` (embedded gateway: `orcheng.broker.gateway.network.port`) | derived: start-port − port-offset |
+| 24109 | Cluster membership (SWIM) | Aeron (reliable UDP) | `orcheng.cluster.start-port` | anchor port |
+| 24110 | Broker business (raft) traffic | Aeron (reliable UDP) | `orcheng.broker.network.port` | derived: start-port + port-offset |
 
 ### 4.2 Port Derivation: Explicit Wins, Derived When Unset
 
-Engine ports are derived from the anchor `kunpeng.cluster.start-port` (default 24109) with offset `kunpeng.cluster.port-offset` (default 1):
+Engine ports are derived from the anchor `orcheng.cluster.start-port` (default 24109) with offset `orcheng.cluster.port-offset` (default 1):
 
 ```text
 membership (SWIM)   = start-port            (24109)
@@ -79,12 +79,12 @@ gateway gRPC        = start-port − offset   (24108)   ← symmetric to the bus
 
 ## 5. Startup Forms
 
-The same distribution supports three forms, selected by `start.type` and the embedded gateway switch (`kunpeng.broker.gateway.enable`, default `true`):
+The same distribution supports three forms, selected by `start.type` and the embedded gateway switch (`orcheng.broker.gateway.enable`, default `true`):
 
 | Form | How to start | Notes |
 |------|--------------|-------|
 | broker + gateway together (default) | no `start.type`, or `-Dstart.type=broker` | Single process, broker with embedded gateway: engine capabilities plus gRPC client access |
-| broker only | `-Dstart.type=broker -Dkunpeng.broker.gateway.enable=false` | Disables the embedded gateway; pure engine/storage node, clients connect via standalone gateways |
+| broker only | `-Dstart.type=broker -Dorcheng.broker.gateway.enable=false` | Disables the embedded gateway; pure engine/storage node, clients connect via standalone gateways |
 | gateway only | `-Dstart.type=gateway` | Standalone access-layer process joining an existing broker cluster, forwarding client requests |
 
 `start.type` accepts a command-line argument (`--start.type=gateway`), a system property (`-Dstart.type=gateway`), or an environment variable (`START_TYPE=gateway`), resolved by Spring precedence.
@@ -93,31 +93,31 @@ The same distribution supports three forms, selected by `start.type` and the emb
 
 ```bash
 java --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
 ### 5.2 Broker Only
 
 ```bash
-java -Dstart.type=broker -Dkunpeng.broker.gateway.enable=false \
+java -Dstart.type=broker -Dorcheng.broker.gateway.enable=false \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
 ### 5.3 Gateway Only
 
-Requires an existing broker cluster; the gateway reuses `kunpeng.cluster.*` config (node-id, seed-nodes, start-port) to join. When co-located with brokers on one machine, just pick a distinct `start-port` — the gRPC port derives automatically as `start-port − offset`:
+Requires an existing broker cluster; the gateway reuses `orcheng.cluster.*` config (node-id, seed-nodes, start-port) to join. When co-located with brokers on one machine, just pick a distinct `start-port` — the gRPC port derives automatically as `start-port − offset`:
 
 ```bash
 java -Dstart.type=gateway \
   -Dserver.port=2025 -Dmanagement.server.port=9601 \
-  -Dkunpeng.cluster.node-id=gateway01 \
-  -Dkunpeng.cluster.start-port=24219 \
+  -Dorcheng.cluster.node-id=gateway01 \
+  -Dorcheng.cluster.start-port=24219 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
-Above, the gateway's gRPC port derives to 24218 (24219 − 1) and its membership port is 24219; to pin the gRPC port, set `kunpeng.gateway.network.port` explicitly.
+Above, the gateway's gRPC port derives to 24218 (24219 − 1) and its membership port is 24219; to pin the gRPC port, set `orcheng.gateway.network.port` explicitly.
 
 ## 6. Partition Configuration & Cluster Bootstrap
 
@@ -127,15 +127,15 @@ The engine runs two raft planes:
 
 | Plane | Config | Key settings | Default |
 |-------|--------|--------------|---------|
-| Business (process data partitions) | `kunpeng.broker.raft.partitioning.*` | `partitions-count` / `replication-factor` / `scheme` (`round-robin` / `fixed`) | 1 / 1 / `round-robin` |
-| Management (cluster metadata raft) | `kunpeng.broker.manage.*` | `replication-factor` / `init-broker-id` | 1 / required, no default |
+| Business (process data partitions) | `orcheng.broker.raft.partitioning.*` | `partitions-count` / `replication-factor` / `scheme` (`round-robin` / `fixed`) | 1 / 1 / `round-robin` |
+| Management (cluster metadata raft) | `orcheng.broker.manage.*` | `replication-factor` / `init-broker-id` | 1 / required, no default |
 
 - `partitions-count` and both `replication-factor` values are validated ≥ 1 at startup; odd replication factors are recommended (even values only warn);
 - Business partition IDs derive as 1..N from `partitions-count`; `scheme: fixed` requires a complete broker→partition mapping under `fixed`.
 
 ### 6.2 Bootstrap Flow of a Fresh System
 
-1. On first startup, the node whose node-id equals `kunpeng.broker.manage.init-broker-id` becomes the initial node and creates the management raft partition (single member, itself as leader);
+1. On first startup, the node whose node-id equals `orcheng.broker.manage.init-broker-id` becomes the initial node and creates the management raft partition (single member, itself as leader);
 2. Once the management partition is ready, initialization records are written automatically: the management plane expands to `manage.replication-factor` replicas; the business plane generates placement for `partitions-count × replication-factor` partitions (round-robin or fixed);
 3. The dispatch subsystem ships partition assignments to each broker, which start their raft partitions and event logs; the cluster becomes available once leader elections complete;
 4. Further nodes join the existing cluster; scale-up/down and partition rebalancing reuse the same dispatch-plan chain.
@@ -159,48 +159,48 @@ node01's membership port is 24109, matching the default seed (`127.0.0.1:24109`)
 
 ```bash
 # node01
-java -Dkunpeng.cluster.node-id=node01 -Dkunpeng.cluster.start-port=24109 \
+java -Dorcheng.cluster.node-id=node01 -Dorcheng.cluster.start-port=24109 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 
 # node02
 java -Dserver.port=2025 -Dmanagement.server.port=9601 \
-  -Dkunpeng.cluster.node-id=node02 -Dkunpeng.cluster.start-port=24119 \
+  -Dorcheng.cluster.node-id=node02 -Dorcheng.cluster.start-port=24119 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 
 # node03
 java -Dserver.port=2026 -Dmanagement.server.port=9602 \
-  -Dkunpeng.cluster.node-id=node03 -Dkunpeng.cluster.start-port=24129 \
+  -Dorcheng.cluster.node-id=node03 -Dorcheng.cluster.start-port=24129 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 
 # node04
 java -Dserver.port=2027 -Dmanagement.server.port=9603 \
-  -Dkunpeng.cluster.node-id=node04 -Dkunpeng.cluster.start-port=24139 \
+  -Dorcheng.cluster.node-id=node04 -Dorcheng.cluster.start-port=24139 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
-> The demo defaults to no replication (`replication-factor: 1`); for multi-node production deployments configure an odd replication factor (`kunpeng.broker.raft.partitioning.replication-factor`).
+> The demo defaults to no replication (`replication-factor: 1`); for multi-node production deployments configure an odd replication factor (`orcheng.broker.raft.partitioning.replication-factor`).
 
 ## 8. Docker
 
 ```bash
-docker run -d --name kunpeng \
+docker run -d --name orcheng \
   -p 2024:2024 -p 24108:24108 -p 9600:9600 -p 24109-24110:24109-24110/udp \
-  -v $PWD/data:/kunpeng/data -v $PWD/logs:/kunpeng/logs \
+  -v $PWD/data:/orcheng/data -v $PWD/logs:/orcheng/logs \
   -e TZ=Asia/Shanghai \
-  kunpeng:<version>
+  orcheng:<version>
 ```
 
 ### 8.1 Cluster with Docker Compose
 
-A multi-node cluster can be orchestrated with Docker Compose: [docker-compose.yml](docker-compose.yml) in this directory provides a minimal example — one standalone gateway (single client entry point — gRPC `24108` / HTTP `2024` / actuator `9600`) plus three brokers (4 business partitions × replication factor 3, embedded gateway disabled, `broker1` as the seed node). Node settings are provided entirely via environment variables, and data and logs are mounted per node under `./kunpeng-cluster/`.
+A multi-node cluster can be orchestrated with Docker Compose: [docker-compose.yml](docker-compose.yml) in this directory provides a minimal example — one standalone gateway (single client entry point — gRPC `24108` / HTTP `2024` / actuator `9600`) plus three brokers (4 business partitions × replication factor 3, embedded gateway disabled, `broker1` as the seed node). Node settings are provided entirely via environment variables, and data and logs are mounted per node under `./orcheng-cluster/`.
 
 ```bash
 # Image version can be selected via an environment variable (defaults to 2026.11.1-alpha1)
-KUNPENG_VERSION=<version> docker compose up -d
+ORCHENG_VERSION=<version> docker compose up -d
 ```
 
 Cluster bootstrap and partition assignment take a short while (~15–30s on first start with fresh data directories); afterwards clients connect through the gateway gRPC port. The environment variables used in the compose file map to the configuration items in section 10.
@@ -210,8 +210,8 @@ Cluster bootstrap and partition assignment take a short while (~15–30s on firs
 Clients connect via the gateway gRPC port (default `127.0.0.1:24108`). Java SDK example:
 
 ```java
-KunpengClient client =
-    KunpengClient.newClientBuilder()
+OrchengClient client =
+    OrchengClient.newClientBuilder()
         .grpcAddress(URI.create("http://127.0.0.1:24108"))
         .usePlaintext()
         .build();
@@ -228,26 +228,26 @@ Configuration can be set via `config/application-*.yml`, `-D` system properties,
 | `start.type` | `broker` | Startup type: `broker` / `gateway` |
 | `server.port` | `2024` | HTTP port (REST / OpenAPI) |
 | `management.server.port` | `9600` | Actuator port |
-| `kunpeng.cluster.node-id` | `node01` | Node ID, unique in the cluster |
-| `kunpeng.cluster.cluster-name` | `kunpeng-cluster` | Cluster name |
-| `kunpeng.cluster.seed-nodes` | `127.0.0.1:24109` | Seed node addresses (host:membership port) |
-| `kunpeng.cluster.start-port` | `24109` | Anchor port: membership = start-port |
-| `kunpeng.cluster.port-offset` | `1` (≥1) | Port offset: business +offset, gRPC −offset |
-| `kunpeng.cluster.advance-host` | auto-detected | Advertised address |
-| `kunpeng.broker.network.port` | derived: start-port + offset (24110) | Broker business (raft) port |
-| `kunpeng.gateway.network.port` | derived: start-port − offset (24108) | Standalone gateway gRPC port |
-| `kunpeng.broker.gateway.network.port` | derived: start-port − offset (24108) | Embedded gateway gRPC port |
-| `kunpeng.broker.gateway.enable` | `true` | Enable the broker's embedded gateway |
-| `kunpeng.broker.raft.partitioning.partitions-count` | `1` | Partition count |
-| `kunpeng.broker.raft.partitioning.replication-factor` | `1` | Business partition replication factor (odd, for multi-node) |
-| `kunpeng.broker.manage.init-broker-id` | none (required) | Bare node-id of the initial bootstrap node; same value on every node |
-| `kunpeng.broker.manage.replication-factor` | `1` | Management raft replication factor (odd recommended) |
-| `kunpeng.broker.threads.cpu-thread-count` / `io-thread-count` | `max(1, CPU cores - 2)` / `2` | Broker CPU / IO threads |
+| `orcheng.cluster.node-id` | `node01` | Node ID, unique in the cluster |
+| `orcheng.cluster.cluster-name` | `orcheng-cluster` | Cluster name |
+| `orcheng.cluster.seed-nodes` | `127.0.0.1:24109` | Seed node addresses (host:membership port) |
+| `orcheng.cluster.start-port` | `24109` | Anchor port: membership = start-port |
+| `orcheng.cluster.port-offset` | `1` (≥1) | Port offset: business +offset, gRPC −offset |
+| `orcheng.cluster.advance-host` | auto-detected | Advertised address |
+| `orcheng.broker.network.port` | derived: start-port + offset (24110) | Broker business (raft) port |
+| `orcheng.gateway.network.port` | derived: start-port − offset (24108) | Standalone gateway gRPC port |
+| `orcheng.broker.gateway.network.port` | derived: start-port − offset (24108) | Embedded gateway gRPC port |
+| `orcheng.broker.gateway.enable` | `true` | Enable the broker's embedded gateway |
+| `orcheng.broker.raft.partitioning.partitions-count` | `1` | Partition count |
+| `orcheng.broker.raft.partitioning.replication-factor` | `1` | Business partition replication factor (odd, for multi-node) |
+| `orcheng.broker.manage.init-broker-id` | none (required) | Bare node-id of the initial bootstrap node; same value on every node |
+| `orcheng.broker.manage.replication-factor` | `1` | Management raft replication factor (odd recommended) |
+| `orcheng.broker.threads.cpu-thread-count` / `io-thread-count` | `max(1, CPU cores - 2)` / `2` | Broker CPU / IO threads |
 
 ## 11. Data Directories, Logs, Shutdown
 
 - Data directory: under `basedir` (current directory by default), data written to `data/`;
-- Log files: `logs/kunpeng-<startup-type>.log`;
+- Log files: `logs/orcheng-<startup-type>.log`;
 - Graceful shutdown: `spring.lifecycle.timeout-per-shutdown-phase` (default 30s) caps each shutdown phase;
 - The `standalone` profile is active by default; dev/test profiles write data to a temporary directory removed at shutdown.
 

@@ -7,8 +7,6 @@ import static com.anyilanxin.core.config.SocketDestinationPrefixes.USER;
 
 import com.anyilanxin.core.*;
 import com.anyilanxin.core.exception.AnYiResponseException;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.processinstance.CreateProcessInstanceCommand;
 import com.anyilanxin.modules.common.mapper.ActivityInstanceMapper;
 import com.anyilanxin.modules.processinstance.controller.dto.ProcessInstanceCreateDto;
 import com.anyilanxin.modules.processinstance.controller.dto.ProcessInstanceDto;
@@ -23,6 +21,8 @@ import com.anyilanxin.modules.processinstance.service.vo.ProcessInstancePageVo;
 import com.anyilanxin.modules.processinstance.service.vo.ProcessInstanceVo;
 import com.anyilanxin.modules.resource.entity.ProcessDefinitionEntity;
 import com.anyilanxin.modules.resource.mapper.ProcessDefinitionMapper;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.processinstance.CreateProcessInstanceCommand;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import io.github.linpeilie.Converter;
 import io.netty.util.HashedWheelTimer;
@@ -56,7 +56,7 @@ public class ProcessInstanceServiceImpl
   private final Converter converter;
   private final ProcessInstanceMapper processInstanceMapper;
   private final ProcessDefinitionMapper definitionMapper;
-  private final KunpengClient client;
+  private final OrchengClient client;
   private final SimpMessagingTemplate template;
   private final ActivityInstanceMapper activityInstanceMapper;
   private final HashedWheelTimer wheelTimer;

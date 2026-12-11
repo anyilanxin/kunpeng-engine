@@ -1,6 +1,6 @@
 # Sink 对接指南
 
-本文面向要给 kunpeng 引擎实现日志外发 Sink 的开发者：如何实现 SPI、如何正确打包为 **uber jar**、如何在 broker 上注册启用。参考实现见 [sinks/sink-rdbms](../sinks/sink-rdbms/)（RDBMS 落库）与引擎内置的 `DebugLogSink`。
+本文面向要给 orcheng 引擎实现日志外发 Sink 的开发者：如何实现 SPI、如何正确打包为 **uber jar**、如何在 broker 上注册启用。参考实现见 [sinks/sink-rdbms](../sinks/sink-rdbms/)（RDBMS 落库）与引擎内置的 `DebugLogSink`。
 
 ## 1. 打包要求（最重要）
 
@@ -17,10 +17,10 @@ plugins {
 
 dependencies {
     // 引擎运行期已提供的包：只参与编译，绝不打进 uber jar
-    compileOnly project(':kunpeng:sink:sink-api')
-    compileOnly project(':kunpeng:bpm-model:bpm-common')
-    compileOnly project(':kunpeng:protocol:protocol-business')
-    compileOnly project(':kunpeng:protocol:protocol-common')
+    compileOnly project(':orcheng:sink:sink-api')
+    compileOnly project(':orcheng:bpm-model:bpm-common')
+    compileOnly project(':orcheng:protocol:protocol-business')
+    compileOnly project(':orcheng:protocol:protocol-common')
     compileOnly 'tools.jackson.core:jackson-databind'
     compileOnly 'io.micrometer:micrometer-core'
 
@@ -42,11 +42,11 @@ shadowJar {
     exclude 'io/micrometer/**'            // 引擎已提供（指标）
     exclude 'tools/jackson/**'            // 引擎已提供（序列化）
     exclude 'org/slf4j/**'                // 进程单版本，剥掉后 Sink 日志并入引擎 logback
-    exclude 'com/anyilanxin/kunpeng/**'   // 引擎自身类
+    exclude 'com/anyilanxin/orcheng/**'   // 引擎自身类
 }
 ```
 
-独立仓库（不在本 monorepo 内）实现时，把 `compileOnly project(...)` 换成对应 Maven 坐标（group `com.anyilanxin.kunpeng`，如 `kunpeng-sink-api`、`kunpeng-protocol-business` 等）。
+独立仓库（不在本 monorepo 内）实现时，把 `compileOnly project(...)` 换成对应 Maven 坐标（group `com.anyilanxin.orcheng`，如 `orcheng-sink-api`、`orcheng-protocol-business` 等）。
 
 构建命令：
 

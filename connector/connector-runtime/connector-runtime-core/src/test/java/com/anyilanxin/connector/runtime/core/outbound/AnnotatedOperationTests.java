@@ -21,7 +21,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import tools.jackson.databind.ObjectMapper;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import com.anyilanxin.connector.api.annotation.OutboundConnector;
 import com.anyilanxin.connector.api.error.ConnectorInputException;
 import com.anyilanxin.connector.api.error.ConnectorRetryException;

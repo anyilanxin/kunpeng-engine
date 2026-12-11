@@ -1,0 +1,179 @@
+// Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+syntax = 'proto3';
+package gateway_protocol;
+
+option java_multiple_files = false;
+option java_package = "com.anyilanxin.orcheng.gateway.grpc.service";
+option go_package = "./;pb";
+
+// 加签模式：并行=全量同开；串行=按名单顺序一次一个
+enum AddSignMode {
+  ADD_SIGN_MODE_NONE = 0;
+  ADD_SIGN_MODE_PARALLEL = 1;
+  ADD_SIGN_MODE_SEQUENTIAL = 2;
+}
+
+message CompleteUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+  string localVariable = 3;
+  string variable = 4;
+  // 完成时携带后加签名单（空 = 不加签）；非空时 addSignMode 必填
+  repeated string addSignAssignees = 5;
+  AddSignMode addSignMode = 6;
+}
+
+
+message CompleteUserTaskResponse {
+}
+
+
+
+message CancelUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+}
+
+
+message CancelUserTaskResponse {
+}
+
+message ClaimUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+}
+
+message ClaimUserTaskResponse {
+}
+
+message AssignUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+  string assignee = 3;
+}
+
+message AssignUserTaskResponse {
+}
+
+message UnclaimUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+}
+
+message UnclaimUserTaskResponse {
+}
+
+message SetUserTaskDelegateRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+  // 代办人 id（代为办理）：空串表示清空任务上的代办人
+  string delegateUserId = 3;
+}
+
+message SetUserTaskDelegateResponse {
+}
+
+message AddSignBeforeUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+  repeated string assignees = 3;
+  AddSignMode addSignMode = 4;
+}
+
+message AddSignBeforeUserTaskResponse {
+}
+
+message AddSignAfterUserTaskRequest {
+  int64 userTaskId = 1;
+  string tenantId = 2;
+  repeated string assignees = 3;
+  AddSignMode addSignMode = 4;
+}
+
+message AddSignAfterUserTaskResponse {
+}
+
+
+service UserTaskService {
+  /*
+   Iterates through all known partitions round-robin and activates up to the requested
+   maximum and streams them back to the client as they are activated.
+
+   Errors:
+    INVALID_ARGUMENT:
+     - type is blank (empty string, null)
+     - worker is blank (empty string, null)
+     - timeout less than 1
+     - maxJobsToActivate is less than 1
+  */
+  rpc CompleteUserTask (CompleteUserTaskRequest) returns (stream CompleteUserTaskResponse) {
+  }
+
+
+  /*
+   Iterates through all known partitions round-robin and activates up to the requested
+   maximum and streams them back to the client as they are activated.
+
+   Errors:
+    INVALID_ARGUMENT:
+     - type is blank (empty string, null)
+     - worker is blank (empty string, null)
+     - timeout less than 1
+     - maxJobsToActivate is less than 1
+  */
+  rpc CancelUserTask (CancelUserTaskRequest) returns (stream CancelUserTaskResponse) {
+  }
+
+  /*
+   * 签收用户任务：签收人不随请求传递，由引擎从授权元数据(x-authorization-metadata / Bearer)操作人身份设置；
+   * 授权开启时校验候选人归属，重复签收/非候选人返回 403 错误
+   */
+  rpc ClaimUserTask (ClaimUserTaskRequest) returns (stream ClaimUserTaskResponse) {
+  }
+
+  /*
+   * 改派用户任务（管理员动作）：新审批人 assignee 随请求传递，引擎仅改 assignee 不动候选人与变量；
+   * 授权开启时操作人须命中 admin 白名单，非管理员返回 403 错误
+   */
+  rpc AssignUserTask (AssignUserTaskRequest) returns (stream AssignUserTaskResponse) {
+  }
+
+  /*
+   * 取消签收用户任务：仅清空签收人(任务回到候选池)，不动候选人与变量；
+   * 授权开启时操作人须为当前签收人(admin 白名单旁路)，非签收人返回 403 错误
+   */
+  rpc UnclaimUserTask (UnclaimUserTaskRequest) returns (stream UnclaimUserTaskResponse) {
+  }
+
+  /*
+   * 设置用户任务代办人（代为办理，不是委托）：代办人 delegateUserId 随请求传递，引擎只改任务上的代办人、不改审批人，
+   * 空串清空；未接入授权体系时供业务后端直接指定代办人。
+   * 授权开启时操作人须为审批人本人或命中 admin 白名单，否则返回 403 错误
+   */
+  rpc SetUserTaskDelegate (SetUserTaskDelegateRequest) returns (stream SetUserTaskDelegateResponse) {
+  }
+
+
+  // 前加签：原任务冻结、加签归零解冻；要求任务已签收且建模声明 orcheng:addSign
+  rpc AddSignBeforeUserTask (AddSignBeforeUserTaskRequest) returns (stream AddSignBeforeUserTaskResponse) {
+  }
+
+
+  // 后加签预登记：完成前登记/追加名单，原任务完成时按登记创建加签任务
+  rpc AddSignAfterUserTask (AddSignAfterUserTaskRequest) returns (stream AddSignAfterUserTaskResponse) {
+  }
+}

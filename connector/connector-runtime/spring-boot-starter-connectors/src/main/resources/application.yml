@@ -2,6 +2,6 @@
 #  port: 9898
 
 # Local installation, point the client at the engine's gRPC endpoint
-#kunpeng:
+#orcheng:
 #  client:
 #    grpc-address: http://127.0.0.1:24108

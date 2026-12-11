@@ -10,8 +10,8 @@ To add the embeddable Connector runtime to your Spring Boot project, add the fol
 
 ```xml
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-runtime-spring</artifactId>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-runtime-spring</artifactId>
   <version>${version.connectors}</version>
 </dependency>
 ```

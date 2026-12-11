@@ -3,12 +3,12 @@
 This module provides a Spring Boot starter for the Connector runtime. The runtime code itself is
 provided by the [Connector Runtime Spring](../connector-runtime-spring) module.
 
-The starter builds on the engine client starter: the injected client is a `KunpengClient`, and
-all `kunpeng.client.*` options apply. For a local engine installation, point the client at the
+The starter builds on the engine client starter: the injected client is a `OrchengClient`, and
+all `orcheng.client.*` options apply. For a local engine installation, point the client at the
 default gRPC endpoint:
 
 ```yaml
-kunpeng:
+orcheng:
   client:
     grpc-address: http://127.0.0.1:24108
 ```
@@ -21,8 +21,8 @@ The Connector runtime used with this starter can be configured via the following
 
 | Property                                        | Description                                                        | Default |
 |-------------------------------------------------|--------------------------------------------------------------------|---------|
-| `kunpeng.connector.secretprovider.environment.enabled` | Whether the environment-based secret provider is active.    | `true`  |
-| `kunpeng.connector.secretprovider.discovery.enabled`  | Whether additional secret providers are discovered via `ServiceLoader`. | `true` |
+| `orcheng.connector.secretprovider.environment.enabled` | Whether the environment-based secret provider is active.    | `true`  |
+| `orcheng.connector.secretprovider.discovery.enabled`  | Whether additional secret providers are discovered via `ServiceLoader`. | `true` |
 
 ### Overriding Connector Configuration
 
@@ -32,7 +32,7 @@ useful when you need to customize connector types for specific use cases.
 **YAML configuration example:**
 
 ```yaml
-kunpeng:
+orcheng:
   client:
     worker:
       override:
@@ -43,7 +43,7 @@ kunpeng:
 **Properties file example:**
 
 ```properties
-kunpeng.client.worker.override.[com.anyilanxin.connector:http-json:1].type=com.anyilanxin.eaat:http-json:1
+orcheng.client.worker.override.[com.anyilanxin.connector:http-json:1].type=com.anyilanxin.eaat:http-json:1
 ```
 
 This configuration intercepts jobs with the original type and remaps them to be handled by a
@@ -57,7 +57,7 @@ For connector registration via environment variables instead of classpath discov
 
 ## Health endpoints
 
-The starter registers the `kunpengClient` and `startupCheck` health indicators. Example grouping
+The starter registers the `orchengClient` and `startupCheck` health indicators. Example grouping
 for readiness/liveness/startup probes:
 
 ```yaml
@@ -66,9 +66,9 @@ management:
     health:
       group:
         readiness:
-          include: kunpengClient
+          include: orchengClient
         liveness:
-          include: kunpengClient
+          include: orchengClient
         startup:
           include: startupCheck
 ```

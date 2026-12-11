@@ -24,7 +24,7 @@ import com.anyilanxin.connector.api.secret.SecretProvider;
 import com.anyilanxin.connector.api.validation.ValidationProvider;
 import com.anyilanxin.connector.runtime.core.AbstractConnectorContext;
 import com.anyilanxin.connector.runtime.core.secret.SecretFilter;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.core.JacksonException;

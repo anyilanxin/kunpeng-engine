@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "template-generator-http"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-element-template-http-dsl"
+    archiveName = "orcheng-connector-element-template-http-dsl"
 }
 
 

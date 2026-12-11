@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "postman-collections-parser"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-postman-collections-parser"
+    archiveName = "orcheng-connector-postman-collections-parser"
 }
 
 

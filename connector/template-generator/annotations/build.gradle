@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Element Template Generator Annotations"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-element-template-annotations"
+    archiveName = "orcheng-connector-element-template-annotations"
     licenseType = 'apache'
 }
 

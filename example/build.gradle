@@ -1,7 +1,7 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins {
-    id 'kunpeng.spring-boot'
+    id 'orcheng.spring-boot'
 }
 
 description = "AnYi Cloud Auth Service EE"

@@ -35,14 +35,14 @@ public class InstanceForwardingConfiguration {
   @Value("${server.port:8080}")
   private int appPort;
 
-  @Value("${kunpeng.connector.headless.serviceurl:}")
+  @Value("${orcheng.connector.headless.serviceurl:}")
   private String headlessServiceUrl;
 
-  @Value("${kunpeng.connector.hostname:${HOSTNAME:localhost}}")
+  @Value("${orcheng.connector.hostname:${HOSTNAME:localhost}}")
   private String hostname;
 
   @Bean
-  @ConditionalOnProperty(name = "kunpeng.connector.headless.serviceurl")
+  @ConditionalOnProperty(name = "orcheng.connector.headless.serviceurl")
   @ConditionalOnMissingBean
   public InstanceForwardingService instanceForwardingService(ObjectMapper objectMapper) {
     return new DefaultInstanceForwardingService(

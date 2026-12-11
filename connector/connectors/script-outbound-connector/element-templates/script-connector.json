@@ -37,7 +37,7 @@
         {
             "binding": {
                 "property": "type",
-                "type": "kunpeng:taskDefinition"
+                "type": "orcheng:taskDefinition"
             },
             "type": "Hidden",
             "value": "com.anyilanxin.connector:script-connector:1"
@@ -45,7 +45,7 @@
         {
             "binding": {
                 "name": "script.type",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Type",
             "id": "script.type",
@@ -72,7 +72,7 @@
             "feel": "optional",
             "binding": {
                 "name": "script.embedded",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": false,
             "label": "Script",
@@ -91,7 +91,7 @@
             "feel": "optional",
             "binding": {
                 "name": "script.language",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": false,
             "label": "Script Language",
@@ -110,7 +110,7 @@
             "feel": "optional",
             "binding": {
                 "name": "script.resource",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": false,
             "label": "Script resource",
@@ -124,7 +124,7 @@
             "feel": "required",
             "binding": {
                 "name": "context",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": false,
             "label": "Script context",
@@ -135,7 +135,7 @@
         {
             "description": "Version of the element template",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "elementTemplateVersion"
             },
             "label": "Version",
@@ -147,7 +147,7 @@
         {
             "description": "ID of the element template",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "elementTemplateId"
             },
             "label": "ID",
@@ -159,7 +159,7 @@
         {
             "description": "Name of variable to store the response in. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-variable\" target=\"_blank\">documentation<\/a>.",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultVariable"
             },
             "label": "Result variable",
@@ -171,7 +171,7 @@
             "description": "Expression to map the response into process variables. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-expression\" target=\"_blank\">documentation<\/a>.",
             "feel": "required",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultExpression"
             },
             "label": "Result expression",
@@ -183,7 +183,7 @@
             "description": "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/\" target=\"_blank\">documentation<\/a>.",
             "feel": "required",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "errorExpression"
             },
             "label": "Error expression",
@@ -196,7 +196,7 @@
             "feel": "optional",
             "binding": {
                 "property": "retries",
-                "type": "kunpeng:taskDefinition"
+                "type": "orcheng:taskDefinition"
             },
             "label": "Retries",
             "id": "retryCount",
@@ -207,7 +207,7 @@
         {
             "description": "ISO-8601 duration to wait between retries",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "retryBackoff"
             },
             "label": "Retry backoff",
@@ -219,7 +219,7 @@
         {
             "description": "ISO-8601 duration after which Zeebe considers this job timed out if not yet completed. Leave empty to use the default timeout",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "jobTimeout"
             },
             "optional": true,

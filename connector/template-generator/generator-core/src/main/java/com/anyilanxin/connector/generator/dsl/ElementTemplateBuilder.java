@@ -17,8 +17,8 @@
 package com.anyilanxin.connector.generator.dsl;
 
 import com.anyilanxin.connector.generator.dsl.ElementTemplate.ElementTypeWrapper;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskDefinition;
 import com.anyilanxin.connector.generator.java.annotation.BpmnType;
 import com.anyilanxin.connector.generator.java.annotation.FeelMode;
 import java.util.ArrayList;
@@ -76,7 +76,7 @@ public class ElementTemplateBuilder {
   public static ElementTemplateBuilder from(final ElementTemplate base) {
     Objects.requireNonNull(base, "base must not be null");
     final boolean outbound =
-        base.properties().stream().anyMatch(p -> p.binding instanceof KunpengTaskDefinition);
+        base.properties().stream().anyMatch(p -> p.binding instanceof OrchengTaskDefinition);
     final ElementTemplateBuilder builder =
         new ElementTemplateBuilder(outbound ? Mode.OUTBOUND : Mode.INBOUND);
     builder.id = base.id();
@@ -168,10 +168,10 @@ public class ElementTemplateBuilder {
   protected boolean isTypeAssigned() {
     return switch (mode) {
       case INBOUND ->
-          properties.stream().anyMatch(property -> property.binding.equals(KunpengProperty.TYPE));
+          properties.stream().anyMatch(property -> property.binding.equals(OrchengProperty.TYPE));
       case OUTBOUND ->
           properties.stream()
-              .anyMatch(property -> property.binding.equals(KunpengTaskDefinition.TYPE));
+              .anyMatch(property -> property.binding.equals(OrchengTaskDefinition.TYPE));
     };
   }
 
@@ -188,14 +188,14 @@ public class ElementTemplateBuilder {
               PropertyGroup.builder().id("connectorType").label("Connector type").build());
           property =
               StringProperty.builder()
-                  .binding(KunpengProperty.TYPE)
+                  .binding(OrchengProperty.TYPE)
                   .value(type)
                   .id("connectorType")
                   .group("connectorType")
                   .feel(FeelMode.disabled)
                   .build();
         } else {
-          property = HiddenProperty.builder().binding(KunpengProperty.TYPE).value(type).build();
+          property = HiddenProperty.builder().binding(OrchengProperty.TYPE).value(type).build();
         }
         break;
       case OUTBOUND:
@@ -207,7 +207,7 @@ public class ElementTemplateBuilder {
                   .build());
           property =
               StringProperty.builder()
-                  .binding(KunpengTaskDefinition.TYPE)
+                  .binding(OrchengTaskDefinition.TYPE)
                   .value(type)
                   .id("taskDefinitionType")
                   .group("taskDefinitionType")
@@ -215,7 +215,7 @@ public class ElementTemplateBuilder {
                   .build();
         } else {
           property =
-              HiddenProperty.builder().binding(KunpengTaskDefinition.TYPE).value(type).build();
+              HiddenProperty.builder().binding(OrchengTaskDefinition.TYPE).value(type).build();
         }
         break;
       default:

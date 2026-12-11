@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "template-generator-core"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-element-template-core"
+    archiveName = "orcheng-connector-element-template-core"
     licenseType = 'apache'
 }
 

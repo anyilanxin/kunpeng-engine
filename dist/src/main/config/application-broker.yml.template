@@ -2,20 +2,20 @@
 # 独立 broker 全量配置模板：内嵌网关关闭，客户端接入统一走独立 gateway
 # （搭配 application-gateway.yml.template 部署网关进程）
 #
-# 启动：java -jar kunpeng-xxx.jar（start.type 缺省即 broker）
+# 启动：java -jar orcheng-xxx.jar（start.type 缺省即 broker）
 # 使用：复制为 jar 同级 config/application-broker.yml 后按需删改；多节点部署时每个节点一份，
 #       修改 node-id 与 start-port（membership=start-port，业务端口=start-port+port-offset）；
 #       所列值均为默认值（注释掉的项为空默认或需按环境填写）
 #       基础配置（HTTP/actuator/日志）见 application.yml.template
 # ==============================================================================
 
-kunpeng:
+orcheng:
   # ================================ 集群（节点落位 + membership/SWIM） ================================
   cluster:
     # 本节点 ID（每节点必须不同：node01 / node02 / node03 ...）
     node-id: node02
     # 集群名称
-    cluster-name: kunpeng-cluster
+    cluster-name: orcheng-cluster
     # 种子节点（host:membership 端口）：指向首个节点 node01；所有节点保持一致即可自动加入集群
     seed-nodes:
       - 127.0.0.1:24109
@@ -149,10 +149,10 @@ kunpeng:
     sinks:
       dbms:
         # jar-path: /path/to/sink.jar  # 外部 sink jar（缺省从 classpath 加载）
-        className: com.anyilanxin.kunpeng.sink.rdbms.RdbmsSink
+        className: com.anyilanxin.orcheng.sink.rdbms.RdbmsSink
         args:
-          url: jdbc:mysql://localhost:3306/kunpeng_process?allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8&useSSL=false&rewriteBatchedStatement=true&serverTimezone=Asia/Shanghai
-          #          url: jdbc:postgresql://localhost:5432/kunpeng_process
+          url: jdbc:mysql://localhost:3306/orcheng_process?allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8&useSSL=false&rewriteBatchedStatement=true&serverTimezone=Asia/Shanghai
+          #          url: jdbc:postgresql://localhost:5432/orcheng_process
           userName: root
           password: root
           tablePrefix: ANYI_           # 生成表前缀（大写渲染）

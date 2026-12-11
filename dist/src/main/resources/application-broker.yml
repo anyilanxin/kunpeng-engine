@@ -1,9 +1,9 @@
 spring:
   application:
-    name: kunpeng-broker
+    name: orcheng-broker
     version: #@version@#
 
-kunpeng:
+orcheng:
   cluster:
     node-id: node01
     seed-nodes:

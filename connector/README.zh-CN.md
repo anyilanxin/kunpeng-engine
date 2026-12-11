@@ -1,4 +1,4 @@
-# Kunpeng 连接器
+# Orcheng 连接器
 
 本目录承载引擎的连接器生态：编写连接器的 SDK、把连接器作为 worker 挂到引擎 gRPC 接入点执行的运行时、开箱即用的连接器实现，以及 element-template 模板生成工具链。
 
@@ -17,8 +17,8 @@
 
 ## 坐标
 
-全部模块以 `com.anyilanxin.kunpeng` 为 group 发布，制品名统一 `kunpeng-connector-` 前缀（如
-`com.anyilanxin.kunpeng:kunpeng-connector-spring-boot-starter-connectors`）。
+全部模块以 `com.anyilanxin.orcheng` 为 group 发布，制品名统一 `orcheng-connector-` 前缀（如
+`com.anyilanxin.orcheng:orcheng-connector-spring-boot-starter-connectors`）。
 
 ## 快速开始
 
@@ -26,14 +26,14 @@
 
 ```xml
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-spring-boot-starter-connectors</artifactId>
-  <version>${version.kunpeng-connector}</version>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-spring-boot-starter-connectors</artifactId>
+  <version>${version.orcheng-connector}</version>
 </dependency>
 ```
 
 ```yaml
-kunpeng:
+orcheng:
   client:
     grpc-address: http://127.0.0.1:24108
 ```

@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector Object Mapper Config"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-object-mapper"
+    archiveName = "orcheng-connector-object-mapper"
     licenseType = 'apache'
 }
 

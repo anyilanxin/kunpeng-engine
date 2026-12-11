@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.outbound.jobstream;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -32,17 +32,17 @@ import tools.jackson.databind.ObjectMapper;
  *
  * <ul>
  *   <li><b>Explicit addresses</b> (preferred for Docker/NAT'd environments): provide base URLs via
- *       {@code kunpeng.connector.broker.monitoring.addresses} (comma-separated, e.g. {@code
+ *       {@code orcheng.connector.broker.monitoring.addresses} (comma-separated, e.g. {@code
  *       http://localhost:9600,http://localhost:9601}). No topology request is made.
  *   <li><b>Topology discovery</b> (fallback): when no addresses are configured, broker hosts are
- *       resolved at query time via {@link KunpengClient#newTopologyCommand()}. The monitoring port
+ *       resolved at query time via {@link OrchengClient#newTopologyCommand()}. The monitoring port
  *       defaults to {@code 9600} and can be overridden via {@code
- *       kunpeng.connector.broker.monitoring.port}.
+ *       orcheng.connector.broker.monitoring.port}.
  * </ul>
  *
  * <p>This client is used in standalone gateway deployments where the gateway's {@code
  * /actuator/jobstreams} endpoint cannot report broker-side streams (its {@code remote} field is
- * always empty). Enable with {@code kunpeng.connector.broker.monitoring.enabled=true}.
+ * always empty). Enable with {@code orcheng.connector.broker.monitoring.enabled=true}.
  */
 public class BrokerJobStreamClient {
 
@@ -51,7 +51,7 @@ public class BrokerJobStreamClient {
   // Explicit mode — null means use topology discovery instead
   private final List<URI> explicitBaseUris;
   // Topology mode — only used when explicitBaseUris is null
-  private final KunpengClient client;
+  private final OrchengClient client;
   private final int monitoringPort;
 
   private final ObjectMapper objectMapper;
@@ -59,7 +59,7 @@ public class BrokerJobStreamClient {
 
   /** Topology-discovery mode: broker hosts are resolved at query time via the topology API. */
   public BrokerJobStreamClient(
-      KunpengClient client, int monitoringPort, ObjectMapper objectMapper) {
+      OrchengClient client, int monitoringPort, ObjectMapper objectMapper) {
     this.explicitBaseUris = null;
     this.client = client;
     this.monitoringPort = monitoringPort;

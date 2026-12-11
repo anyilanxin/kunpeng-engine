@@ -91,7 +91,7 @@ management:
 logging:
   level:
     root: ${app.log-root-level:debug}
-    com.anyilanxin.kunpeng: ${app.log-kunpeng-package-level:info}
+    com.anyilanxin.orcheng: ${app.log-orcheng-package-level:info}
     com.anyilanxin: ${app.log-package-level:debug}
     com.alibaba.nacos: error
     io.camunda.client.impl.CamundaCallCredentials: error

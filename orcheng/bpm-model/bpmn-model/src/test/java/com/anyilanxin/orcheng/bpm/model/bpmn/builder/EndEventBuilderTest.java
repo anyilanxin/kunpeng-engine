@@ -1,0 +1,158 @@
+/*
+ * Copyright © 2017 camunda services GmbH (info@camunda.com)
+ * Copyright © 2026 anyilanxin zxh (anyilanxin@aliyun.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.anyilanxin.orcheng.bpm.model.bpmn.builder;
+
+import com.anyilanxin.orcheng.bpm.model.bpmn.Bpmn;
+import com.anyilanxin.orcheng.bpm.model.bpmn.BpmnModelInstance;
+import com.anyilanxin.orcheng.bpm.model.bpmn.impl.QueryImpl;
+import com.anyilanxin.orcheng.bpm.model.bpmn.instance.EndEvent;
+import com.anyilanxin.orcheng.bpm.model.bpmn.instance.ExtensionElements;
+import com.anyilanxin.orcheng.bpm.model.bpmn.instance.MessageEventDefinition;
+import com.anyilanxin.orcheng.bpm.model.bpmn.instance.orcheng.OrchengPublishMessage;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+public class EndEventBuilderTest {
+
+    @Test
+    void shouldSetCorrelationKey() {
+        // when
+        final BpmnModelInstance instance =
+                Bpmn.createExecutableProcess("process")
+                        .startEvent()
+                        .endEvent("message")
+                        .message(b -> b.name("message").orchengCorrelationKey("correlation-key-1"))
+                        .done();
+
+        // then
+        final EndEvent event = instance.getModelElementById("message");
+        final MessageEventDefinition messageEventDefinition = getEventDefinition(event);
+        final ExtensionElements extensionElements =
+                (ExtensionElements)
+                        messageEventDefinition.getUniqueChildElementByType(ExtensionElements.class);
+
+        assertThat(extensionElements.getChildElementsByType(OrchengPublishMessage.class))
+                .hasSize(1)
+                .extracting(OrchengPublishMessage::getCorrelationKey)
+                .containsExactly("correlation-key-1");
+    }
+
+    @Test
+    void shouldSetCorrelationKeyExpression() {
+        // when
+        final BpmnModelInstance instance =
+                Bpmn.createExecutableProcess("process")
+                        .startEvent()
+                        .endEvent("message")
+                        .message(b -> b.name("message").orchengCorrelationKeyExpression("correlationKeyExpr"))
+                        .done();
+
+        // then
+        final EndEvent event = instance.getModelElementById("message");
+        final MessageEventDefinition messageEventDefinition = getEventDefinition(event);
+        final ExtensionElements extensionElements =
+                (ExtensionElements)
+                        messageEventDefinition.getUniqueChildElementByType(ExtensionElements.class);
+
+        assertThat(extensionElements.getChildElementsByType(OrchengPublishMessage.class))
+                .hasSize(1)
+                .extracting(OrchengPublishMessage::getCorrelationKey)
+                .containsExactly("=correlationKeyExpr");
+    }
+
+    @Test
+    void shouldSetTimeToLive() {
+        // when
+        final BpmnModelInstance instance =
+                Bpmn.createExecutableProcess("process")
+                        .startEvent()
+                        .endEvent("message")
+                        .message(b -> b.name("message").orchengTimeToLive("PT10S"))
+                        .done();
+
+        // then
+        final EndEvent event = instance.getModelElementById("message");
+        final MessageEventDefinition messageEventDefinition = getEventDefinition(event);
+        final ExtensionElements extensionElements =
+                (ExtensionElements)
+                        messageEventDefinition.getUniqueChildElementByType(ExtensionElements.class);
+
+        assertThat(extensionElements.getChildElementsByType(OrchengPublishMessage.class))
+                .hasSize(1)
+                .extracting(OrchengPublishMessage::getTimeToLive)
+                .containsExactly("PT10S");
+    }
+
+    @Test
+    void shouldSetTimeToLiveExpression() {
+        // when
+        final BpmnModelInstance instance =
+                Bpmn.createExecutableProcess("process")
+                        .startEvent()
+                        .endEvent("message")
+                        .message(b -> b.name("message").orchengTimeToLiveExpression("timeToLiveExpr"))
+                        .done();
+
+        // then
+        final EndEvent event = instance.getModelElementById("message");
+        final MessageEventDefinition messageEventDefinition = getEventDefinition(event);
+        final ExtensionElements extensionElements =
+                (ExtensionElements)
+                        messageEventDefinition.getUniqueChildElementByType(ExtensionElements.class);
+
+        assertThat(extensionElements.getChildElementsByType(OrchengPublishMessage.class))
+                .hasSize(1)
+                .extracting(OrchengPublishMessage::getTimeToLive)
+                .containsExactly("=timeToLiveExpr");
+    }
+
+    @Test
+    void shouldSetCorrelationKeyAndTimeToLive() {
+        // when
+        final BpmnModelInstance instance =
+                Bpmn.createExecutableProcess("process")
+                        .startEvent()
+                        .endEvent("message")
+                        .message(
+                                m ->
+                                        m.orchengCorrelationKey("correlation-key")
+                                                .orchengTimeToLive("PT10S"))
+                        .done();
+
+        // then
+        final EndEvent event = instance.getModelElementById("message");
+        final MessageEventDefinition messageEventDefinition = getEventDefinition(event);
+        final ExtensionElements extensionElements =
+                (ExtensionElements)
+                        messageEventDefinition.getUniqueChildElementByType(ExtensionElements.class);
+
+        assertThat(extensionElements.getChildElementsByType(OrchengPublishMessage.class))
+                .hasSize(1)
+                .extracting(
+                        OrchengPublishMessage::getCorrelationKey,
+                        OrchengPublishMessage::getTimeToLive)
+                .containsExactly(tuple("correlation-key", "PT10S"));
+    }
+
+    private MessageEventDefinition getEventDefinition(final EndEvent event) {
+        return new QueryImpl<>(event.getEventDefinitions())
+                .filterByType(MessageEventDefinition.class)
+                .singleResult();
+    }
+}

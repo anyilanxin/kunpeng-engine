@@ -17,7 +17,7 @@
 package com.anyilanxin.connector.runtime;
 
 import com.anyilanxin.connector.runtime.metrics.ContextAwareLogbackMetrics;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import io.micrometer.core.instrument.binder.logging.LogbackMetrics;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureBefore;
@@ -37,9 +37,9 @@ public class ConnectorsObservabilityAutoConfiguration {
 
   @Bean(
       name =
-          "kunpengClientHealthIndicator") // overrides the health indicator from the client starter
-  public KunpengHealthIndicator kunpengClientHealthIndicator(final KunpengClient client) {
-    return new KunpengHealthIndicator(client);
+          "orchengClientHealthIndicator") // overrides the health indicator from the client starter
+  public OrchengHealthIndicator orchengClientHealthIndicator(final OrchengClient client) {
+    return new OrchengHealthIndicator(client);
   }
 
   @Bean(name = "startupCheck")

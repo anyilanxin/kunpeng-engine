@@ -28,7 +28,7 @@ import com.anyilanxin.connector.runtime.core.error.InvalidJobTimeoutException;
 import com.anyilanxin.connector.runtime.core.outbound.ConnectorResult;
 import com.anyilanxin.connector.runtime.core.secret.SecretFilter;
 import com.anyilanxin.connector.runtime.core.secret.SecretUtil;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import java.time.Duration;
 import java.util.*;
 import org.slf4j.Logger;

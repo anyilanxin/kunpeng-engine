@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.SignalSubscriptionMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.SignalSubscriptionMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.SignalSubscriptionDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.SignalSubscriptionDbModel">
     INSERT INTO ${table.signal_subscription} (
       signal_subscription_id, signal_name, signal_type, process_instance_id,
       activity_instance_id, process_definition_id, process_definition_key, activity_definition_key, state,
@@ -30,7 +30,7 @@
     )
   </insert>
 
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.SignalSubscriptionDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.SignalSubscriptionDbModel">
     UPDATE ${table.signal_subscription}
     SET state = #{state}
     WHERE signal_subscription_id = #{signalSubscriptionId}

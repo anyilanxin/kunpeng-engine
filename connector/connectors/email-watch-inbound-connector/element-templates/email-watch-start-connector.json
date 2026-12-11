@@ -33,7 +33,7 @@
         {
             "binding": {
                 "name": "inbound.type",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "type": "Hidden",
             "value": "com.anyilanxin.connector:emailwatchserviceinbound:1"
@@ -42,7 +42,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.username",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "Username",
@@ -55,7 +55,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.password",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "Password",
@@ -69,7 +69,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.url",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "IMAP protocol host URL",
@@ -83,7 +83,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.port",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "Port",
@@ -97,7 +97,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.timeout",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "Connection timeout",
@@ -111,7 +111,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.folder",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "Folder",
@@ -125,7 +125,7 @@
             "feel": "optional",
             "binding": {
                 "name": "inbound.pollingInterval",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": false,
             "label": "Polling interval",
@@ -139,7 +139,7 @@
             "feel": "required",
             "binding": {
                 "name": "activationCondition",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "optional": true,
             "label": "Activation condition",
@@ -151,7 +151,7 @@
             "description": "Name of variable to store the response in. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-variable\" target=\"_blank\">documentation<\/a>.",
             "binding": {
                 "name": "resultVariable",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "label": "Result variable",
             "id": "resultVariable",
@@ -163,7 +163,7 @@
             "feel": "required",
             "binding": {
                 "name": "resultExpression",
-                "type": "kunpeng:property"
+                "type": "orcheng:property"
             },
             "label": "Result expression",
             "id": "resultExpression",

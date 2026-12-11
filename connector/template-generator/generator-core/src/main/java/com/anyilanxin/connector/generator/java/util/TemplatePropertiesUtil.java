@@ -23,8 +23,8 @@ import com.anyilanxin.connector.api.annotation.Variable;
 import com.anyilanxin.connector.generator.dsl.*;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.PropertyBinding;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
@@ -267,10 +267,10 @@ public class TemplatePropertiesUtil {
     builder.id(path + "." + originalId);
     final var binding = builder.getBinding();
 
-    if (binding instanceof KunpengInput) {
-      builder.binding(createBinding(path + "." + ((KunpengInput) binding).name(), context));
-    } else if (binding instanceof KunpengProperty) {
-      builder.binding(createBinding(path + "." + ((KunpengProperty) binding).name(), context));
+    if (binding instanceof OrchengInput) {
+      builder.binding(createBinding(path + "." + ((OrchengInput) binding).name(), context));
+    } else if (binding instanceof OrchengProperty) {
+      builder.binding(createBinding(path + "." + ((OrchengProperty) binding).name(), context));
     }
 
     if (builder instanceof final DiscriminatorPropertyBuilder discriminatorPropertyBuilder) {
@@ -627,9 +627,9 @@ public class TemplatePropertiesUtil {
   static PropertyBinding createBinding(
       final String propertyName, final TemplateGenerationContext context) {
     if (context instanceof Outbound) {
-      return new KunpengInput(propertyName);
+      return new OrchengInput(propertyName);
     } else {
-      return new KunpengProperty(propertyName);
+      return new OrchengProperty(propertyName);
     }
   }
 }

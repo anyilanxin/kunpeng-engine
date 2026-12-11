@@ -12,4 +12,4 @@ logging:
 # supplies a mock client instead
 spring:
   autoconfigure:
-    exclude: com.anyilanxin.kunpeng.client.spring.configuration.KunpengAutoConfiguration
+    exclude: com.anyilanxin.orcheng.client.spring.configuration.OrchengAutoConfiguration

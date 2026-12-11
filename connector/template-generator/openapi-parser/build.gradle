@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "openapi-parser"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-openapi-parser"
+    archiveName = "orcheng-connector-openapi-parser"
 }
 
 

@@ -1,6 +1,6 @@
 spring:
   application:
-    name: kunpeng-gateway
+    name: orcheng-gateway
     version: #@version@#
   # REST 请求体缓冲上限（BPMN 部署走 base64，需高于默认 256KB；超限走 DataBufferLimitException → 413）
   codec:
@@ -13,7 +13,7 @@ springdoc:
   swagger-ui:
     enabled: true
 # Web 控制台（默认开启，未配置用户时不可登录；示例：
-kunpeng:
+orcheng:
   gateway:
     webapp:
       enabled: true

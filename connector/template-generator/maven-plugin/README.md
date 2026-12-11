@@ -27,8 +27,8 @@ Add the following plugin to your `pom.xml`:
 ```xml
 
 <plugin>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-element-template-maven-plugin</artifactId>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-element-template-maven-plugin</artifactId>
   <version>${version}</version>
   <executions>
     <execution>

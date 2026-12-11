@@ -1,6 +1,6 @@
-# Kunpeng Monitor
+# Orcheng Monitor
 
-Kunpeng 引擎的本地监控观测栈：Prometheus 采集 + Grafana 面板，一条命令拉起。
+Orcheng 引擎的本地监控观测栈：Prometheus 采集 + Grafana 面板，一条命令拉起。
 
 引擎自身（gateway / broker）通过 Spring Boot Actuator 在**管理端口（默认 9600）**的 `/actuator/prometheus` 暴露全部 Micrometer 指标；本目录只负责采集与展示，不包含引擎进程。
 
@@ -15,9 +15,9 @@ monitor/
 └── grafana/
     ├── provisioning/
     │   ├── datasources/datasources.yml # Prometheus 数据源（自动装配）
-    │   └── dashboards/dashboard.yml    # 面板文件供给（Kunpeng 目录，自动加载）
+    │   └── dashboards/dashboard.yml    # 面板文件供给（Orcheng 目录，自动加载）
     └── dashboards/
-        └── kunpeng.json                # 全系统单面板（六个分节，80 个图表）
+        └── orcheng.json                # 全系统单面板（六个分节，80 个图表）
 ```
 
 ## 快速开始
@@ -29,7 +29,7 @@ docker compose down         # 停止（保留数据卷）
 docker compose down -v      # 停止并清空数据卷
 ```
 
-打开 http://localhost:3000（默认账号 admin / kunpeng，见 `.env`）。面板放在 Grafana 的 **Kunpeng** 目录下，随 provisioning 自动加载，修改 JSON 文件后约 30s 自动热更新。
+打开 http://localhost:3000（默认账号 admin / orcheng，见 `.env`）。面板放在 Grafana 的 **Orcheng** 目录下，随 provisioning 自动加载，修改 JSON 文件后约 30s 自动热更新。
 
 ## 接入引擎节点
 
@@ -43,7 +43,7 @@ docker compose down -v      # 停止并清空数据卷
 
 ## 面板结构
 
-全系统为**一块面板** `Kunpeng`（uid=`kunpeng`），按行分六个分节，自上而下覆盖整个引擎：
+全系统为**一块面板** `Orcheng`（uid=`orcheng`），按行分六个分节，自上而下覆盖整个引擎：
 
 | 分节 | 覆盖内容 |
 |------|---------|

@@ -9,7 +9,7 @@ ${AnsiColor.MAGENTA}
       安一兰心(AN YI LAN XIN)
 
     :: Spring Boot Version ::    ${spring-boot.formatted-version}
-    :: AnYi        Kunpeng ::     ${spring.application.name}(${spring.application.version})
+    :: AnYi        Orcheng ::     ${spring.application.name}(${spring.application.version})
     :: Official    Website ::     https://anyilanxin.com
 
 ${AnsiColor.DEFAULT}

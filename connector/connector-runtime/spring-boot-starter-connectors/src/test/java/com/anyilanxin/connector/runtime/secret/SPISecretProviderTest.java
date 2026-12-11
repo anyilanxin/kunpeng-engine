@@ -26,7 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest(
     classes = {TestConnectorRuntimeApplication.class},
-    properties = {"kunpeng.connector.secretprovider.environment.enabled=false"})
+    properties = {"orcheng.connector.secretprovider.environment.enabled=false"})
 public class SPISecretProviderTest {
 
   @Autowired SecretProviderAggregator secretProviderAggregator;

@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.*;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.ClientStatusException;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.ClientStatusException;
 import com.anyilanxin.connector.api.inbound.CorrelationFailureHandlingStrategy;
 import com.anyilanxin.connector.api.inbound.CorrelationResult.Failure;
 import com.anyilanxin.connector.api.inbound.CorrelationResult.Success;
@@ -46,12 +46,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class InboundCorrelationHandlerTest {
 
-  private KunpengClient client;
+  private OrchengClient client;
   private InboundCorrelationHandler handler;
 
   @BeforeEach
   public void initMock() {
-    client = mock(KunpengClient.class);
+    client = mock(OrchengClient.class);
     handler = new InboundCorrelationHandler(client, TestObjectMapperSupplier.INSTANCE);
   }
 

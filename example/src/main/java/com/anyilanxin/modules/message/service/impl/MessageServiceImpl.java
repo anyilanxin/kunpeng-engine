@@ -1,9 +1,9 @@
 package com.anyilanxin.modules.message.service.impl;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.message.correlation.MessageCorrelationCommand;
 import com.anyilanxin.modules.message.controller.dto.MessageCorrelationDto;
 import com.anyilanxin.modules.message.service.IMessageService;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.message.correlation.MessageCorrelationCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@Autowired})
 public class MessageServiceImpl implements IMessageService {
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   @Override
   public String messageCorrelation(final MessageCorrelationDto dto) {

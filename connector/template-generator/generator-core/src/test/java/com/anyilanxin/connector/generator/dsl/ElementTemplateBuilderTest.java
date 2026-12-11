@@ -57,7 +57,7 @@ public class ElementTemplateBuilderTest {
                     StringProperty.builder()
                         .id("propA1")
                         .group("groupA")
-                        .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
+                        .binding(new PropertyBinding.OrchengTaskHeader("propA1"))
                         .value("a1"))
                 .build())
         .steps(List.of(new LeafStep("Step", "Step description", List.of("keyword"), "presetId")))
@@ -194,7 +194,7 @@ public class ElementTemplateBuilderTest {
             .version(1);
 
     final var replacementWithoutId =
-        HiddenProperty.builder().binding(new PropertyBinding.KunpengTaskHeader("someHeader")).build();
+        HiddenProperty.builder().binding(new PropertyBinding.OrchengTaskHeader("someHeader")).build();
 
     assertThatThrownBy(() -> builder.replaceProperty(replacementWithoutId))
         .isInstanceOf(IllegalArgumentException.class)
@@ -217,12 +217,12 @@ public class ElementTemplateBuilderTest {
                     StringProperty.builder()
                         .id("propA1")
                         .group("groupA")
-                        .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
+                        .binding(new PropertyBinding.OrchengTaskHeader("propA1"))
                         .value("a1"),
                     StringProperty.builder()
                         .id("propA2")
                         .group("groupA")
-                        .binding(new PropertyBinding.KunpengTaskHeader("propA2"))
+                        .binding(new PropertyBinding.OrchengTaskHeader("propA2"))
                         .value("a2"))
                 .build(),
             PropertyGroup.builder()
@@ -232,7 +232,7 @@ public class ElementTemplateBuilderTest {
                     StringProperty.builder()
                         .id("propB1")
                         .group("groupB")
-                        .binding(new PropertyBinding.KunpengTaskHeader("propB1"))
+                        .binding(new PropertyBinding.OrchengTaskHeader("propB1"))
                         .value("b1"))
                 .build())
         .build();
@@ -281,7 +281,7 @@ public class ElementTemplateBuilderTest {
         StringProperty.builder()
             .id("propA2")
             .group("groupA")
-            .binding(new PropertyBinding.KunpengTaskHeader("propA2"))
+            .binding(new PropertyBinding.OrchengTaskHeader("propA2"))
             .value("replaced")
             .build();
 
@@ -302,7 +302,7 @@ public class ElementTemplateBuilderTest {
         StringProperty.builder()
             .id("propA1")
             .group("groupA")
-            .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
+            .binding(new PropertyBinding.OrchengTaskHeader("propA1"))
             .value("replaced")
             .build();
 
@@ -345,7 +345,7 @@ public class ElementTemplateBuilderTest {
                         StringProperty.builder()
                             .id("propA1")
                             .group("groupA")
-                            .binding(new PropertyBinding.KunpengTaskHeader("propA1"))
+                            .binding(new PropertyBinding.OrchengTaskHeader("propA1"))
                             .value("a1"))
                     .build(),
                 PropertyGroup.builder()
@@ -355,7 +355,7 @@ public class ElementTemplateBuilderTest {
                         StringProperty.builder()
                             .id("propB1")
                             .group("groupB")
-                            .binding(new PropertyBinding.KunpengTaskHeader("propB1"))
+                            .binding(new PropertyBinding.OrchengTaskHeader("propB1"))
                             .value("b1"))
                     .build(),
                 PropertyGroup.builder()
@@ -365,7 +365,7 @@ public class ElementTemplateBuilderTest {
                         StringProperty.builder()
                             .id("propC1")
                             .group("groupC")
-                            .binding(new PropertyBinding.KunpengTaskHeader("propC1"))
+                            .binding(new PropertyBinding.OrchengTaskHeader("propC1"))
                             .value("c1"))
                     .build())
             .build();
@@ -384,7 +384,7 @@ public class ElementTemplateBuilderTest {
         StringProperty.builder()
             .id("propA2")
             .group("groupA")
-            .binding(new PropertyBinding.KunpengTaskHeader("propA2"))
+            .binding(new PropertyBinding.OrchengTaskHeader("propA2"))
             .value("replaced")
             .build();
 

@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.ActivityInstanceMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.ActivityInstanceMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.ActivityInstanceDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.ActivityInstanceDbModel">
     INSERT INTO ${table.activity_instance} (
       activity_instance_id, process_instance_id, root_process_instance_id,
       parent_activity_instance_id, call_process_instance_id, process_definition_id,
@@ -38,7 +38,7 @@
   </insert>
 
   <!-- 只更新可变列：start_time 等创建期列不被任何后续事件覆盖 -->
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.ActivityInstanceDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.ActivityInstanceDbModel">
     UPDATE ${table.activity_instance}
     SET task_id = #{taskId},
         assignee = #{assignee},

@@ -46,7 +46,7 @@ public class SchemaRule implements Rule {
    * Pinned schema version. Bump deliberately (in lockstep with the @kunpeng-io schema package
    * upgrade) rather than tracking {@code latest}, so validator behavior is reproducible across CI
    * runs and local machines. Override at runtime via {@code --schema-url} or {@code
-   * KUNPENG_TEMPLATE_SCHEMA_URL}.
+   * ORCHENG_TEMPLATE_SCHEMA_URL}.
    */
   public static final String SCHEMA_VERSION = "2026.11.1";
 

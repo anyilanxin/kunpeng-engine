@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.core.testutil.response;
 
-import com.anyilanxin.kunpeng.client.command.processinstance.CreateProcessInstanceCommandResponse;
+import com.anyilanxin.orcheng.client.command.processinstance.CreateProcessInstanceCommandResponse;
 
 public class ProcessInstanceEventDummy implements CreateProcessInstanceCommandResponse {
 

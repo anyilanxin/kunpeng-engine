@@ -45,7 +45,7 @@
         {
             "binding": {
                 "property": "type",
-                "type": "kunpeng:taskDefinition"
+                "type": "orcheng:taskDefinition"
             },
             "type": "Hidden",
             "value": "com.anyilanxin.connector:http-json:1"
@@ -54,7 +54,7 @@
             "description": "Choose the authentication type. Select 'None' if no authentication is necessary",
             "binding": {
                 "name": "authentication.type",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Type",
             "id": "authenticationType",
@@ -83,7 +83,7 @@
         {
             "binding": {
                 "name": "method",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "id": "method",
             "label": "Method",
@@ -117,7 +117,7 @@
             "feel": "optional",
             "binding": {
                 "name": "url",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "URL",
             "type": "String",
@@ -135,7 +135,7 @@
             "feel": "required",
             "binding": {
                 "name": "queryParameters",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Query parameters",
@@ -147,7 +147,7 @@
             "feel": "required",
             "binding": {
                 "name": "headers",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "HTTP headers",
@@ -162,7 +162,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.token",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Bearer token",
             "type": "String",
@@ -178,7 +178,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.oauthTokenEndpoint",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "OAuth token endpoint",
             "type": "String",
@@ -194,7 +194,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.clientId",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Client ID",
             "type": "String",
@@ -210,7 +210,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.clientSecret",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Client secret",
             "type": "String",
@@ -226,7 +226,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.scopes",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Scopes",
@@ -242,7 +242,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.audience",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Audience",
@@ -257,7 +257,7 @@
             "description": "Send client ID and client secret as Basic Auth request in the header, or as client credentials in the request body",
             "binding": {
                 "name": "authentication.clientAuthentication",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Client authentication",
             "id": "authentication.clientAuthentication",
@@ -283,7 +283,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.username",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Username",
             "type": "String",
@@ -298,7 +298,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.password",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Password",
             "type": "String",
@@ -309,7 +309,7 @@
             "description": "Sets the timeout in seconds to establish a connection or 0 for an infinite timeout",
             "binding": {
                 "name": "connectionTimeoutInSeconds",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "feel": "optional",
             "optional": true,
@@ -339,7 +339,7 @@
             "feel": "optional",
             "binding": {
                 "name": "body",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Request body",
@@ -349,7 +349,7 @@
         {
             "description": "Name of variable to store the response in. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-variable\" target=\"_blank\">documentation<\/a>",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultVariable"
             },
             "label": "Result variable",
@@ -360,7 +360,7 @@
             "description": "Expression to map the response into process variables. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#result-expression\" target=\"_blank\">documentation<\/a>",
             "feel": "required",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultExpression"
             },
             "label": "Result expression",
@@ -371,7 +371,7 @@
             "description": "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/#bpmn-errors\" target=\"_blank\">documentation<\/a>",
             "feel": "required",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "errorExpression"
             },
             "label": "Error expression",

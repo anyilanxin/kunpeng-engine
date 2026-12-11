@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.UserTaskMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.UserTaskMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.UserTaskDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.UserTaskDbModel">
     INSERT INTO ${table.user_task} (
       task_id, activity_instance_id, process_instance_id, business_key, process_definition_id,
       process_definition_key, task_definition_key, task_definition_name, assignee, owner,
@@ -40,7 +40,7 @@
   </insert>
 
   <!-- 只更新可变列：start_time / task_definition_key 等创建期列不被任何后续事件覆盖 -->
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.UserTaskDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.UserTaskDbModel">
     UPDATE ${table.user_task}
     SET assignee = #{assignee},
         owner = #{owner},

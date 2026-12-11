@@ -41,7 +41,7 @@ import com.anyilanxin.connector.runtime.core.inbound.activitylog.ActivitySource;
 import com.anyilanxin.connector.runtime.core.inbound.correlation.InboundCorrelationHandler;
 import com.anyilanxin.connector.runtime.core.inbound.details.InboundConnectorDetails.ValidInboundConnectorDetails;
 import com.anyilanxin.connector.runtime.core.secret.SecretFilter;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -64,7 +64,7 @@ public class InboundConnectorContextImpl extends AbstractConnectorContext
   private final Consumer<Throwable> cancellationCallback;
   private final ActivityLogWriter activityLogWriter;
   private final Long activationTimestamp;
-  private final KunpengClient client;
+  private final OrchengClient client;
   private ValidInboundConnectorDetails connectorDetails;
   private Health health = Health.unknown();
   private @Nullable Map<String, Object> propertiesWithSecrets;
@@ -77,7 +77,7 @@ public class InboundConnectorContextImpl extends AbstractConnectorContext
       Consumer<Throwable> cancellationCallback,
       ObjectMapper objectMapper,
       ActivityLogWriter activityLogWriter,
-      KunpengClient client) {
+      OrchengClient client) {
     super(secretProvider, SecretFilter.allowAll(), validationProvider);
     this.correlationHandler = correlationHandler;
     this.connectorDetails = connectorDetails;

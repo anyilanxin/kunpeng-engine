@@ -22,8 +22,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.anyilanxin.connector.generator.java.annotation.FeelMode;
@@ -66,13 +66,13 @@ public class ElementTemplateSerializationTest {
                             .description("The username for authentication.")
                             .constraints(PropertyConstraints.builder().notEmpty(true).build())
                             .feel(FeelMode.optional)
-                            .binding(new KunpengInput("authentication.user")),
+                            .binding(new OrchengInput("authentication.user")),
                         StringProperty.builder()
                             .label("Token")
                             .description("The token for authentication.")
                             .constraints(PropertyConstraints.builder().notEmpty(true).build())
                             .feel(FeelMode.staticFeel)
-                            .binding(new KunpengInput("authentication.token")))
+                            .binding(new OrchengInput("authentication.token")))
                     .build(),
                 PropertyGroup.builder()
                     .id("compose")
@@ -82,19 +82,19 @@ public class ElementTemplateSerializationTest {
                             .choices(List.of(new DropdownChoice("message", "Compose a message")))
                             .label("Type")
                             .description("The type of message to compose")
-                            .binding(new KunpengInput("compose.type")),
+                            .binding(new OrchengInput("compose.type")),
                         DropdownProperty.builder()
                             .choices(
                                 List.of(
                                     new DropdownChoice("With topic", "withTopic"),
                                     new DropdownChoice("Without topic", "withoutTopic")))
                             .label("With topic?")
-                            .binding(new KunpengInput("compose.withTopic")),
+                            .binding(new OrchengInput("compose.withTopic")),
                         TextProperty.builder()
                             .label("Topic")
                             .description("The topic of the message")
                             .feel(FeelMode.optional)
-                            .binding(new KunpengInput("compose.topic"))
+                            .binding(new OrchengInput("compose.topic"))
                             .condition(
                                 new AllMatch(
                                     new Equals("compose.type", "message"),
@@ -102,7 +102,7 @@ public class ElementTemplateSerializationTest {
                         TextProperty.builder()
                             .label("Message")
                             .feel(FeelMode.optional)
-                            .binding(new KunpengInput("message"))
+                            .binding(new OrchengInput("message"))
                             .condition(new PropertyCondition.Equals("compose.type", "message"))
                             .constraints(PropertyConstraints.builder().notEmpty(true).build()))
                     .build(),
@@ -114,12 +114,12 @@ public class ElementTemplateSerializationTest {
                         StringProperty.builder()
                             .label("Result Variable")
                             .description("Name of variable to store the response in")
-                            .binding(new KunpengTaskHeader("resultVariable")),
+                            .binding(new OrchengTaskHeader("resultVariable")),
                         TextProperty.builder()
                             .label("Result Expression")
                             .description("Expression to map the response into process variables")
                             .feel(FeelMode.required)
-                            .binding(new KunpengTaskHeader("resultExpression")))
+                            .binding(new OrchengTaskHeader("resultExpression")))
                     .build(),
                 PropertyGroup.builder()
                     .id("errors")
@@ -131,7 +131,7 @@ public class ElementTemplateSerializationTest {
                                 "Expression to handle errors. Details in the <a href=\"https://docs.camunda.io/docs/components/connectors/use-connectors/\" target=\"_blank\">documentation</a>.")
                             .group("errors")
                             .feel(FeelMode.required)
-                            .binding(new KunpengTaskHeader("errorExpression")))
+                            .binding(new OrchengTaskHeader("errorExpression")))
                     .build())
             .build();
 
@@ -159,7 +159,7 @@ public class ElementTemplateSerializationTest {
               PropertyGroup.builder()
                   .id("default")
                   .label("Properties")
-                  .properties(StringProperty.builder().label("Foo").binding(new KunpengInput("foo")))
+                  .properties(StringProperty.builder().label("Foo").binding(new OrchengInput("foo")))
                   .build());
     }
 

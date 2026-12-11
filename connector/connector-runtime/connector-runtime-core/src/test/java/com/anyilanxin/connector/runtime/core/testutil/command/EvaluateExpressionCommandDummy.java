@@ -16,8 +16,8 @@
  */
 package com.anyilanxin.connector.runtime.core.testutil.command;
 
-import com.anyilanxin.kunpeng.client.command.KunpengClientFutureImpl;
-import com.anyilanxin.kunpeng.client.command.expression.EvaluateExpressionCommand;
+import com.anyilanxin.orcheng.client.command.OrchengClientFutureImpl;
+import com.anyilanxin.orcheng.client.command.expression.EvaluateExpressionCommand;
 import com.anyilanxin.connector.runtime.core.testutil.response.EvaluateExpressionResponseDummy;
 import java.io.InputStream;
 import java.time.Duration;
@@ -109,9 +109,9 @@ public class EvaluateExpressionCommandDummy implements EvaluateExpressionCommand
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
-  public KunpengClientFutureImpl send() {
+  public OrchengClientFutureImpl send() {
     Object result = resultResolver.apply(expressions.getLast());
-    KunpengClientFutureImpl future = new KunpengClientFutureImpl<>();
+    OrchengClientFutureImpl future = new OrchengClientFutureImpl<>();
     future.complete(new EvaluateExpressionResponseDummy(result));
     return future;
   }

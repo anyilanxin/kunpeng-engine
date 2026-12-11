@@ -17,8 +17,8 @@
 package com.anyilanxin.connector.generator.dsl;
 
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengSubscriptionProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengSubscriptionProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.IsActive;
 import com.anyilanxin.connector.generator.dsl.PropertyConstraints.Pattern;
@@ -138,7 +138,7 @@ public class CommonProperties {
         .group("activation")
         .feel(FeelMode.required)
         .optional(true)
-        .binding(new KunpengProperty("activationCondition"));
+        .binding(new OrchengProperty("activationCondition"));
   }
 
   public static PropertyBuilder consumeUnmatchedEvents() {
@@ -149,7 +149,7 @@ public class CommonProperties {
             "Unmatched events are rejected by default, allowing the upstream service to handle the error. Check this box to consume unmatched events and return a success response")
         .group("activation")
         .value(true)
-        .binding(new KunpengProperty("consumeUnmatchedEvents"));
+        .binding(new OrchengProperty("consumeUnmatchedEvents"));
   }
 
   public static PropertyBuilder correlationKeyProcess() {
@@ -159,7 +159,7 @@ public class CommonProperties {
         .description("Sets up the correlation key from process variables")
         .group("correlation")
         .feel(FeelMode.required)
-        .binding(KunpengSubscriptionProperty.CORRELATION_KEY)
+        .binding(OrchengSubscriptionProperty.CORRELATION_KEY)
         .constraints(PropertyConstraints.builder().notEmpty(true).build());
   }
 
@@ -170,7 +170,7 @@ public class CommonProperties {
         .description("Extracts the correlation key from the incoming message payload")
         .group("correlation")
         .feel(FeelMode.required)
-        .binding(new KunpengProperty("correlationKeyExpression"))
+        .binding(new OrchengProperty("correlationKeyExpression"))
         .constraints(PropertyConstraints.builder().notEmpty(true).build());
   }
 
@@ -182,7 +182,7 @@ public class CommonProperties {
         .group("correlation")
         .feel(FeelMode.required)
         .optional(true)
-        .binding(new KunpengProperty("messageIdExpression"));
+        .binding(new OrchengProperty("messageIdExpression"));
   }
 
   public static PropertyBuilder messageTtl() {
@@ -197,7 +197,7 @@ public class CommonProperties {
                 .notEmpty(false)
                 .pattern(new Pattern("^(PT.*|)$", "must be an ISO-8601 duration"))
                 .build())
-        .binding(new KunpengProperty("messageTtl"));
+        .binding(new OrchengProperty("messageTtl"));
   }
 
   public static PropertyBuilder messageNameUuid() {
@@ -224,7 +224,7 @@ public class CommonProperties {
             "Indicates whether correlation is required. This is needed for event-based subprocess message start events")
         .group("correlation")
         .value("notRequired")
-        .binding(new KunpengProperty("correlationRequired"));
+        .binding(new OrchengProperty("correlationRequired"));
   }
 
   public static PropertyBuilder deduplicationModeManualFlag() {
@@ -235,7 +235,7 @@ public class CommonProperties {
         .description(
             "By default, similar connectors receive the same deduplication ID. Customize by activating manual mode")
         .value(false)
-        .binding(new KunpengProperty("deduplicationModeManualFlag"));
+        .binding(new OrchengProperty("deduplicationModeManualFlag"));
   }
 
   public static PropertyBuilder deduplicationId() {
@@ -244,7 +244,7 @@ public class CommonProperties {
         .label("Deduplication ID")
         .group("deduplication")
         .feel(FeelMode.disabled)
-        .binding(new KunpengProperty("deduplicationId"))
+        .binding(new OrchengProperty("deduplicationId"))
         .constraints(
             PropertyConstraints.builder()
                 .notEmpty(true)
@@ -262,7 +262,7 @@ public class CommonProperties {
         .group("deduplication")
         .value("MANUAL")
         .condition(new IsActive("deduplicationId", true))
-        .binding(new KunpengProperty("deduplicationMode"));
+        .binding(new OrchengProperty("deduplicationMode"));
   }
 
   public static PropertyBuilder deduplicationModeAuto() {
@@ -271,7 +271,7 @@ public class CommonProperties {
         .group("deduplication")
         .value("AUTO")
         .condition(new IsActive("deduplicationId", false))
-        .binding(new KunpengProperty("deduplicationMode"));
+        .binding(new OrchengProperty("deduplicationMode"));
   }
 
   /**
@@ -295,6 +295,6 @@ public class CommonProperties {
             "Synchronous or Asynchronous <a href=\"https://docs.camunda.io/docs/components/connectors/protocol/http-webhook/#response-mode\" target=\"_blank\">response handling</a>")
         .group("synchronousResponse")
         .value("false")
-        .binding(new KunpengProperty("synchronousResponse"));
+        .binding(new OrchengProperty("synchronousResponse"));
   }
 }

@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.core.testutil.response;
 
-import com.anyilanxin.kunpeng.client.command.processinstance.CreateProcessInstanceWithResultCommandResponse;
+import com.anyilanxin.orcheng.client.command.processinstance.CreateProcessInstanceWithResultCommandResponse;
 import java.util.Map;
 import tools.jackson.databind.ObjectMapper;
 

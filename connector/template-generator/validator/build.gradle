@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Element Template Validator"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-element-template-validator"
+    archiveName = "orcheng-connector-element-template-validator"
 }
 
 

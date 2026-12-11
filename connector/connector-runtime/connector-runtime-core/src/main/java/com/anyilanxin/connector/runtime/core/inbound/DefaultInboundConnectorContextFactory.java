@@ -22,7 +22,7 @@ import com.anyilanxin.connector.runtime.core.inbound.activitylog.ActivityLogWrit
 import com.anyilanxin.connector.runtime.core.inbound.correlation.InboundCorrelationHandler;
 import com.anyilanxin.connector.runtime.core.inbound.details.InboundConnectorDetails.ValidInboundConnectorDetails;
 import com.anyilanxin.connector.runtime.core.secret.SecretProviderAggregator;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import java.util.Objects;
 import java.util.function.Consumer;
 import tools.jackson.databind.ObjectMapper;
@@ -32,14 +32,14 @@ public class DefaultInboundConnectorContextFactory implements InboundConnectorCo
   private final InboundCorrelationHandler correlationHandler;
   private final SecretProviderAggregator secretProviderAggregator;
   private final ValidationProvider validationProvider;
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   public DefaultInboundConnectorContextFactory(
       final ObjectMapper mapper,
       final InboundCorrelationHandler correlationHandler,
       final SecretProviderAggregator secretProviderAggregator,
       final ValidationProvider validationProvider,
-      final KunpengClient client) {
+      final OrchengClient client) {
     this.objectMapper = mapper;
     this.correlationHandler = correlationHandler;
     this.secretProviderAggregator = secretProviderAggregator;

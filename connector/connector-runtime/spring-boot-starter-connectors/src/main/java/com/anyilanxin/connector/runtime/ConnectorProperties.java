@@ -20,8 +20,8 @@ import java.time.Duration;
 import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Configuration properties for Kunpeng Connectors. */
-@ConfigurationProperties(prefix = "kunpeng.connector")
+/** Configuration properties for Orcheng Connectors. */
+@ConfigurationProperties(prefix = "orcheng.connector")
 public record ConnectorProperties(
     SecretProvider secretProvider,
     VirtualThreads virtualThreads,

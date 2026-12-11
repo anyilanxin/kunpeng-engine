@@ -1,5 +1,5 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
     id 'template-generator'
 }
 
@@ -11,7 +11,7 @@ elementTemplate {
 description = "Script Outbound Connector"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-script-outbound-connector"
+    archiveName = "orcheng-script-outbound-connector"
 }
 
 

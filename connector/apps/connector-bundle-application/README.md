@@ -16,14 +16,14 @@ Build the executable jar and point it at the engine:
 
 ```bash
 ./gradlew :connector:apps:connector-bundle-application:bootJar
-java -jar connector/apps/connector-bundle-application/build/libs/kunpeng-connector-bundle-application-VERSION.jar
+java -jar connector/apps/connector-bundle-application/build/libs/orcheng-connector-bundle-application-VERSION.jar
 ```
 
 ### Docker
 
 ```bash
 ./gradlew :connector:apps:connector-bundle-application:bootJar
-docker build -t kunpeng-connector-bundle connector/apps/connector-bundle-application
+docker build -t orcheng-connector-bundle connector/apps/connector-bundle-application
 ```
 
 The image runs `/start.sh`, which launches the jar through the Spring Boot PropertiesLauncher
@@ -36,7 +36,7 @@ The bundled configuration (`src/main/resources/application.yml`) tunes worker de
 engine endpoint is set at startup:
 
 ```yaml
-kunpeng:
+orcheng:
   client:
     grpc-address: http://127.0.0.1:24108
     worker:
@@ -46,14 +46,14 @@ kunpeng:
 ```
 
 An `http://` address opens a plaintext channel, an `https://` address uses TLS (an explicit
-`kunpeng.client.plaintext` property overrides both). All `kunpeng.client.*` options of the
+`orcheng.client.plaintext` property overrides both). All `orcheng.client.*` options of the
 engine client starter apply. The engine's default gRPC endpoint is `127.0.0.1:24108`
 (derived from `start-port − port-offset`).
 
 ## Endpoints
 
 - `GET /outbound` — lists the registered outbound connectors with their job types
-- `/actuator/health` — readiness (`kunpengClient`), liveness (`kunpengClient`) and startup
+- `/actuator/health` — readiness (`orchengClient`), liveness (`orchengClient`) and startup
   (`startupCheck`) health groups
 - `/actuator/prometheus`, `/actuator/metrics`, `/actuator/loggers` — metrics and log inspection
 

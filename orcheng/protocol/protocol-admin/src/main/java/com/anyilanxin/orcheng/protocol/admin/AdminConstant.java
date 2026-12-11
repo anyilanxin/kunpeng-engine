@@ -1,0 +1,27 @@
+/*
+ * Copyright © 2026 anyilanxin zxh (anyilanxin@aliyun.com)
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
+ *
+ * Software distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.anyilanxin.orcheng.protocol.admin;
+
+/**
+ * 管理协议常量定义。
+ *
+ * @author zxuanhong
+ * @since 2026.9.0
+ */
+public interface AdminConstant {
+  /** 调度延迟2分钟 */
+  int DISPATCH_PLAN_TIME = 60 * 1000;
+
+  /** 调度执行超时4分钟 */
+  int DISPATCH_EXECUTION_TIMEOUT = 4 * 60 * 1000;
+}

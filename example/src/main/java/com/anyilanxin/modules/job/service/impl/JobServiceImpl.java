@@ -18,11 +18,6 @@ import static com.anyilanxin.core.BaseService.toPageData;
 import com.anyilanxin.core.AnYiPageResult;
 import com.anyilanxin.core.AnYiResultStatus;
 import com.anyilanxin.core.exception.AnYiResponseException;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobClient;
-import com.anyilanxin.kunpeng.client.command.message.correlation.MessageCorrelationCommand;
-import com.anyilanxin.kunpeng.client.spring.annotation.JobWorker;
 import com.anyilanxin.modules.job.controller.dto.JobCompleteDto;
 import com.anyilanxin.modules.job.controller.dto.JobDto;
 import com.anyilanxin.modules.job.controller.dto.JobPageDto;
@@ -32,6 +27,11 @@ import com.anyilanxin.modules.job.mapper.JobMapper;
 import com.anyilanxin.modules.job.service.IJobService;
 import com.anyilanxin.modules.job.service.vo.JobPageVo;
 import com.anyilanxin.modules.job.service.vo.JobVo;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.worker.JobClient;
+import com.anyilanxin.orcheng.client.command.message.correlation.MessageCorrelationCommand;
+import com.anyilanxin.orcheng.client.spring.annotation.JobWorker;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import io.github.linpeilie.Converter;
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class JobServiceImpl extends ServiceImpl<JobMapper, JobEntity> implements IJobService {
   private final Converter converter;
   private final JobMapper mapper;
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   @Override
   @Transactional(rollbackFor = {Exception.class, Error.class})

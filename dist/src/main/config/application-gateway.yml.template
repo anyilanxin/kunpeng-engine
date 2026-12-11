@@ -2,19 +2,19 @@
 # 独立网关全量配置模板：纯 gateway 进程（无 broker 存储），接收客户端命令并转发到 broker 集群
 # （与 application-broker.yml.template 搭配：broker 关闭内嵌网关，客户端接入统一走本进程）
 #
-# 启动：java -Dstart.type=gateway -jar kunpeng-xxx.jar（gateway profile 由启动器注入）
+# 启动：java -Dstart.type=gateway -jar orcheng-xxx.jar（gateway profile 由启动器注入）
 # 使用：复制为 jar 同级 config/application-gateway.yml 后按需删改；
 #       所列值均为默认值（注释掉的项为空默认或需按环境填写）
 #       基础配置（HTTP/actuator/日志）见 application.yml.template
 # ==============================================================================
 
-kunpeng:
+orcheng:
   # ================================ 集群（节点落位 + membership/SWIM） ================================
   cluster:
     # 网关节点 ID（集群内唯一，建议与 broker 区分命名：gateway01 / gateway02 ...）
     node-id: gateway01
     # 集群名称
-    cluster-name: kunpeng-cluster
+    cluster-name: orcheng-cluster
     # 种子节点（host:membership 端口）：指向 broker node01，网关借此加入集群发现 broker 列表
     seed-nodes:
       - 127.0.0.1:24109
@@ -59,7 +59,7 @@ kunpeng:
       # socket-receive-buffer: 2MB    # socket 接收缓冲（默认系统值）
       # security:                     # 本平面 TLS 覆盖（结构同 cluster.security，默认继承集群 security）
 
-  # ================================ 网关 gRPC（独立网关，绑定 kunpeng.gateway.*） ================================
+  # ================================ 网关 gRPC（独立网关，绑定 orcheng.gateway.*） ================================
   gateway:
     # 命令转发到 broker 的默认超时
     request-timeout: 15s

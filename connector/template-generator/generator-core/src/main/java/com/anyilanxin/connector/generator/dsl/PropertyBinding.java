@@ -23,9 +23,9 @@ public sealed interface PropertyBinding {
   @JsonProperty("type")
   String type();
 
-  record KunpengInput(String name) implements PropertyBinding {
+  record OrchengInput(String name) implements PropertyBinding {
 
-    public KunpengInput(final String name) {
+    public OrchengInput(final String name) {
       this.name = sanitizeName(name);
     }
 
@@ -43,46 +43,46 @@ public sealed interface PropertyBinding {
 
     @Override
     public String type() {
-      return "kunpeng:input";
+      return "orcheng:input";
     }
   }
 
-  record KunpengTaskHeader(String key) implements PropertyBinding {
+  record OrchengTaskHeader(String key) implements PropertyBinding {
 
     @Override
     public String type() {
-      return "kunpeng:taskHeader";
+      return "orcheng:taskHeader";
     }
   }
 
-  record KunpengTaskDefinition(String property) implements PropertyBinding {
+  record OrchengTaskDefinition(String property) implements PropertyBinding {
 
-    public static KunpengTaskDefinition TYPE = new KunpengTaskDefinition("type");
-    public static KunpengTaskDefinition RETRIES = new KunpengTaskDefinition("retries");
+    public static OrchengTaskDefinition TYPE = new OrchengTaskDefinition("type");
+    public static OrchengTaskDefinition RETRIES = new OrchengTaskDefinition("retries");
 
     @Override
     public String type() {
-      return "kunpeng:taskDefinition";
+      return "orcheng:taskDefinition";
     }
   }
 
-  record KunpengProperty(String name) implements PropertyBinding {
+  record OrchengProperty(String name) implements PropertyBinding {
 
-    public static KunpengProperty TYPE = new KunpengProperty("inbound.type");
+    public static OrchengProperty TYPE = new OrchengProperty("inbound.type");
 
     @Override
     public String type() {
-      return "kunpeng:property";
+      return "orcheng:property";
     }
   }
 
-  record KunpengSubscriptionProperty(String name) implements PropertyBinding {
-    public static KunpengSubscriptionProperty CORRELATION_KEY =
-        new KunpengSubscriptionProperty("correlationKey");
+  record OrchengSubscriptionProperty(String name) implements PropertyBinding {
+    public static OrchengSubscriptionProperty CORRELATION_KEY =
+        new OrchengSubscriptionProperty("correlationKey");
 
     @Override
     public String type() {
-      return "bpmn:Message#kunpeng:subscription#property";
+      return "bpmn:Message#orcheng:subscription#property";
     }
   }
 
@@ -95,11 +95,11 @@ public sealed interface PropertyBinding {
     }
   }
 
-  record KunpengLinkedResource(String linkName, String property) implements PropertyBinding {
+  record OrchengLinkedResource(String linkName, String property) implements PropertyBinding {
 
     @Override
     public String type() {
-      return "kunpeng:linkedResource";
+      return "orcheng:linkedResource";
     }
   }
 

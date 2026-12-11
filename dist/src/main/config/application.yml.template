@@ -1,5 +1,5 @@
 # ==============================================================================
-# kunpeng 通用基础配置模板（所有形态共用：单节点内嵌 / 独立 broker / 独立 gateway）
+# orcheng 通用基础配置模板（所有形态共用：单节点内嵌 / 独立 broker / 独立 gateway）
 #
 # 使用：复制为 jar 同级 config/application.yml（外部配置优先于 jar 内默认值），
 #       并按节点形态搭配 application-single.yml.template / application-broker.yml.template /
@@ -28,7 +28,7 @@ management:
   health.defaults.enabled: true
   endpoint:
     info.access: unrestricted
-    # 运行时动态调整日志级别（POST /actuator/loggers/com.anyilanxin.kunpeng）
+    # 运行时动态调整日志级别（POST /actuator/loggers/com.anyilanxin.orcheng）
     loggers.access: unrestricted
     # Prometheus 抓取指标（GET /actuator/prometheus）
     prometheus.access: unrestricted

@@ -31,9 +31,9 @@ import static org.mockito.Mockito.when;
 
 import com.github.tomakehurst.wiremock.junit5.WireMockRuntimeInfo;
 import com.github.tomakehurst.wiremock.junit5.WireMockTest;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.BrokerInfo;
-import com.anyilanxin.kunpeng.client.command.topology.TopologyCommandResponse;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.BrokerInfo;
+import com.anyilanxin.orcheng.client.command.topology.TopologyCommandResponse;
 import com.anyilanxin.connector.jackson.ConnectorsObjectMapperSupplier;
 import java.io.IOException;
 import java.net.URI;
@@ -178,7 +178,7 @@ class BrokerJobStreamClientTest {
   }
 
   private BrokerJobStreamClient clientFromTopology(int port, String... hosts) {
-    KunpengClient client = mock(KunpengClient.class, RETURNS_DEEP_STUBS);
+    OrchengClient client = mock(OrchengClient.class, RETURNS_DEEP_STUBS);
     TopologyCommandResponse topology = mock(TopologyCommandResponse.class);
     List<BrokerInfo> brokers =
         Arrays.stream(hosts)

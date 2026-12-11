@@ -37,7 +37,7 @@
         {
             "binding": {
                 "property": "type",
-                "type": "kunpeng:taskDefinition"
+                "type": "orcheng:taskDefinition"
             },
             "type": "Hidden",
             "value": "com.anyilanxin.connector:http-json:1"
@@ -45,7 +45,7 @@
         {
             "binding": {
                 "name": "method",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Method",
             "type": "Dropdown",
@@ -78,7 +78,7 @@
             "feel": "optional",
             "binding": {
                 "name": "url",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "URL",
             "type": "String",
@@ -96,7 +96,7 @@
             "feel": "required",
             "binding": {
                 "name": "queryParameters",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Query Parameters",
@@ -108,7 +108,7 @@
             "feel": "required",
             "binding": {
                 "name": "headers",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "HTTP Headers",
@@ -118,7 +118,7 @@
         {
             "binding": {
                 "name": "authentication.type",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "type": "Hidden",
             "value": "basic"
@@ -127,7 +127,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.username",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Username",
             "type": "String",
@@ -138,7 +138,7 @@
             "feel": "optional",
             "binding": {
                 "name": "authentication.password",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Password",
             "type": "String",
@@ -150,7 +150,7 @@
             "feel": "required",
             "binding": {
                 "name": "body",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Request Body",
@@ -160,7 +160,7 @@
         {
             "description": "Name of variable to store the response in",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultVariable"
             },
             "label": "Result Variable",
@@ -171,7 +171,7 @@
             "description": "Expression to map the response into process variables",
             "feel": "required",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultExpression"
             },
             "label": "Result Expression",

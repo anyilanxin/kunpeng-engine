@@ -17,7 +17,7 @@
 package com.anyilanxin.connector.feel;
 
 import com.anyilanxin.connector.jackson.ConnectorsObjectMapperSupplier;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -25,7 +25,7 @@ import tools.jackson.databind.ObjectMapper;
  * sub-builders so that backend-specific options (e.g. {@code scopeKey}, {@code tenantId}) are only
  * reachable for the backend that actually supports them.
  *
- * <p>Pick {@link #local()} for embedded Expression evaluation, or {@link #client(KunpengClient)}
+ * <p>Pick {@link #local()} for embedded Expression evaluation, or {@link #client(OrchengClient)}
  * for cluster-based evaluation (allowing access to cluster variables like {@code
  * camunda.vars.env.*}).
  *
@@ -48,12 +48,12 @@ public final class FeelExpressionEvaluatorBuilder {
     return new LocalStep();
   }
 
-  /** Start building a {@link KunpengClientFeelExpressionEvaluator}. */
-  public static KunpengClientStep client(final KunpengClient client) {
+  /** Start building a {@link OrchengClientFeelExpressionEvaluator}. */
+  public static OrchengClientStep client(final OrchengClient client) {
     if (client == null) {
       throw new IllegalArgumentException("client must not be null");
     }
-    return new KunpengClientStep(client);
+    return new OrchengClientStep(client);
   }
 
   /** Step builder for the embedded Expression engine evaluator. */
@@ -66,27 +66,27 @@ public final class FeelExpressionEvaluatorBuilder {
   }
 
   /** Step builder for the cluster-based evaluator. */
-  public static final class KunpengClientStep {
-    private final KunpengClient client;
+  public static final class OrchengClientStep {
+    private final OrchengClient client;
     private String tenantId;
     private Long scopeKey;
     private ObjectMapper objectMapper;
 
-    private KunpengClientStep(final KunpengClient client) {
+    private OrchengClientStep(final OrchengClient client) {
       this.client = client;
     }
 
-    public KunpengClientStep tenantId(final String tenantId) {
+    public OrchengClientStep tenantId(final String tenantId) {
       this.tenantId = tenantId;
       return this;
     }
 
-    public KunpengClientStep scopeKey(final Long scopeKey) {
+    public OrchengClientStep scopeKey(final Long scopeKey) {
       this.scopeKey = scopeKey;
       return this;
     }
 
-    public KunpengClientStep objectMapper(final ObjectMapper objectMapper) {
+    public OrchengClientStep objectMapper(final ObjectMapper objectMapper) {
       this.objectMapper = objectMapper;
       return this;
     }
@@ -94,7 +94,7 @@ public final class FeelExpressionEvaluatorBuilder {
     public FeelExpressionEvaluator build() {
       final ObjectMapper mapper =
           objectMapper != null ? objectMapper : ConnectorsObjectMapperSupplier.getCopy();
-      return new KunpengClientFeelExpressionEvaluator(client, tenantId, scopeKey, mapper);
+      return new OrchengClientFeelExpressionEvaluator(client, tenantId, scopeKey, mapper);
     }
   }
 }

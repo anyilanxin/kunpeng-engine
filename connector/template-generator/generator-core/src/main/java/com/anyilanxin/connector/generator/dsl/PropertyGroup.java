@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.connector.generator.dsl;
 
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -48,12 +48,12 @@ public record PropertyGroup(
         .label("Output mapping")
         .properties(
             CommonProperties.resultVariable(resultVariableValue)
-                .binding(new KunpengTaskHeader("resultVariable"))
+                .binding(new OrchengTaskHeader("resultVariable"))
                 .build(),
             withExampleTooltip(
                     CommonProperties.resultExpression(resultExpressionValue),
                     resultExpressionExampleTooltip)
-                .binding(new KunpengTaskHeader("resultExpression"))
+                .binding(new OrchengTaskHeader("resultExpression"))
                 .build())
         .build();
   }
@@ -65,10 +65,10 @@ public record PropertyGroup(
               .label("Connector")
               .properties(
                   CommonProperties.version(version)
-                      .binding(new KunpengTaskHeader("elementTemplateVersion"))
+                      .binding(new OrchengTaskHeader("elementTemplateVersion"))
                       .build(),
                   CommonProperties.id(id)
-                      .binding(new KunpengTaskHeader("elementTemplateId"))
+                      .binding(new OrchengTaskHeader("elementTemplateId"))
                       .build())
               .build();
 
@@ -81,12 +81,12 @@ public record PropertyGroup(
         .label("Output mapping")
         .properties(
             CommonProperties.resultVariable(resultVariableValue)
-                .binding(new KunpengProperty("resultVariable"))
+                .binding(new OrchengProperty("resultVariable"))
                 .build(),
             withExampleTooltip(
                     CommonProperties.resultExpression(resultExpressionValue),
                     resultExpressionExampleTooltip)
-                .binding(new KunpengProperty("resultExpression"))
+                .binding(new OrchengProperty("resultExpression"))
                 .build())
         .build();
   }
@@ -97,7 +97,7 @@ public record PropertyGroup(
           .label("Error handling")
           .properties(
               CommonProperties.errorExpression()
-                  .binding(new KunpengTaskHeader("errorExpression"))
+                  .binding(new OrchengTaskHeader("errorExpression"))
                   .build())
           .build();
 
@@ -106,11 +106,11 @@ public record PropertyGroup(
           .id("retries")
           .label("Retries")
           .properties(
-              CommonProperties.retryCount().binding(KunpengTaskDefinition.RETRIES).build(),
+              CommonProperties.retryCount().binding(OrchengTaskDefinition.RETRIES).build(),
               CommonProperties.retryBackoff()
-                  .binding(new KunpengTaskHeader("retryBackoff"))
+                  .binding(new OrchengTaskHeader("retryBackoff"))
                   .build(),
-              CommonProperties.jobTimeout().binding(new KunpengTaskHeader("jobTimeout")).build())
+              CommonProperties.jobTimeout().binding(new OrchengTaskHeader("jobTimeout")).build())
           .build();
 
   public static PropertyGroup ACTIVATION_GROUP =
@@ -119,7 +119,7 @@ public record PropertyGroup(
           .label("Activation")
           .properties(
               CommonProperties.activationCondition()
-                  .binding(new KunpengProperty("activationCondition"))
+                  .binding(new OrchengProperty("activationCondition"))
                   .build())
           .build();
 
@@ -129,10 +129,10 @@ public record PropertyGroup(
           .label("Activation")
           .properties(
               CommonProperties.activationCondition()
-                  .binding(new KunpengProperty("activationCondition"))
+                  .binding(new OrchengProperty("activationCondition"))
                   .build(),
               CommonProperties.consumeUnmatchedEvents()
-                  .binding(new KunpengProperty("consumeUnmatchedEvents"))
+                  .binding(new OrchengProperty("consumeUnmatchedEvents"))
                   .build())
           .build();
 

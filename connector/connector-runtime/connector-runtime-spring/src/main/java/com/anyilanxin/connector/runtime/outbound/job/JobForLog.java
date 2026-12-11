@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.outbound.job;
 
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import java.util.Map;
 
 record JobForLog(

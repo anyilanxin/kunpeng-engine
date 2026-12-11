@@ -13,8 +13,8 @@ Include the job worker runtime utilities as maven dependency:
 ```xml
 
 <dependency>
-    <groupId>com.anyilanxin.kunpeng</groupId>
-    <artifactId>kunpeng-connector-runtime-core</artifactId>
+    <groupId>com.anyilanxin.orcheng</groupId>
+    <artifactId>orcheng-connector-runtime-core</artifactId>
     <version>${version.connectors}</version>
 </dependency>
 ```
@@ -22,7 +22,7 @@ Include the job worker runtime utilities as maven dependency:
 You can create a job worker by wrapping a Connector function like this:
 
 ```java
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import com.anyilanxin.connector.slack.outbound.SlackFunction;
 import com.anyilanxin.connector.runtime.jobworker.api.outbound.ConnectorJobHandler;
 
@@ -30,7 +30,7 @@ public class Main {
 
     public static void main(String[] args) {
 
-        var client = KunpengClient.newClientBuilder().build();
+        var client = OrchengClient.newClientBuilder().build();
 
         client.newWorker()
                 .jobType("slack")

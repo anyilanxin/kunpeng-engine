@@ -1,9 +1,9 @@
 package com.anyilanxin.modules.signal.service.impl;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.signal.correlation.SignalCorrelationCommand;
 import com.anyilanxin.modules.signal.controller.dto.SignalCorrelationDto;
 import com.anyilanxin.modules.signal.service.ISignalService;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.signal.correlation.SignalCorrelationCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@Autowired})
 public class SignalServiceImpl implements ISignalService {
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   @Override
   public String signalCorrelation(final SignalCorrelationDto dto) {

@@ -1,0 +1,73 @@
+/*
+ * Copyright Camunda Services GmbH and/or licensed to Camunda Services GmbH
+ * Copyright © 2026 anyilanxin zxh (anyilanxin@aliyun.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.anyilanxin.orcheng.bpm.model.dmn.impl;
+
+import static com.anyilanxin.orcheng.bpm.model.dmn.impl.DmnModelConstants.*;
+
+import com.anyilanxin.orcheng.bpm.model.dmn.Dmn;
+import com.anyilanxin.orcheng.bpm.model.dmn.DmnModelException;
+import com.anyilanxin.orcheng.bpm.model.xml.ModelParseException;
+import com.anyilanxin.orcheng.bpm.model.xml.impl.ModelImpl;
+import com.anyilanxin.orcheng.bpm.model.xml.impl.parser.AbstractModelParser;
+import com.anyilanxin.orcheng.bpm.model.xml.instance.DomDocument;
+import java.io.InputStream;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.validation.SchemaFactory;
+
+public class DmnParser extends AbstractModelParser {
+
+  private static final String W3C_XML_SCHEMA = "http://www.w3.org/2001/XMLSchema";
+
+  public DmnParser() {
+    schemaFactory = SchemaFactory.newInstance(W3C_XML_SCHEMA);
+    addSchema(DMN15_NS, createSchema(DMN_15_SCHEMA_LOCATION, DmnParser.class.getClassLoader()));
+    addSchema(DMN14_NS, createSchema(DMN_14_SCHEMA_LOCATION, DmnParser.class.getClassLoader()));
+    addSchema(DMN13_NS, createSchema(DMN_13_SCHEMA_LOCATION, DmnParser.class.getClassLoader()));
+    addSchema(DMN12_NS, createSchema(DMN_12_SCHEMA_LOCATION, DmnParser.class.getClassLoader()));
+    addSchema(DMN11_NS, createSchema(DMN_11_SCHEMA_LOCATION, DmnParser.class.getClassLoader()));
+    addSchema(
+        DMN11_ALTERNATIVE_NS,
+        createSchema(DMN_11_ALTERNATIVE_SCHEMA_LOCATION, DmnParser.class.getClassLoader()));
+  }
+
+  @Override
+  protected void configureFactory(final DocumentBuilderFactory dbf) {
+    // XSD 校验统一由基类的 validateModel（schema 构造期编译一次）执行；
+    // 不在 factory 上挂 schema 源，否则每次解析都会重新装载编译全部 DMN XSD
+    super.configureFactory(dbf);
+  }
+
+  @Override
+  protected DmnModelInstanceImpl createModelInstance(final DomDocument document) {
+    return new DmnModelInstanceImpl(
+        (ModelImpl) Dmn.INSTANCE.getDmnModel(), Dmn.INSTANCE.getDmnModelBuilder(), document);
+  }
+
+  @Override
+  public DmnModelInstanceImpl parseModelFromStream(final InputStream inputStream) {
+    try {
+      return (DmnModelInstanceImpl) super.parseModelFromStream(inputStream);
+    } catch (final ModelParseException e) {
+      throw new DmnModelException("Unable to parse model", e);
+    }
+  }
+
+  @Override
+  public DmnModelInstanceImpl getEmptyModel() {
+    return (DmnModelInstanceImpl) super.getEmptyModel();
+  }
+}

@@ -91,7 +91,7 @@ The generated Element Template will contain two properties:
       "label": "Name",
       "binding": {
         "name": "name",
-        "type": "kunpeng:input"
+        "type": "orcheng:input"
       },
       "type": "String"
     },
@@ -100,7 +100,7 @@ The generated Element Template will contain two properties:
       "label": "Value",
       "binding": {
         "name": "nested.value",
-        "type": "kunpeng:input"
+        "type": "orcheng:input"
       },
       "type": "String"
     }
@@ -265,7 +265,7 @@ like message start events or message catch events.
 
 ## Property binding
 
-Every generated property is bound to a connector input (`kunpeng:input` mapping). The binding name is derived from the
+Every generated property is bound to a connector input (`orcheng:input` mapping). The binding name is derived from the
 field name. Other bindings, like task headers, are currently not supported by the `@TemplateProperty` annotation.
 
 ## Icons

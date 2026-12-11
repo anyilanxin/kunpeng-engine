@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector Utils"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-utils"
+    archiveName = "orcheng-connector-utils"
     licenseType = 'apache'
 }
 

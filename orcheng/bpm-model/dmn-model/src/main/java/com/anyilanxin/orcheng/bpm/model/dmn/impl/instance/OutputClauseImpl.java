@@ -1,0 +1,111 @@
+/*
+ * Copyright Camunda Services GmbH and/or licensed to Camunda Services GmbH
+ * Copyright © 2026 anyilanxin zxh (anyilanxin@aliyun.com)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.anyilanxin.orcheng.bpm.model.dmn.impl.instance;
+
+import static com.anyilanxin.orcheng.bpm.model.dmn.impl.DmnModelConstants.*;
+
+import com.anyilanxin.orcheng.bpm.model.dmn.instance.DefaultOutputEntry;
+import com.anyilanxin.orcheng.bpm.model.dmn.instance.DmnElement;
+import com.anyilanxin.orcheng.bpm.model.dmn.instance.OutputClause;
+import com.anyilanxin.orcheng.bpm.model.dmn.instance.OutputValues;
+import com.anyilanxin.orcheng.bpm.model.xml.ModelBuilder;
+import com.anyilanxin.orcheng.bpm.model.xml.impl.instance.ModelTypeInstanceContext;
+import com.anyilanxin.orcheng.bpm.model.xml.type.ModelElementTypeBuilder;
+import com.anyilanxin.orcheng.bpm.model.xml.type.ModelElementTypeBuilder.ModelTypeInstanceProvider;
+import com.anyilanxin.orcheng.bpm.model.xml.type.attribute.Attribute;
+import com.anyilanxin.orcheng.bpm.model.xml.type.child.ChildElement;
+import com.anyilanxin.orcheng.bpm.model.xml.type.child.SequenceBuilder;
+
+public class OutputClauseImpl extends DmnElementImpl implements OutputClause {
+
+  protected static Attribute<String> nameAttribute;
+  protected static Attribute<String> typeRefAttribute;
+
+  protected static ChildElement<OutputValues> outputValuesChild;
+  protected static ChildElement<DefaultOutputEntry> defaultOutputEntryChild;
+
+  public OutputClauseImpl(final ModelTypeInstanceContext instanceContext) {
+    super(instanceContext);
+  }
+
+  @Override
+  public String getName() {
+    return nameAttribute.getValue(this);
+  }
+
+  @Override
+  public void setName(final String name) {
+    nameAttribute.setValue(this, name);
+  }
+
+  @Override
+  public String getTypeRef() {
+    return typeRefAttribute.getValue(this);
+  }
+
+  @Override
+  public void setTypeRef(final String typeRef) {
+    typeRefAttribute.setValue(this, typeRef);
+  }
+
+  @Override
+  public OutputValues getOutputValues() {
+    return outputValuesChild.getChild(this);
+  }
+
+  @Override
+  public void setOutputValues(final OutputValues outputValues) {
+    outputValuesChild.setChild(this, outputValues);
+  }
+
+  @Override
+  public DefaultOutputEntry getDefaultOutputEntry() {
+    return defaultOutputEntryChild.getChild(this);
+  }
+
+  @Override
+  public void setDefaultOutputEntry(final DefaultOutputEntry defaultOutputEntry) {
+    defaultOutputEntryChild.setChild(this, defaultOutputEntry);
+  }
+
+  public static void registerType(final ModelBuilder modelBuilder) {
+    final ModelElementTypeBuilder typeBuilder =
+        modelBuilder
+            .defineType(OutputClause.class, DMN_ELEMENT_OUTPUT_CLAUSE)
+            .namespaceUri(LATEST_DMN_NS)
+            .extendsType(DmnElement.class)
+            .instanceProvider(
+                new ModelTypeInstanceProvider<OutputClause>() {
+                  @Override
+                  public OutputClause newInstance(final ModelTypeInstanceContext instanceContext) {
+                    return new OutputClauseImpl(instanceContext);
+                  }
+                });
+
+    nameAttribute = typeBuilder.stringAttribute(DMN_ATTRIBUTE_NAME).build();
+
+    typeRefAttribute = typeBuilder.stringAttribute(DMN_ATTRIBUTE_TYPE_REF).build();
+
+    final SequenceBuilder sequenceBuilder = typeBuilder.sequence();
+
+    outputValuesChild = sequenceBuilder.element(OutputValues.class).build();
+
+    defaultOutputEntryChild = sequenceBuilder.element(DefaultOutputEntry.class).build();
+
+    typeBuilder.build();
+  }
+}

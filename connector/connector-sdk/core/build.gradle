@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector SDK Core"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-sdk-core"
+    archiveName = "orcheng-connector-sdk-core"
     licenseType = 'apache'
 }
 

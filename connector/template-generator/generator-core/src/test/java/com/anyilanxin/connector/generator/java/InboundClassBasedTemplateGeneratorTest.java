@@ -29,8 +29,8 @@ import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
 import com.anyilanxin.connector.generator.dsl.HiddenProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyBinding.MessageProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengSubscriptionProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengSubscriptionProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.IsActive;
@@ -57,7 +57,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       for (final var template : templates) {
         final var property =
             template.properties().stream()
-                .filter(p -> p.getBinding().equals(KunpengProperty.TYPE))
+                .filter(p -> p.getBinding().equals(OrchengProperty.TYPE))
                 .findFirst()
                 .orElseThrow();
         assertThat(property.getType()).isEqualTo("Hidden");
@@ -71,7 +71,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       for (final var template : templates) {
         final var property = getPropertyByLabel("Result variable", template);
         assertThat(property.getType()).isEqualTo("String");
-        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
+        assertThat(property.getBinding().type()).isEqualTo("orcheng:property");
         assertThat(property.getFeel()).isNull();
       }
     }
@@ -83,7 +83,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       for (final var template : templates) {
         final var property = getPropertyByLabel("Result variable", template);
         assertThat(property.getType()).isEqualTo("String");
-        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
+        assertThat(property.getBinding().type()).isEqualTo("orcheng:property");
         assertThat(property.getFeel()).isNull();
         assertThat(property.getValue()).isEqualTo("myResultVariable");
       }
@@ -95,7 +95,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       for (final var template : templates) {
         final var property = getPropertyByLabel("Result expression", template);
         assertThat(property.getType()).isEqualTo("Text");
-        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
+        assertThat(property.getBinding().type()).isEqualTo("orcheng:property");
         assertThat(property.getFeel()).isEqualTo(FeelMode.required);
       }
     }
@@ -107,7 +107,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       for (final var template : templates) {
         final var property = getPropertyByLabel("Result expression", template);
         assertThat(property.getType()).isEqualTo("Text");
-        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
+        assertThat(property.getBinding().type()).isEqualTo("orcheng:property");
         assertThat(property.getFeel()).isEqualTo(FeelMode.required);
         assertThat(property.getValue()).isEqualTo("={ myResponse: request }");
       }
@@ -129,8 +129,8 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       for (final var template : templates) {
         final var property = getPropertyByLabel("Activation condition", template);
         assertThat(property.getType()).isEqualTo("String");
-        assertThat(property.getBinding().type()).isEqualTo("kunpeng:property");
-        assertThat(((KunpengProperty) property.getBinding()).name()).isEqualTo("activationCondition");
+        assertThat(property.getBinding().type()).isEqualTo("orcheng:property");
+        assertThat(((OrchengProperty) property.getBinding()).name()).isEqualTo("activationCondition");
         assertThat(property.getFeel()).isEqualTo(FeelMode.required);
       }
     }
@@ -243,16 +243,16 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
         assertThat(correlationKeyProperty).isNotNull();
         assertThat(correlationKeyProperty.getType()).isEqualTo("String");
         assertThat(correlationKeyProperty.getBinding().type())
-            .isEqualTo("bpmn:Message#kunpeng:subscription#property");
-        assertThat(((KunpengSubscriptionProperty) correlationKeyProperty.getBinding()).name())
+            .isEqualTo("bpmn:Message#orcheng:subscription#property");
+        assertThat(((OrchengSubscriptionProperty) correlationKeyProperty.getBinding()).name())
             .isEqualTo("correlationKey");
 
         final var correlationKeyExpressionProperty = getPropertyById("correlationKeyPayload", template);
         assertThat(correlationKeyExpressionProperty).isNotNull();
         assertThat(correlationKeyExpressionProperty.getType()).isEqualTo("String");
         assertThat(correlationKeyExpressionProperty.getBinding().type())
-            .isEqualTo("kunpeng:property");
-        assertThat(((KunpengProperty) correlationKeyExpressionProperty.getBinding()).name())
+            .isEqualTo("orcheng:property");
+        assertThat(((OrchengProperty) correlationKeyExpressionProperty.getBinding()).name())
             .isEqualTo("correlationKeyExpression");
         assertThat(correlationKeyExpressionProperty.getCondition()).isNull();
       }
@@ -286,8 +286,8 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(correlationKeyProcessProperty).isNotNull();
       assertThat(correlationKeyProcessProperty.getType()).isEqualTo("String");
       assertThat(correlationKeyProcessProperty.getBinding().type())
-          .isEqualTo("bpmn:Message#kunpeng:subscription#property");
-      assertThat(((KunpengSubscriptionProperty) correlationKeyProcessProperty.getBinding()).name())
+          .isEqualTo("bpmn:Message#orcheng:subscription#property");
+      assertThat(((OrchengSubscriptionProperty) correlationKeyProcessProperty.getBinding()).name())
           .isEqualTo("correlationKey");
       assertThat(correlationKeyProcessProperty.getCondition())
           .isEqualTo(new Equals("correlationRequired", "required"));
@@ -295,8 +295,8 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var correlationKeyPayloadProperty = getPropertyById("correlationKeyPayload", template);
       assertThat(correlationKeyPayloadProperty).isNotNull();
       assertThat(correlationKeyPayloadProperty.getType()).isEqualTo("String");
-      assertThat(correlationKeyPayloadProperty.getBinding().type()).isEqualTo("kunpeng:property");
-      assertThat(((KunpengProperty) correlationKeyPayloadProperty.getBinding()).name())
+      assertThat(correlationKeyPayloadProperty.getBinding().type()).isEqualTo("orcheng:property");
+      assertThat(((OrchengProperty) correlationKeyPayloadProperty.getBinding()).name())
           .isEqualTo("correlationKeyExpression");
       assertThat(correlationKeyPayloadProperty.getCondition()).isNotNull();
       assertThat(correlationKeyPayloadProperty.getCondition())
@@ -305,8 +305,8 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var messageIdExpressionProperty = getPropertyById("messageIdExpression", template);
       assertThat(messageIdExpressionProperty).isNotNull();
       assertThat(messageIdExpressionProperty.getType()).isEqualTo("String");
-      assertThat(messageIdExpressionProperty.getBinding().type()).isEqualTo("kunpeng:property");
-      assertThat(((KunpengProperty) messageIdExpressionProperty.getBinding()).name())
+      assertThat(messageIdExpressionProperty.getBinding().type()).isEqualTo("orcheng:property");
+      assertThat(((OrchengProperty) messageIdExpressionProperty.getBinding()).name())
           .isEqualTo("messageIdExpression");
     }
   }
@@ -330,7 +330,7 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     assertThat(property.getType()).isEqualTo("String");
     assertThat(property.isOptional()).isFalse();
     assertThat(property.getFeel()).isEqualTo(null);
-    assertThat(property.getBinding()).isEqualTo(new KunpengProperty("prop1"));
+    assertThat(property.getBinding()).isEqualTo(new OrchengProperty("prop1"));
     assertThat(property.getConstraints()).isNull();
   }
 
@@ -405,16 +405,16 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var manualModeFlagProperty = getPropertyById("deduplicationModeManualFlag", template);
       assertThat(manualModeFlagProperty).isNotNull();
       assertThat(manualModeFlagProperty.getType()).isEqualTo("Boolean");
-      assertThat(manualModeFlagProperty.getBinding().type()).isEqualTo("kunpeng:property");
-      assertThat(((KunpengProperty) manualModeFlagProperty.getBinding()).name())
+      assertThat(manualModeFlagProperty.getBinding().type()).isEqualTo("orcheng:property");
+      assertThat(((OrchengProperty) manualModeFlagProperty.getBinding()).name())
           .isEqualTo("deduplicationModeManualFlag");
       assertThat(manualModeFlagProperty.getValue()).isEqualTo(Boolean.FALSE);
 
       final var manualModeProperty = getPropertyById("deduplicationModeManual", template);
       assertThat(manualModeProperty).isNotNull();
       assertThat(manualModeProperty.getType()).isEqualTo("Hidden");
-      assertThat(manualModeProperty.getBinding().type()).isEqualTo("kunpeng:property");
-      assertThat(((KunpengProperty) manualModeProperty.getBinding()).name())
+      assertThat(manualModeProperty.getBinding().type()).isEqualTo("orcheng:property");
+      assertThat(((OrchengProperty) manualModeProperty.getBinding()).name())
           .isEqualTo("deduplicationMode");
       assertThat(manualModeProperty.getValue()).isEqualTo("MANUAL");
       assertThat(manualModeProperty.getCondition())
@@ -423,8 +423,8 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var autoModeProperty = getPropertyById("deduplicationModeAuto", template);
       assertThat(autoModeProperty).isNotNull();
       assertThat(autoModeProperty.getType()).isEqualTo("Hidden");
-      assertThat(autoModeProperty.getBinding().type()).isEqualTo("kunpeng:property");
-      assertThat(((KunpengProperty) autoModeProperty.getBinding()).name())
+      assertThat(autoModeProperty.getBinding().type()).isEqualTo("orcheng:property");
+      assertThat(((OrchengProperty) autoModeProperty.getBinding()).name())
           .isEqualTo("deduplicationMode");
       assertThat(autoModeProperty.getValue()).isEqualTo("AUTO");
       assertThat(autoModeProperty.getCondition()).isEqualTo(new IsActive("deduplicationId", false));
@@ -432,8 +432,8 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var deduplicationKeyProperty = getPropertyById("deduplicationId", template);
       assertThat(deduplicationKeyProperty).isNotNull();
       assertThat(deduplicationKeyProperty.getType()).isEqualTo("String");
-      assertThat(deduplicationKeyProperty.getBinding().type()).isEqualTo("kunpeng:property");
-      assertThat(((KunpengProperty) deduplicationKeyProperty.getBinding()).name())
+      assertThat(deduplicationKeyProperty.getBinding().type()).isEqualTo("orcheng:property");
+      assertThat(((OrchengProperty) deduplicationKeyProperty.getBinding()).name())
           .isEqualTo("deduplicationId");
       assertThat(deduplicationKeyProperty.getCondition())
           .isEqualTo(new Equals("deduplicationModeManualFlag", true));
@@ -450,19 +450,19 @@ public class InboundClassBasedTemplateGeneratorTest extends BaseTest {
     assertThat(template.properties())
         .filteredOn(
             p ->
-                p.getBinding().type().equals("kunpeng:property")
-                    && ((KunpengProperty) p.getBinding()).name().startsWith("myExtensionProperty"))
+                p.getBinding().type().equals("orcheng:property")
+                    && ((OrchengProperty) p.getBinding()).name().startsWith("myExtensionProperty"))
         .hasSize(2)
         .satisfiesExactlyInAnyOrder(
             p -> {
               assertThat(p).isInstanceOf(HiddenProperty.class);
-              assertThat(p.getBinding()).isEqualTo(new KunpengProperty("myExtensionProperty1"));
+              assertThat(p.getBinding()).isEqualTo(new OrchengProperty("myExtensionProperty1"));
               assertThat(p.getValue()).isEqualTo("value1");
               assertThat(p.getCondition()).isNull();
             },
             p -> {
               assertThat(p).isInstanceOf(HiddenProperty.class);
-              assertThat(p.getBinding()).isEqualTo(new KunpengProperty("myExtensionProperty2"));
+              assertThat(p.getBinding()).isEqualTo(new OrchengProperty("myExtensionProperty2"));
               assertThat(p.getValue()).isEqualTo("value2");
               assertThat(p.getCondition())
                   .isEqualTo(new PropertyCondition.Equals("prop1", "value1"));

@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.metrics;
 
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 
 public record Result(String type, String id, String version, String key) {
 

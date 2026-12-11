@@ -22,11 +22,11 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
-import com.anyilanxin.kunpeng.client.command.job.CompleteJobCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.FailJobCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.ThrowErrorCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobClient;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.CompleteJobCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.FailJobCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.ThrowErrorCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.worker.JobClient;
 import com.anyilanxin.connector.runtime.core.Keywords;
 import com.anyilanxin.connector.runtime.outbound.job.SpringConnectorJobHandler;
 import java.util.HashMap;

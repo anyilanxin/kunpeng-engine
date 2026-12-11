@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import com.anyilanxin.connector.runtime.app.TestConnectorRuntimeApplication;
 import org.junit.jupiter.api.Test;
 import org.mockito.Answers;
@@ -35,8 +35,8 @@ import org.springframework.test.web.servlet.MockMvc;
     properties = {
       // Define health groups manually — avoids conflict with built-in probes.enabled behaviour
       "management.endpoint.health.group.startup.include[]=startupCheck",
-      "management.endpoint.health.group.liveness.include[]=kunpengClient",
-      "management.endpoint.health.group.readiness.include[]=kunpengClient",
+      "management.endpoint.health.group.liveness.include[]=orchengClient",
+      "management.endpoint.health.group.readiness.include[]=orchengClient",
       "management.endpoints.web.exposure.include=health",
       "management.endpoint.health.show-details=always"
     })
@@ -46,7 +46,7 @@ class HealthEndpointsTest {
   @Autowired MockMvc mockMvc;
 
   @MockitoBean(answers = Answers.RETURNS_DEEP_STUBS)
-  KunpengClient client;
+  OrchengClient client;
 
   @Test
   void actuatorHealth_isAccessible() throws Exception {

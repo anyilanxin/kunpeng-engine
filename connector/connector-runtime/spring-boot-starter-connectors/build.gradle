@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Spring Boot Starter for the Connector Runtime"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-spring-boot-starter-connectors"
+    archiveName = "orcheng-connector-spring-boot-starter-connectors"
 }
 
 
@@ -52,7 +52,7 @@ dependencies {
     testImplementation 'org.hamcrest:hamcrest'
     testImplementation 'org.mockito:mockito-core'
     testImplementation 'org.apache.tomcat.embed:tomcat-embed-core'
-    testImplementation project(':kunpeng:bpm-model:bpmn-model')
+    testImplementation project(':orcheng:bpm-model:bpmn-model')
     testImplementation 'io.grpc:grpc-api'
     testImplementation 'org.apache.commons:commons-lang3'
     testImplementation 'org.junit.jupiter:junit-jupiter'

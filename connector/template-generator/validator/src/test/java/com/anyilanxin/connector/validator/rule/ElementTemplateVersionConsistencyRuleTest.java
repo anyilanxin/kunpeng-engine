@@ -57,7 +57,7 @@ class ElementTemplateVersionConsistencyRuleTest {
         Path.of("connectors/foo/element-templates/foo.json"),
         read(
             "{ \"version\": 3, \"properties\": [ { \"value\": \"x\", \"binding\": { \"key\":"
-                + " \"someHeader\", \"type\": \"kunpeng:taskHeader\" } } ] }"));
+                + " \"someHeader\", \"type\": \"orcheng:taskHeader\" } } ] }"));
     assertThat(rule.apply(templates)).isEmpty();
   }
 
@@ -75,7 +75,7 @@ class ElementTemplateVersionConsistencyRuleTest {
         Path.of("connectors/foo/element-templates/foo.json"),
         read(
             "{ \"version\": 3, \"properties\": [ { \"binding\": { \"key\":"
-                + " \"elementTemplateVersion\", \"type\": \"kunpeng:taskHeader\" } } ] }"));
+                + " \"elementTemplateVersion\", \"type\": \"orcheng:taskHeader\" } } ] }"));
     List<Finding> findings = rule.apply(templates);
     assertThat(findings).hasSize(1);
     assertThat(findings.get(0).message()).contains("<missing>").contains("3");
@@ -107,7 +107,7 @@ class ElementTemplateVersionConsistencyRuleTest {
         Path.of("connectors/foo/element-templates/foo.json"),
         read(
             "{ \"properties\": [ { \"value\": \"4\", \"binding\": { \"key\":"
-                + " \"elementTemplateVersion\", \"type\": \"kunpeng:taskHeader\" } } ] }"));
+                + " \"elementTemplateVersion\", \"type\": \"orcheng:taskHeader\" } } ] }"));
     assertThat(rule.apply(templates)).isEmpty();
   }
 
@@ -119,7 +119,7 @@ class ElementTemplateVersionConsistencyRuleTest {
         Path.of("connectors/foo/element-templates/foo.json"),
         read(
             "{ \"version\": 6, \"properties\": [ { \"value\": \"4\", \"binding\": { \"key\":"
-                + " \"elementTemplateVersion\", \"type\": \"kunpeng:input\" } } ] }"));
+                + " \"elementTemplateVersion\", \"type\": \"orcheng:input\" } } ] }"));
     assertThat(rule.apply(templates)).isEmpty();
   }
 
@@ -129,7 +129,7 @@ class ElementTemplateVersionConsistencyRuleTest {
         + ", \"properties\": [ { \"id\": \"version\", \"value\": "
         + value
         + ", \"type\": \"Hidden\", \"binding\": { \"key\": \"elementTemplateVersion\", \"type\":"
-        + " \"kunpeng:taskHeader\" } } ] }";
+        + " \"orcheng:taskHeader\" } } ] }";
   }
 
   private static JsonNode read(String json) throws Exception {

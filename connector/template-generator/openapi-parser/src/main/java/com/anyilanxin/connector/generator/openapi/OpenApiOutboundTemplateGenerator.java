@@ -24,7 +24,7 @@ import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorEl
 import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorMode;
 import com.anyilanxin.connector.generator.api.RestTemplateGenerator;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskDefinition;
 import com.anyilanxin.connector.generator.dsl.http.FactoryUtils;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.NoAuth;
@@ -128,7 +128,7 @@ public class OpenApiOutboundTemplateGenerator
         template.version(),
         (String)
             template.properties().stream()
-                .filter(p -> p.getBinding().equals(KunpengTaskDefinition.TYPE))
+                .filter(p -> p.getBinding().equals(OrchengTaskDefinition.TYPE))
                 .findFirst()
                 .orElseThrow()
                 .getValue(),

@@ -18,13 +18,13 @@ import static com.anyilanxin.core.BaseService.toPageData;
 import com.anyilanxin.core.AnYiPageResult;
 import com.anyilanxin.core.AnYiResultStatus;
 import com.anyilanxin.core.exception.AnYiResponseException;
-import com.anyilanxin.kunpeng.client.KunpengClient;
 import com.anyilanxin.modules.usertask.controller.dto.*;
 import com.anyilanxin.modules.usertask.entity.UserTaskEntity;
 import com.anyilanxin.modules.usertask.mapper.UserTaskMapper;
 import com.anyilanxin.modules.usertask.service.IUserTaskService;
 import com.anyilanxin.modules.usertask.service.vo.UserTaskPageVo;
 import com.anyilanxin.modules.usertask.service.vo.UserTaskVo;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl;
 import io.github.linpeilie.Converter;
 import java.util.ArrayList;
@@ -43,7 +43,7 @@ public class UserTaskServiceImpl extends ServiceImpl<UserTaskMapper, UserTaskEnt
     implements IUserTaskService {
   private final Converter converter;
   private final UserTaskMapper mapper;
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   @Override
   public void complete(final UserTaskCompleteDto dto) {

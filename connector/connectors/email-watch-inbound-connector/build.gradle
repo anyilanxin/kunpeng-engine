@@ -1,5 +1,5 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
     id 'template-generator'
 }
 
@@ -14,7 +14,7 @@ elementTemplate {
 description = "Email Watch Inbound Connector"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-email-watch-inbound-connector"
+    archiveName = "orcheng-email-watch-inbound-connector"
 }
 
 

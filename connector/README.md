@@ -1,4 +1,4 @@
-# Kunpeng Connectors
+# Orcheng Connectors
 
 This directory hosts the Connector ecosystem of the engine: the SDK for writing connectors, the
 runtime that executes them as workers against the engine's gRPC endpoint, the out-of-the-box
@@ -19,8 +19,8 @@ connectors, and the element-template generator tooling.
 
 ## Coordinates
 
-All modules are published under the group `com.anyilanxin.kunpeng` with artifact names prefixed
-`kunpeng-connector-` (for example `com.anyilanxin.kunpeng:kunpeng-connector-spring-boot-starter-connectors`).
+All modules are published under the group `com.anyilanxin.orcheng` with artifact names prefixed
+`orcheng-connector-` (for example `com.anyilanxin.orcheng:orcheng-connector-spring-boot-starter-connectors`).
 
 ## Quick start
 
@@ -28,14 +28,14 @@ Run connectors in your Spring Boot application:
 
 ```xml
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-spring-boot-starter-connectors</artifactId>
-  <version>${version.kunpeng-connector}</version>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-spring-boot-starter-connectors</artifactId>
+  <version>${version.orcheng-connector}</version>
 </dependency>
 ```
 
 ```yaml
-kunpeng:
+orcheng:
   client:
     grpc-address: http://127.0.0.1:24108
 ```

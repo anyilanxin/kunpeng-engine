@@ -24,7 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.anyilanxin.connector.generator.api.GeneratorConfiguration.ConnectorElementType;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
 import com.anyilanxin.connector.generator.dsl.Property;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
 import com.anyilanxin.connector.generator.dsl.PropertyGroup;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.BearerAuth;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.NoAuth;
@@ -191,7 +191,7 @@ public class PropertyUtilTest {
     assertThat(result.group().properties())
         .filteredOn(
             property ->
-                property.getBinding() instanceof final KunpengInput binding
+                property.getBinding() instanceof final OrchengInput binding
                     && "authentication.scopes".equals(binding.name()))
         .extracting(Property::getValue)
         .containsExactlyInAnyOrder("read:contacts", "read:deals");

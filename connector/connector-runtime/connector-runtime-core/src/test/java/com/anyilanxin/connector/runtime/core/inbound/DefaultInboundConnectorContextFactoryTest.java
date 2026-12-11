@@ -19,7 +19,7 @@ package com.anyilanxin.connector.runtime.core.inbound;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import tools.jackson.databind.ObjectMapper;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import com.anyilanxin.connector.api.inbound.InboundConnectorContext;
 import com.anyilanxin.connector.api.inbound.InboundConnectorExecutable;
 import com.anyilanxin.connector.api.validation.ValidationProvider;
@@ -43,7 +43,7 @@ class DefaultInboundConnectorContextFactoryTest {
   @Mock private ValidationProvider validationProvider;
   @Mock private Consumer<Throwable> cancellationCallback;
   @Mock private ValidInboundConnectorDetails newConnector;
-  @Mock private KunpengClient client;
+  @Mock private OrchengClient client;
   private DefaultInboundConnectorContextFactory factory;
   private final ActivityLogRegistry activityLogRegistry = new ActivityLogRegistry();
 

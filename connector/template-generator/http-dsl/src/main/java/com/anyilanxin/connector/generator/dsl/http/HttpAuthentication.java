@@ -19,7 +19,7 @@ package com.anyilanxin.connector.generator.dsl.http;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.HiddenProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
 import com.anyilanxin.connector.generator.dsl.PropertyBuilder;
 import com.anyilanxin.connector.generator.dsl.PropertyConstraints;
 import com.anyilanxin.connector.generator.dsl.StringProperty;
@@ -42,7 +42,7 @@ public interface HttpAuthentication {
               .id(OAuthAuthentication.TYPE)
               .value(OAuthAuthentication.TYPE)
               .group("authentication")
-              .binding(new KunpengInput("authentication.type")),
+              .binding(new OrchengInput("authentication.type")),
           StringProperty.builder()
               .id("authentication.oauthTokenEndpoint")
               .label("Oauth token endpoint")
@@ -52,7 +52,7 @@ public interface HttpAuthentication {
               .feel(FeelMode.optional)
               .group("authentication")
               .value(((OAuth2) auth).tokenUrl())
-              .binding(new KunpengInput("authentication.oauthTokenEndpoint")),
+              .binding(new OrchengInput("authentication.oauthTokenEndpoint")),
           StringProperty.builder()
               .id("authentication.clientId")
               .label("Client id")
@@ -61,7 +61,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.clientId")),
+              .binding(new OrchengInput("authentication.clientId")),
           StringProperty.builder()
               .id("authentication.clientSecret")
               .label("Client secret")
@@ -70,7 +70,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.clientSecret")),
+              .binding(new OrchengInput("authentication.clientSecret")),
           StringProperty.builder()
               .id("authentication.audience")
               .label("Audience")
@@ -78,7 +78,7 @@ public interface HttpAuthentication {
               .optional(true)
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.audience")),
+              .binding(new OrchengInput("authentication.audience")),
           StringProperty.builder()
               .id("authentication.scopes")
               .label("Scopes")
@@ -89,7 +89,7 @@ public interface HttpAuthentication {
               .value(String.join(" ", ((OAuth2) auth).scopes()))
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.scopes")));
+              .binding(new OrchengInput("authentication.scopes")));
     }
     if (auth instanceof final BasicAuth basic) {
       return List.of(
@@ -97,7 +97,7 @@ public interface HttpAuthentication {
               .id(BasicAuthentication.TYPE + "." + basic.key)
               .value(BasicAuthentication.TYPE)
               .group("authentication")
-              .binding(new KunpengInput("authentication.type")),
+              .binding(new OrchengInput("authentication.type")),
           StringProperty.builder()
               .id("authentication.username" + "." + auth.id())
               .label("Username")
@@ -105,7 +105,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.username")),
+              .binding(new OrchengInput("authentication.username")),
           StringProperty.builder()
               .id("authentication.password" + "." + auth.id())
               .label("Password")
@@ -113,7 +113,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.password")));
+              .binding(new OrchengInput("authentication.password")));
     }
     if (auth instanceof BearerAuth) {
       return List.of(
@@ -121,7 +121,7 @@ public interface HttpAuthentication {
               .id(BearerAuthentication.TYPE)
               .value(BearerAuthentication.TYPE)
               .group("authentication")
-              .binding(new KunpengInput("authentication.type")),
+              .binding(new OrchengInput("authentication.type")),
           StringProperty.builder()
               .id("authentication.token")
               .label("Bearer token")
@@ -129,7 +129,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.token")));
+              .binding(new OrchengInput("authentication.token")));
     }
     if (auth instanceof NoAuth) {
       return List.of(
@@ -137,7 +137,7 @@ public interface HttpAuthentication {
               .id(NoAuthentication.TYPE)
               .value(NoAuthentication.TYPE)
               .group("authentication")
-              .binding(new KunpengInput("authentication.type")));
+              .binding(new OrchengInput("authentication.type")));
     }
 
     if (auth instanceof final ApiKey apiKey) {
@@ -147,7 +147,7 @@ public interface HttpAuthentication {
               .id(ApiKeyAuthentication.TYPE + "." + apiKey.key)
               .value(ApiKeyAuthentication.TYPE)
               .group("authentication")
-              .binding(new KunpengInput("authentication.type")));
+              .binding(new OrchengInput("authentication.type")));
       if (apiKey.in.isBlank()) {
         propertyBuilderList.add(
             DropdownProperty.builder()
@@ -159,14 +159,14 @@ public interface HttpAuthentication {
                 .label("API key location")
                 .value("headers")
                 .group("authentication")
-                .binding(new KunpengInput("authentication.apiKeyLocation")));
+                .binding(new OrchengInput("authentication.apiKeyLocation")));
       } else {
         propertyBuilderList.add(
             HiddenProperty.builder()
                 .id("authentication.apiKeyLocation." + apiKey.key)
                 .value(apiKey.in)
                 .group("authentication")
-                .binding(new KunpengInput("authentication.apiKeyLocation")));
+                .binding(new OrchengInput("authentication.apiKeyLocation")));
       }
       if (apiKey.key.isBlank()) {
         propertyBuilderList.add(
@@ -177,7 +177,7 @@ public interface HttpAuthentication {
                 .optional(false)
                 .constraints(PropertyConstraints.builder().notEmpty(true).build())
                 .group("authentication")
-                .binding(new KunpengInput("authentication.name")));
+                .binding(new OrchengInput("authentication.name")));
       } else {
         propertyBuilderList.add(
             HiddenProperty.builder()
@@ -187,7 +187,7 @@ public interface HttpAuthentication {
                 .optional(false)
                 .constraints(PropertyConstraints.builder().notEmpty(true).build())
                 .group("authentication")
-                .binding(new KunpengInput("authentication.name")));
+                .binding(new OrchengInput("authentication.name")));
       }
       propertyBuilderList.add(
           StringProperty.builder()
@@ -198,7 +198,7 @@ public interface HttpAuthentication {
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .group("authentication")
-              .binding(new KunpengInput("authentication.value")));
+              .binding(new OrchengInput("authentication.value")));
       return propertyBuilderList;
     }
 

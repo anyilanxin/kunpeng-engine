@@ -18,9 +18,9 @@ Add the following dependency to your project:
 
 ```xml
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-jackson-datatype-feel</artifactId>
-  <version>${version.kunpeng-connector}</version>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-jackson-datatype-feel</artifactId>
+  <version>${version.orcheng-connector}</version>
 </dependency>
 ```
 

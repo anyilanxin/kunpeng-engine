@@ -1,4 +1,4 @@
-name: kunpeng-monitor
+name: orcheng-monitor
 
 volumes:
   grafana: {}
@@ -7,7 +7,7 @@ volumes:
 services:
   prometheus:
     image: prom/prometheus:v3.14.0
-    container_name: kunpeng-prometheus
+    container_name: orcheng-prometheus
     volumes:
       - ./prometheus/:/etc/prometheus/
       - prometheus:/prometheus
@@ -21,7 +21,7 @@ services:
 
   grafana:
     image: grafana/grafana:13.2.0
-    container_name: kunpeng-grafana
+    container_name: orcheng-grafana
     depends_on:
       - prometheus
     ports:
@@ -32,7 +32,7 @@ services:
       - ./grafana/provisioning/:/etc/grafana/provisioning/
     environment:
       - GF_SECURITY_ADMIN_USER=${GRAFANA_USER:-admin}
-      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-kunpeng}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-orcheng}
       - GF_USERS_ALLOW_SIGN_UP=false
     extra_hosts:
       # Linux 下让 Prometheus 容器可达宿主机上的引擎进程（macOS/Windows 自带该域名）

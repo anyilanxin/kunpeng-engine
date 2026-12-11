@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.VariableMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.VariableMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.VariableDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.VariableDbModel">
     INSERT INTO ${table.variable} (
       scope_id, name, parent_scope_id, process_instance_id, process_definition_id, value_json,
       revision, resource_id
@@ -28,7 +28,7 @@
     )
   </insert>
 
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.VariableDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.VariableDbModel">
     UPDATE ${table.variable}
     SET value_json = #{valueJson},
         revision = #{revision}
