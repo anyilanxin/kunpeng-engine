@@ -1,0 +1,44 @@
+plugins {
+    id 'kunpeng.build-publish'
+}
+
+description = "template-generator-gradle-plugin"
+
+configure(jarInfo) {
+    archiveName = "kunpeng-connector-element-template-gradle-plugin"
+    licenseType = 'apache'
+}
+
+// 插件自身版本烘焙进 jar（插件运行时读取后拼生成器坐标，保证与插件版本天然对齐）
+processResources {
+    from('src/main/resources-template') {
+        expand(version: project.version)
+    }
+}
+
+dependencies {
+    implementation project(':connector:template-generator:generator-core')
+    implementation 'tools.jackson.core:jackson-databind'
+
+    compileOnly gradleApi()
+}
+
+// plugin marker（POM-only 制品，Gradle 坐标约定 = <pluginId>:<pluginId>.gradle.plugin:version）：第三方经
+// pluginManagement 私仓 + plugins { id 'com.anyilanxin.connector.template-generator' version '...' } DSL 接入；
+// marker POM 依赖指向本模块主构件坐标。刻意不用 java-gradle-plugin（其自动 marker publication
+// 坐标不受 archiveName 命名规范控制，且会与 kunpeng.build-publish 的 maven publication 重复）
+publishing {
+    publications {
+        elementTemplateMarker(MavenPublication) {
+            groupId = 'com.anyilanxin.connector.template-generator'
+            artifactId = 'com.anyilanxin.connector.template-generator.gradle.plugin'
+            pom.withXml {
+                def root = asNode()
+                def dependency = root.appendNode('dependencies').appendNode('dependency')
+                dependency.appendNode('groupId', project.group)
+                dependency.appendNode('artifactId', 'kunpeng-connector-element-template-gradle-plugin')
+                dependency.appendNode('version', project.version)
+            }
+        }
+    }
+}

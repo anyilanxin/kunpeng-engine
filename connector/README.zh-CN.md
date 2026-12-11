@@ -10,10 +10,10 @@
 |------|------|
 | [`connector-sdk/`](connector-sdk) | 编写连接器的 API 与辅助件：`core`（注解、上下文、密钥 API）、`validation`（bean 校验接线）、`test`（连接器函数测试基座） |
 | [`connector-commons/`](connector-commons) | 公共构件：`http-base` / `http-client`（HTTP 基础设施）、`connector-object-mapper`、`connector-utils`、`host-ip-validator(-annotation)`、`connector-test-utils` |
-| [`connector-runtime/`](connector-runtime) | 连接器运行时：`connector-runtime-core`（无框架核心）、`connector-runtime-spring`（Spring 接线）、`spring-boot-starter-connectors`（推荐接入方式）、`connector-runtime-application`（独立启动器）、`connector-runtime-bundle`（聚合制品）、`connector-feel` / `jackson-datatype-feel`（FEEL 支持） |
-| [`connector-bounds/`](connector-bounds) | 开箱连接器：`script-outbound-connector`、`rest-outbound-connector`、`email-watch-inbound-connector`、`file-watch-inbound-connector` |
-| [`element-template-generator/`](element-template-generator) | 模板工具链：`annotations`、`generator-core`、Maven/Gradle 双插件、`http-dsl`、`openapi-parser`、`postman-collections-parser`、`congen-cli`、`validator`、`uniquet` |
-| [`connector-runtime-bundle/`](connector-runtime-bundle) | 把选定的连接器集合装配为单一运行时制品 |
+| [`connector-runtime/`](connector-runtime) | 连接器运行时：`connector-runtime-core`（无框架核心）、`connector-runtime-spring`（Spring 接线）、`spring-boot-starter-connectors`（推荐接入方式）、`connector-feel` / `jackson-datatype-feel`（FEEL 支持） |
+| [`apps/`](apps) | 可独立运行的启动器：`connector-runtime-application`（纯运行时，类路径不带连接器）、`connector-bundle-application`（聚合全部开箱连接器的可执行 boot jar） |
+| [`connectors/`](connectors) | 开箱连接器：`script-outbound-connector`、`rest-outbound-connector`、`email-watch-inbound-connector`、`file-watch-inbound-connector` |
+| [`template-generator/`](template-generator) | 模板工具链：`annotations`、`generator-core`、Maven/Gradle 双插件、`http-dsl`、`openapi-parser`、`postman-collections-parser`、`congen-cli`、`validator`、`uniquet` |
 
 ## 坐标
 
@@ -40,7 +40,7 @@ kunpeng:
 
 类路径上的连接器函数会被自动发现并注册为 job worker。配置、发现机制与密钥体系见
 [运行时 README](connector-runtime/README.md)，模板工具链见
-[生成器 README](element-template-generator/README.md)。
+[生成器 README](template-generator/README.md)。
 
 ## 来源与变更
 

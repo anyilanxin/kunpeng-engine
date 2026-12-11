@@ -10,7 +10,7 @@ configure(jarInfo) {
 
 
 dependencies {
-    implementation project(':connector:element-template-generator:annotations')
+    implementation project(':connector:template-generator:annotations')
     implementation project(':connector:connector-sdk:core')
     implementation 'org.apache.commons:commons-lang3'
     implementation 'tools.jackson.core:jackson-databind'

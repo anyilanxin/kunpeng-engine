@@ -3,7 +3,7 @@
 本文面向要给 kunpeng 引擎实现连接器的开发者：如何用注解声明连接器、如何在 Maven 或 Gradle
 工程里自动生成 element-templates JSON（BPMN 建模侧的连接器配置面板即由该模板驱动）。
 引擎内置连接器的模板同样由本机制生成，参考实现见
-[script-outbound-connector](../connector/connector-bounds/script-outbound-connector/)。
+[script-outbound-connector](../connector/connectors/script-outbound-connector/)。
 
 ## 1. 依赖与注解声明
 
@@ -83,7 +83,7 @@ pluginManagement {
 ```groovy
 plugins {
     id 'java'
-    id 'com.anyilanxin.kunpeng.element-template' version '2026.11.1-alpha1'
+    id 'com.anyilanxin.connector.template-generator' version '2026.11.1-alpha1'
 }
 
 elementTemplate {

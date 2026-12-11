@@ -32,8 +32,8 @@
    （上游同级的 `polling`、`graphql` 模块未导入）。element-template-generator 各模块（`http-dsl`、
    `openapi-parser`、`postman-collections-parser`）原先指向外部的 `connector-http-base` 引用改为本地
    `:connector:connector-commons:http-base` 工程。
-7. **`connectors/` 更名为 `connector-bounds/`**：连接器实现目录现为
-   `connector/connector-bounds/`——按方向（bound）组织的连接器实现集，与 connector-standards
+7. **`connectors/` 更名为 `connectos`**：连接器实现目录现为
+   `connectos`——按方向（bound）组织的连接器实现集，与 connector-standards
    规范的模块命名（`xxx-inbound-connector` / `xxx-outbound-connector` /
    `xxx-inbound-outbound-connector`）呼应；`settings.gradle` 与 runtime-bundle 构建文件同步，
    Gradle 工程路径为 `:connector:connector-bounds:<模块>`。
@@ -99,6 +99,33 @@
     文档全面修正：运行时树/starter/application 三份 README 按本引擎重写（去上游 bundle/Docker/SaaS
     链接与死配置表、坐标换 `com.anyilanxin.kunpeng`），SDK/生成器 README 定点纠错，新增树级双语
     `connector/README(.zh-CN).md` 说明目录结构。
+
+13. **运行时应用清除云日志残留**：删除 `logback-spring.xml`——其唯一的非默认分支是
+    `connectors.log.appender=stackdriver` 门控的 GCP Stackdriver JSON 输出；删掉后应用走
+    Spring Boot 标准控制台日志（与原默认分支产物一致）。`connector-runtime-application/
+    build.gradle` 同步移除 `com.google.cloud:spring-cloud-gcp-logging` 与
+    `org.codehaus.janino`（后者只服务于 logback 条件求值）。
+
+14. **目录重构与 template-generator 插件 id（2026-12-11）**：连接器实现目录
+    `connector-bounds/` → `connector/connectors/`；可运行应用挪到新目录 `connector/apps/`
+    （`connector-runtime-application` 与新模块 `connector-bundle-application`）；模板工具链
+    目录更名 `element-template-generator/` → `template-generator/`（模块 description 同步）；
+    聚合制品模块 `connector-runtime-bundle` 删除（由 bundle application 取代）。插件 id 随新
+    命名：仓内 buildSrc 插件 `kunpeng.element-template` 改名 `template-generator`，对外发布的
+    Gradle 插件 id 改为 `com.anyilanxin.connector.template-generator`（marker 坐标随 id；主构件
+    坐标 `com.anyilanxin.kunpeng:kunpeng-connector-element-template-gradle-plugin` 不变）；
+    buildSrc 默认生成器工程路径指向 `:connector:template-generator:gradle-plugin`。
+
+15. **`connector-bundle-application` 修复为聚合启动器**：该模块原由 runtime application 的
+    拷贝拼成——description 与产物名写着 "Connector Runtime Application"，archive 名与 runtime
+    application 的 `kunpeng-connector-runtime-application` 冲突。现改用 Spring Boot 插件，产出
+    可执行 boot jar `kunpeng-connector-bundle-application-<版本>.jar`，聚合运行时 starter 与
+    `connector/connectors/` 下全部连接器模块；`HealthCheckCommand` 迁入
+    `com.anyilanxin.connector.bundle.healthcheck` 包并换本项目自有版权头；Dockerfile 按
+    Gradle 构建产物重写（`build/libs/*.jar`、自家 main/健康检查类名、`connector` 用户组、去
+    上游 Maven Central 下载注释与客户端环境变量残留），保留 `/opt/custom` 类路径挂载入口；
+    删除上游 `example/` 目录；README 改写为聚合启动器说明（主类、boot jar、Docker 运行、
+    端点与许可）。
 
 ## 版权与许可注意事项
 

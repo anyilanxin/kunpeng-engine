@@ -1,0 +1,24 @@
+plugins {
+    id 'kunpeng.build-publish'
+}
+
+description = "postman-collections-parser"
+
+configure(jarInfo) {
+    archiveName = "kunpeng-connector-postman-collections-parser"
+}
+
+
+dependencies {
+    implementation 'org.slf4j:slf4j-api'
+    implementation project(':connector:connector-commons:http-base')
+    implementation 'tools.jackson.core:jackson-databind'
+    implementation 'org.apache.commons:commons-lang3'
+    implementation project(':connector:template-generator:annotations')
+    implementation project(':connector:template-generator:generator-core')
+    implementation project(':connector:template-generator:http-dsl')
+    implementation 'tools.jackson.dataformat:jackson-dataformat-yaml'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core'
+}

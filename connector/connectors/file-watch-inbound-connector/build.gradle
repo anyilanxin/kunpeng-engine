@@ -1,0 +1,25 @@
+plugins {
+    id 'kunpeng.build-publish'
+    id 'template-generator'
+}
+
+elementTemplate {
+    connectors = ['com.anyilanxin.connector.filewatch.inbound.FileWatchInboundFunction']
+    fileNames = [
+        'com.anyilanxin.connector:watch-service-start': 'file-watch-start-connector.json',
+        'com.anyilanxin.connector:watch-service-intermediate': 'file-watch-intermediate-connector.json'
+    ]
+}
+
+description = "File Watch Inbound Connector"
+
+configure(jarInfo) {
+    archiveName = "kunpeng-file-watch-inbound-connector"
+}
+
+
+dependencies {
+    compileOnly project(':connector:connector-sdk:core')
+    compileOnly project(':connector:template-generator:annotations')
+    implementation 'org.slf4j:slf4j-api'
+}

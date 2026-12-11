@@ -21,7 +21,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.tasks.JavaExec
 
-/** {@code kunpeng.element-template} 插件扩展：声明模块的模板生成配置。 */
+/** {@code template-generator} 插件扩展：声明模块的模板生成配置。 */
 class ElementTemplatePluginExtension {
 
     /** 连接器函数类 FQCN 列表（必填，非空校验失败即报错） */
@@ -45,8 +45,8 @@ class ElementTemplatePluginExtension {
     /** versioned 目录（缺省取 <outputDir>/versioned） */
     String versionedDir = null
 
-    /** 生成器运行器工程路径（默认本仓 element-template-generator/gradle-plugin 模块） */
-    String generatorProjectPath = ':connector:element-template-generator:gradle-plugin'
+    /** 生成器运行器工程路径（默认本仓 template-generator/gradle-plugin 模块） */
+    String generatorProjectPath = ':connector:template-generator:gradle-plugin'
 }
 
 /**
@@ -71,7 +71,7 @@ class ElementTemplatePlugin implements Plugin<Project> {
         project.afterEvaluate {
             if (!ext.connectors) {
                 throw new GradleException(
-                        "elementTemplate.connectors must not be empty when the kunpeng.element-template plugin is applied in ${project.path}")
+                        "elementTemplate.connectors must not be empty when the template-generator plugin is applied in ${project.path}")
             }
 
             def configuration = project.configurations.create(CONFIGURATION_NAME) {

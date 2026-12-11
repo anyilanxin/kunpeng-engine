@@ -1,0 +1,22 @@
+plugins {
+    id 'kunpeng.build-publish'
+}
+
+description = "template-generator-http"
+
+configure(jarInfo) {
+    archiveName = "kunpeng-connector-element-template-http-dsl"
+}
+
+
+dependencies {
+    implementation project(':connector:template-generator:annotations')
+    implementation project(':connector:template-generator:generator-core')
+    implementation project(':connector:connector-runtime:connector-feel')
+    implementation project(':connector:connector-commons:http-base')
+    implementation 'com.fasterxml.jackson.core:jackson-annotations'
+    implementation 'tools.jackson.core:jackson-databind'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'org.assertj:assertj-core'
+}

@@ -1,0 +1,26 @@
+plugins {
+    id 'org.springframework.boot'
+}
+
+description = "Connector Bundle Application"
+
+tasks.named('bootJar') {
+    archiveBaseName = 'kunpeng-connector-bundle-application'
+}
+
+
+dependencies {
+    implementation project(':connector:connector-runtime:spring-boot-starter-connectors')
+    implementation 'org.springframework:spring-context'
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'org.springframework.boot:spring-boot'
+    implementation 'org.springframework.boot:spring-boot-jackson2'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    if (file("${rootDir}/connector/connectors").directory) {
+        file("${rootDir}/connector/connectors").eachDir {
+            if (file("${it.path}/build.gradle").file) {
+                implementation project(":connector:connectors:${it.name}")
+            }
+        }
+    }
+}

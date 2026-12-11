@@ -42,8 +42,8 @@ constrained by the upstream release cadence.
    were not included). The former external `connector-http-base` references in the
    element-template-generator modules (`http-dsl`, `openapi-parser`, `postman-collections-parser`)
    now point at the local `:connector:connector-commons:http-base` project.
-7. **Renamed `connectors/` to `connector-bounds/`**: the directory holding the connector
-   implementations is now `connector/connector-bounds/` — the set of connector implementations
+7. **Renamed `connectors/` to `connectos`**: the directory holding the connector
+   implementations is now `connectos` — the set of connector implementations
    organized by bound (direction, per the connector-standards spec: `xxx-inbound-connector` /
    `xxx-outbound-connector` / `xxx-inbound-outbound-connector`). `settings.gradle` and the
    runtime-bundle build file follow; the Gradle project paths are
@@ -128,6 +128,42 @@ constrained by the upstream release cadence.
    engine (upstream bundle/Docker/SaaS links removed, dead config tables dropped, coordinates
    under `com.anyilanxin.kunpeng`), the SDK/generator READMEs were corrected, and a top-level
    bilingual `connector/README(.zh-CN).md` now documents the tree layout.
+
+13. **Cloud logging leftovers removed from the runtime application**: the
+   `logback-spring.xml` whose only non-default branch was the GCP Stackdriver JSON appender
+   (gated by `connectors.log.appender=stackdriver`) was deleted — without it the application
+   logs through the standard Spring Boot console configuration, which is what the default branch
+   already produced. The `com.google.cloud:spring-cloud-gcp-logging` and `org.codehaus.janino`
+   dependencies (the latter only served the logback conditionals) were dropped from
+   `connector-runtime-application/build.gradle`.
+
+14. **Tree restructure and template-generator plugin ids (2026-12-11)**: the connector
+   implementations moved `connector-bounds/` → `connector/connectors/`; the runnable
+   applications moved to the new `connector/apps/` directory
+   (`connector-runtime-application` plus the new `connector-bundle-application`); the template
+   toolchain directory was renamed `element-template-generator/` → `template-generator/`
+   (module descriptions follow); and the `connector-runtime-bundle` aggregate-artifact module
+   was removed, superseded by the bundle application. Plugin ids follow the new names: the
+   in-repo buildSrc plugin `kunpeng.element-template` is now `template-generator`, and the
+   published Gradle plugin id is now `com.anyilanxin.connector.template-generator` (marker
+   coordinates follow the id; the main artifact coordinates
+   `com.anyilanxin.kunpeng:kunpeng-connector-element-template-gradle-plugin` are unchanged).
+   The buildSrc default generator project path now points at
+   `:connector:template-generator:gradle-plugin`.
+
+15. **`connector-bundle-application` fixed as the aggregate launcher**: the module had been
+   assembled from copies of the runtime application — its `description` and jar name said
+   "Connector Runtime Application", and the archive name collided with the runtime
+   application's `kunpeng-connector-runtime-application`. It now applies the Spring Boot
+   plugin and produces the executable boot jar
+   `kunpeng-connector-bundle-application-<version>.jar` bundling the runtime starter plus every
+   connector module under `connector/connectors/`; `HealthCheckCommand` moved to the
+   `com.anyilanxin.connector.bundle.healthcheck` package with this project's own license
+   header; the Dockerfile was rewritten for the Gradle build output (`build/libs/*.jar`, our
+   main/healthcheck class names, a `connector` user/group, upstream Maven-Central download and
+   client-env leftovers removed) and keeps the `/opt/custom` classpath-mount entry point; the
+   upstream `example/` directory was removed; the README now describes the bundle (main class,
+   boot jar, Docker run, endpoint and license).
 
 ## Copyright and License Notes
 
