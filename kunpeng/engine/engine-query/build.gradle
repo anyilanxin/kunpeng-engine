@@ -33,5 +33,9 @@ dependencies {
     implementation project(':kunpeng:protocol:protocol-business-impl')
     // ActivityInstanceRecord.getActivityDefinitionType 返回 bpm-common 枚举，查询行映射取元素类型名
     implementation project(':kunpeng:bpm-model:bpm-common')
+    // 流程元素分页查询：getRuntime 解析树的元素遍历（BpmnProcess/BpmnFlowElement 族）
+    implementation project(':kunpeng:bpm-model:model-parse')
     implementation 'tools.jackson.core:jackson-databind'
+    // 测试侧 ActivityInstanceRecord 的 buffer setter 重载解析需要 DirectBuffer 可见
+    testImplementation 'org.agrona:agrona'
 }

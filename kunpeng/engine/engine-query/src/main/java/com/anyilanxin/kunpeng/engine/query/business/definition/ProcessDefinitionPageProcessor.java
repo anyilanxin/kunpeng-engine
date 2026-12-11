@@ -20,15 +20,15 @@ import com.anyilanxin.kunpeng.engine.query.QueryLimits;
 import com.anyilanxin.kunpeng.engine.query.QueryProcessor;
 import com.anyilanxin.kunpeng.engine.query.QueryTypes;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.deployment.ProcessDefinitionRecord;
-import com.anyilanxin.kunpeng.protocol.common.Protocol;
 import com.anyilanxin.kunpeng.repository.business.BusinessRepository;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
 /**
- * 流程定义分页查询处理器：固定路由部署分区（写侧权威），定义 id 升序 cursor 续扫（whileRecord 起点为严格后继，续扫无重漏）， 收集满页后再命中一条即停（nextCursor
- * 有据可依，每页成本 O(limit)+跳过的不匹配行）；响应不含 BPMN XML 大字段。
+ * 流程定义分页查询处理器：任意分区可执行（定义经部署分发全分区本地可得，消费方随机路由分摊读负载； 分页一致性由消费方 cursor 钉住执行分区保证），定义 id 升序 cursor
+ * 续扫（whileRecord 起点为严格后继，续扫无重漏）， 收集满页后再命中一条即停（nextCursor 有据可依，每页成本 O(limit)+跳过的不匹配行）；响应不含 BPMN XML
+ * 大字段。
  *
  * @author zxuanhong
  * @since 2026.9.0
@@ -48,10 +48,6 @@ public final class ProcessDefinitionPageProcessor
 
   @Override
   public Object process(final BusinessRepository repository, final ProcessDefinitionQueryVo query) {
-    if (query.partitionId() != Protocol.DEPLOYMENT_PARTITION) {
-      throw new IllegalArgumentException(
-          "流程定义查询分区必须为部署分区 " + Protocol.DEPLOYMENT_PARTITION + ": " + query.partitionId());
-    }
     final int limit = QueryLimits.normalize(query.limit());
     final List<ProcessDefinitionPageVo.Row> rows = new ArrayList<>(limit);
     final long[] lastId = {0};

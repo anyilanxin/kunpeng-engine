@@ -16,6 +16,7 @@
  */
 package com.anyilanxin.kunpeng.engine.query.business.definition;
 
+import com.anyilanxin.kunpeng.engine.query.PagedResult;
 import java.util.List;
 
 /**
@@ -26,7 +27,7 @@ import java.util.List;
  * @author zxuanhong
  * @since 2026.9.0
  */
-public record ProcessDefinitionPageVo(List<Row> rows, Long nextCursor) {
+public record ProcessDefinitionPageVo(List<Row> rows, Long nextCursor) implements PagedResult {
 
   /**
    * 流程定义列表行。

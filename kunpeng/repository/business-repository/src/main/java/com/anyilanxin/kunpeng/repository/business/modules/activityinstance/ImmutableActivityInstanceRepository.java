@@ -19,6 +19,7 @@ package com.anyilanxin.kunpeng.repository.business.modules.activityinstance;
 import com.anyilanxin.kunpeng.protocol.business.impl.record.command.activityinstance.ActivityInstanceRecord;
 import com.anyilanxin.kunpeng.repository.business.ResourceDataSplit;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
 /**
@@ -47,4 +48,18 @@ public interface ImmutableActivityInstanceRepository extends ResourceDataSplit {
    * @return 活动实例 id 列表（已删除的行不在索引中）
    */
   List<Long> getActivityByProcessInstanceId(final long processInstanceId);
+
+  /**
+   * 按流程定义 + 活动定义 key 升序滚动扫描活动实例（活跃定义索引列族前缀扫描，起点为严格后继，续扫无重漏）。
+   *
+   * @param processDefinitionId 流程定义 id
+   * @param activityDefinitionKey 活动定义 key（元素 id）
+   * @param afterActivityInstanceId cursor：上一页最后一条活动实例 id，0 表示从头扫
+   * @param callback 每命中一条回调（活动实例 id、记录），返回 false 停止扫描
+   */
+  void whileActivityInstance(
+      final long processDefinitionId,
+      final String activityDefinitionKey,
+      final long afterActivityInstanceId,
+      final BiFunction<Long, ActivityInstanceRecord, Boolean> callback);
 }

@@ -7,6 +7,7 @@ All notable changes to this project are documented in this file. The format foll
 ## [Unreleased]
 
 ### Added
+- Inbound-connector lookup queries are now served by the engine itself over the unified read-only query channel (no exporter/external-side data dependency): process-definition paging may execute on any partition (definitions are distributed to all partitions at deploy time - consumers can random-route to spread read load; a cursor pins the page walk to one partition), and two new query types are registered - process-element paging (`process-element-page`, walks the parsed BPMN element tree, including nested subprocess elements and boundary events) and activity-instance paging (`activity-instance-page`, a new activity-definition index column family scans active instances by process definition + element id with a strictly-after cursor). A shared consumer-side `EngineQueryClient` implements the two routing strategies: random partition with cursor pinning, and an outer partition loop over the topology for all-partitions scrolling
 
 - Acting on behalf of another user, for user tasks and process instances:
   - A user task and a process instance each have a delegate user (`delegateUserId`, exported by the sink as `delegate_user_id`): the user who handled the item on behalf of its owner (the assignee or the start user). It is empty when the owner handles it personally
