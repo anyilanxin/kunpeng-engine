@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions xmlns="http://www.omg.org/spec/DMN/20151101/dmn11.xsd"
-             xmlns:orcheng="https://anyilanxin.com/schema/1.0/dmn"
+             xmlns:orcheng="http://anyilanxin.com/orcheng/schema/dmn/1.0"
              id="definitions"
              name="definitions"
-             namespace="https://anyilanxin.com/schema/1.0/dmn">
+             namespace="http://anyilanxin.com/orcheng/schema/dmn">
   <decision id="decision" name="Check Order" orcheng:historyTimeToLive="5" orcheng:versionTag="1.0.0">
     <decisionTable id="decisionTable">
       <input id="input" orcheng:inputVariable="myVariable">

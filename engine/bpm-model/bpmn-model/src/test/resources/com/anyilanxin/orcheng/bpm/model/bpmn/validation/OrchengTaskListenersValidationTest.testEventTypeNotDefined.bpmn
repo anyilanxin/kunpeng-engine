@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <definitions xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
   xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
-  xmlns:orcheng="http://anyilanxin.com/schema/orcheng/1.0"
+  xmlns:orcheng="http://anyilanxin.com/orcheng/schema/bpmn/1.0"
   xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
   exporter="Orcheng BPMN Model" exporterVersion="8.6.0-SNAPSHOT"
   id="definitions_10a4983c-bfa8-45a3-a23e-4c3a54e5f3c1"
-  xmlns:modeler="http://anyilanxin.com/schema/modeler/1.0" modeler:executionPlatform="Camunda Cloud"
+  xmlns:modeler="http://anyilanxin.com/orcheng/schema/modeler/1.0" modeler:executionPlatform="Camunda Cloud"
   modeler:executionPlatformVersion="8.6.0-SNAPSHOT"
   targetNamespace="http://www.omg.org/spec/BPMN/20100524/MODEL"
   xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL">

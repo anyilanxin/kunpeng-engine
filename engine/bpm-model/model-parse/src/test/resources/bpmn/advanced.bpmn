@@ -2,7 +2,7 @@
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
                   xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-                  xmlns:orcheng="http://anyilanxin.com/schema/orcheng/1.0"
+                  xmlns:orcheng="http://anyilanxin.com/orcheng/schema/bpmn/1.0"
                   id="Definitions_advanced"
                   targetNamespace="http://bpmn.io/schema/bpmn">
   <bpmn:message id="Message_order" name="order-message">

@@ -39,7 +39,7 @@ import static org.assertj.core.api.Assertions.fail;
 
 public abstract class DmnModelTest {
 
-  public final static String TEST_NAMESPACE = "https://anyilanxin.com/schema/1.0/dmn";
+  public final static String TEST_NAMESPACE = "http://anyilanxin.com/orcheng/schema/dmn";
 
   @Rule
   public final ParseDmnModelRule parseDmnModelRule = new ParseDmnModelRule();

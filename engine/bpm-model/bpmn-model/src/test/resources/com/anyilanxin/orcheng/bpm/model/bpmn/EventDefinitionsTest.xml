@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <definitions
   xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
-  xmlns:orcheng="http://anyilanxin.com/schema/orcheng/1.0"
+  xmlns:orcheng="http://anyilanxin.com/orcheng/schema/bpmn/1.0"
   targetNamespace="https://anyilanxin.com/test">
   <message id="message"/>
   <error id="error"/>

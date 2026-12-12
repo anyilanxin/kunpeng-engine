@@ -23,7 +23,7 @@
         "echarts": "^5.6.0",
         "i18next": "^24.2.3",
         "react": "^18.3.1",
-        "@orcheng/bpmn-js": "2026.12.2",
+        "@orcheng/bpmn-js": "2026.12.3",
         "react-i18next": "^15.4.1"
     }
 }

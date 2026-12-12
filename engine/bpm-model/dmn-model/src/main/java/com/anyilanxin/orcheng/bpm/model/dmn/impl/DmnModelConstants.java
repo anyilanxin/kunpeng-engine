@@ -61,7 +61,7 @@ public final class DmnModelConstants {
   public static final String FEEL15_NS = "https://www.omg.org/spec/DMN/20230324/FEEL/";
 
   /** Camunda namespace */
-  public static final String ORCHENG_NS = "https://anyilanxin.com/schema/1.0/dmn";
+  public static final String ORCHENG_NS = "http://anyilanxin.com/orcheng/schema/dmn/1.0";
 
   /** DMN element */
   public static final String DMN_ELEMENT = "DMNElement";

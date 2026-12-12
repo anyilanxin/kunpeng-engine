@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:orcheng="http://anyilanxin.com/schema/orcheng/1.0" id="Definitions_mi_collection" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:orcheng="http://anyilanxin.com/orcheng/schema/bpmn/1.0" id="Definitions_mi_collection" targetNamespace="http://bpmn.io/schema/bpmn">
   <!-- 模型器实际产出形态：orcheng:loopCharacteristics 位于 multiInstanceLoopCharacteristics 元素自身的扩展元素内（与部署期校验读取位置一致），
        活动自身扩展只有 assignmentDefinition；集合为静态列表、无 loopCardinality -->
   <bpmn:process id="Process_mi_collection" name="多实例测试" isExecutable="true">
