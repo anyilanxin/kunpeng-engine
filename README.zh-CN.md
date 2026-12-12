@@ -53,7 +53,7 @@ Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.or
 * [文档首页](./docs)
 * [快速上手：启动形态与端口模型](./docs/user-guide/getting-started.zh-CN.md)
 * [更新日志](./CHANGELOG.zh-CN.md)
-* [发行版装配与部署](./dist/README.md)
+* [发行版装配与部署](./engine/application/README.md)
 * [Java 客户端 SDK](./clients/client-java)
 * [Sink 对接指南（自研日志外发）](./docs/sink-integration.md)
 

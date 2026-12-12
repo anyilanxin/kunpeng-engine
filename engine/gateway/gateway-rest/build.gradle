@@ -1,0 +1,52 @@
+/*
+ * Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+plugins {
+    id 'orcheng.build-publish'
+}
+
+description = "Orcheng Gateway Rest"
+
+configure(jarInfo) {
+    archiveName = "orcheng-gateway-rest"
+}
+
+
+dependencies {
+    api project(':engine:broker:broker-client')
+    api project(':engine:gateway:gateway-grpc')
+    implementation project(':engine:cluster:cluster-config')
+    implementation project(':engine:configuration')
+    implementation project(':engine:actor:actor-runtime')
+    implementation project(':engine:structpack')
+    implementation project(':engine:protocol:protocol-business')
+    implementation project(':engine:protocol:protocol-business-impl')
+    implementation project(':engine:utils')
+
+    implementation 'org.springframework.boot:spring-boot'
+    implementation 'org.springframework:spring-webflux'
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'jakarta.validation:jakarta.validation-api'
+    implementation 'jakarta.annotation:jakarta.annotation-api'
+    implementation 'io.grpc:grpc-api'
+    implementation 'io.grpc:grpc-stub'
+    implementation 'com.google.protobuf:protobuf-java'
+    implementation 'org.agrona:agrona'
+    implementation 'io.swagger.core.v3:swagger-annotations'
+
+    implementation 'io.micrometer:micrometer-core'
+    implementation 'io.micrometer:micrometer-commons'
+}

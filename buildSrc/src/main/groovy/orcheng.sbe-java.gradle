@@ -25,7 +25,7 @@ plugins {
 
 // sbe生成配置---start
 def javaCode = "build/generated/sources/sbe/main/java"
-def commonTypePath = rootDir.path + "/orcheng/protocol/protocol/src/main/resources/sbe/common-types.xml"
+def commonTypePath = rootDir.path + "/engine/protocol/protocol/src/main/resources/sbe/common-types.xml"
 def copySbeFiles = {
     copy {
         from file("src/main/resources/sbe/schemas")

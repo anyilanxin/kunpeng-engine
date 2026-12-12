@@ -127,6 +127,11 @@
     删除上游 `example/` 目录；README 改写为聚合启动器说明（主类、boot jar、Docker 运行、
     端点与许可）。
 
+16. **启动器目录更名（2026-12-12）**：`connector/apps/` 更名 `connector/application/`，与引擎的
+    `engine/application/` 统一；两个启动器模块名不变，Gradle 工程路径变为
+    `:connector:application:connector-runtime-application` 与
+    `:connector:application:connector-bundle-application`。
+
 ## 版权与许可注意事项
 
 - 上游项目以 Apache 2.0 协议发布。文件协议头已在原有版权之上追加了 anyilanxin 版权声明，
