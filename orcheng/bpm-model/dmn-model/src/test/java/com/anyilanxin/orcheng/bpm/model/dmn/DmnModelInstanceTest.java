@@ -48,7 +48,7 @@ public class DmnModelInstanceTest {
     // given
     final DmnModelInstance modelInstance = Dmn.createEmptyModel();
     final Definitions definitions = modelInstance.newInstance(Definitions.class);
-    definitions.setNamespace("https://anyilanxin.com/schema/1.0/dmn");
+    definitions.setNamespace("http://anyilanxin.com/orcheng/schema/dmn");
     definitions.setName("definitions");
     definitions.setId("definitions");
     modelInstance.setDefinitions(definitions);

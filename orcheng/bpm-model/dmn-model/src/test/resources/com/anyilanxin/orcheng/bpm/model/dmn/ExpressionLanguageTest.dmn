@@ -3,7 +3,7 @@
              id="definitions"
              name="definitions"
              expressionLanguage="juel"
-             namespace="https://anyilanxin.com/schema/1.0/dmn">
+             namespace="http://anyilanxin.com/orcheng/schema/dmn">
   <decision id="decision" name="Check Order">
     <decisionTable id="decisionTable">
       <input id="input">

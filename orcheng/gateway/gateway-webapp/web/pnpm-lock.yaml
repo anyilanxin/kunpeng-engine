@@ -12,8 +12,8 @@ importers:
         specifier: 6.3.4
         version: 6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@orcheng/bpmn-js':
-        specifier: 2026.12.2
-        version: 2026.12.2
+        specifier: 2026.12.3
+        version: 2026.12.3
       antd:
         specifier: 6.7.2
         version: 6.7.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -360,14 +360,14 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@orcheng/bpmn-js@2026.12.2':
-    resolution: {integrity: sha512-SUPcjjeVAiTMDUXTgMTt77/+JE0wXcszAlwrHYe74ogshtL5Gd6UWwQ4OQjmb7/3qfyRzQ25zDx5YLCi3CfGaA==}
+  '@orcheng/bpmn-js@2026.12.3':
+    resolution: {integrity: sha512-SvHUgdTYrJ5Sg5I2IT/boXXlrpnf2Fnk7Bbf8OIjhctpCajXkXFytVdNATynpGfKb8tObQDKTSe66ImX/xX9rQ==}
 
-  '@orcheng/kernel-shared@2026.12.2':
-    resolution: {integrity: sha512-A0Q0xlLdkQHut3KlGRN8uKhx0h5YEO86wOHJN8aAiqBX0FPfnD/9n3t6Sn2o6DLG8Xzx+2FA38aGZw0MzcZdCQ==}
+  '@orcheng/kernel-shared@2026.12.3':
+    resolution: {integrity: sha512-Oohwp2NIs0HpWD5iV8s77jt5FYK7rXPi2m37rWENQ7cIx5BHTKr5Z/qPU+w0w6tzUDqsYU7iESsrItuQn7PJFg==}
 
-  '@orcheng/orcheng-bpmn-moddle@2026.12.2':
-    resolution: {integrity: sha512-sBXyDmpwgorw8zl1Pmn560cLlZHvOskrQucBU5gA25FbqY4v3n7hGOhzPwGddqmyUTYxjUB3s0dG1TWi7K4u/g==}
+  '@orcheng/orcheng-bpmn-moddle@2026.12.3':
+    resolution: {integrity: sha512-MNtnpVFic4IdvDWPIlaR6y5s5IPNZa04zwehAoPKvEakRDdYSzNk6NzQNWsSP62F6ThBK4kh85xm5KLshQrAgA==}
 
   '@rc-component/async-validator@6.0.0':
     resolution: {integrity: sha512-D3AGQwdyE58gmvx6waVSXJ80JGO+IY5L2O8HDnSOex7JNlzB3GuN/4hyHNTdhy2qtOhkpbIjmeAN3tL993wKbA==}
@@ -1443,10 +1443,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@orcheng/bpmn-js@2026.12.2':
+  '@orcheng/bpmn-js@2026.12.3':
     dependencies:
-      '@orcheng/kernel-shared': 2026.12.2
-      '@orcheng/orcheng-bpmn-moddle': 2026.12.2
+      '@orcheng/kernel-shared': 2026.12.3
+      '@orcheng/orcheng-bpmn-moddle': 2026.12.3
       bpmn-moddle: 10.3.1
       diagram-js: 15.30.1
       diagram-js-direct-editing: 3.6.0(diagram-js@15.30.1)
@@ -1462,9 +1462,9 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@orcheng/kernel-shared@2026.12.2': {}
+  '@orcheng/kernel-shared@2026.12.3': {}
 
-  '@orcheng/orcheng-bpmn-moddle@2026.12.2': {}
+  '@orcheng/orcheng-bpmn-moddle@2026.12.3': {}
 
   '@rc-component/async-validator@6.0.0':
     dependencies:

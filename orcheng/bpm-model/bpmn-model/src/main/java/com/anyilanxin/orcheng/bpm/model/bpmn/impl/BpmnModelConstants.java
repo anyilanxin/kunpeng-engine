@@ -51,10 +51,10 @@ public interface BpmnModelConstants {
   String XPATH_NS = "http://www.w3.org/1999/XPath";
 
   /** Orcheng namespace */
-  String ORCHENG_NS = "http://anyilanxin.com/schema/orcheng/1.0";
+  String ORCHENG_NS = "http://anyilanxin.com/orcheng/schema/bpmn/1.0";
 
   /** Orcheng namespace */
-  String MODELER_NS = "http://anyilanxin.com/schema/modeler/1.0";
+  String MODELER_NS = "http://anyilanxin.com/orcheng/schema/modeler/1.0";
 
   /** Orcheng version */
   String ORCHENG_VERSION = VersionUtil.getVersion();

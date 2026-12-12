@@ -48,7 +48,7 @@ public class SchemaRule implements Rule {
    * local machines. Override at runtime via {@code --schema-url} or {@code
    * ORCHENG_TEMPLATE_SCHEMA_URL}.
    */
-  public static final String SCHEMA_VERSION = "2026.11.1";
+  public static final String SCHEMA_VERSION = "2026.12.3";
 
   public static final String SCHEMA_URL =
       "https://unpkg.com/@orcheng/element-templates-json-schema@"

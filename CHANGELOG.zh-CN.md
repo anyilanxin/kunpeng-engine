@@ -25,6 +25,8 @@
 
 ### 变更
 
+- 全线自有 XML 命名空间统一为 `http://anyilanxin.com/orcheng/schema/<域>/<版本>` 形态，与建模器工具链对齐：BPMN 扩展命名空间现为 `http://anyilanxin.com/orcheng/schema/bpmn/1.0`，DMN 扩展命名空间为 `http://anyilanxin.com/orcheng/schema/dmn/1.0`（引擎侧此前是 fork 期的异构形态——现与建模器一致，orcheng 前缀的 DMN 扩展属性可跨建模器-引擎往返保留），modeler 标记命名空间为 `http://anyilanxin.com/orcheng/schema/modeler/1.0`；演示文档与测试资源同步（含 http/https 混用一并归一）。OMG 与 bpmn.io 标准命名空间不动，携带旧自有命名空间的文档不再被识别。`XmlQName` 前缀注册表删除一条 fork 期死条目（`schema/1.0/bpmn` 映射 `camunda` 前缀）
+- 连接器 element-template schema 校验器钉版改为 `@orcheng/element-templates-json-schema@2026.12.3`（原 2026.11.1 钉版在 `@orcheng` 作用域下并不存在）；控制台 bpmn-js 依赖随之升 `2026.12.3`
 - 仓库整体更名为 Orcheng：Java 包根、Maven group 与构件 id、Gradle 插件 id 与模块路径、配置键前缀、BPMN 扩展命名空间、引擎保留变量前缀、客户端与 sink 指标名、Docker 镜像名、监控栈标签与控制台 npm 包名全部由 kunpeng 拼写切换为 orcheng。gRPC 线上包名与服务名、协议编号池与序列化记录格式不受影响。本次为破坏性改名发布：部署需换用新坐标、`orcheng.*` 配置键与镜像名；使用旧扩展命名空间的 BPMN 文件与携带 `__kunpeng_` 保留变量的在途实例不做迁移。控制台的 bpmn-js 依赖与连接器 element-template schema 已切换到重发布的 `@orcheng` npm 包（2026.12.2）
 - README 以 Orcheng 品牌亮相：品牌锁版（明暗、中英）、命名由来与配对描述性标题置于页首，品牌资产发布于 `docs/brand`；改名迁移完成前仓库坐标保持不变
 - Web 控制台业务监管四表（流程定义/流程实例/用户任务/Job 监控）统一为 JobWorker 管理页同款表格观感：每页一个面板，筛选行、分区选择与页签收进面板顶行，摘要条带实时快照标，通栏页脚承载行数与 cursor 分页。此前四页表格为组件库默认字号且无内框，与集群运维页观感割裂；控制台自有扩展样式表同时由无语义的 `extra.css` 更名为 `gateway-webapp.css`
