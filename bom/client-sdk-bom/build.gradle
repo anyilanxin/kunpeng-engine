@@ -54,7 +54,7 @@ publishing {
             from components.javaPlatform
             pom {
                 name = "orcheng-${project.name}"
-                url = 'https://github.com/anyilanxin/orcheng-engine.git'
+                url = 'https://github.com/anyilanxin/orcheng.git'
                 description = project.description
                 developers {
                     developer {
@@ -64,8 +64,8 @@ publishing {
                     }
                 }
                 scm {
-                    connection = 'scm:git:git://github.com/anyilanxin/orcheng-engine.git'
-                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/orcheng-engine.git'
+                    connection = 'scm:git:git://github.com/anyilanxin/orcheng.git'
+                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/orcheng.git'
                     url = 'https://anyilanxin.com'
                 }
             }

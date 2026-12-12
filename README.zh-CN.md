@@ -9,12 +9,12 @@
 
 [English](README.md) | 简体中文
 
-[![Stars](https://img.shields.io/github/stars/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/stargazers)
-[![Forks](https://img.shields.io/github/forks/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/network/members)
-[![Contributors](https://img.shields.io/github/contributors/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/graphs/contributors)
-[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/commits)
-[![Release](https://img.shields.io/github/v/release/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/releases)
-[![Issues](https://img.shields.io/github/issues/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/issues)
+[![Stars](https://img.shields.io/github/stars/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/stargazers)
+[![Forks](https://img.shields.io/github/forks/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/network/members)
+[![Contributors](https://img.shields.io/github/contributors/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/graphs/contributors)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/commits)
+[![Release](https://img.shields.io/github/v/release/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/releases)
+[![Issues](https://img.shields.io/github/issues/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/issues)
 
 Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/) 可视化定义业务过程，跨微服务可靠编排。分区事件日志经 Raft 复制，每一步可回放、可容错；处理结果由 sink 扇出到你指定的外部存储，引擎全程无需关系型数据库；无状态网关承接流量，吞吐随分区水平扩展。
 
@@ -59,7 +59,7 @@ Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.or
 
 ## Star 趋势
 
-[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/orcheng-engine&type=Date)](https://star-history.com/#anyilanxin/orcheng-engine&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/orcheng&type=Date)](https://star-history.com/#anyilanxin/orcheng&Date)
 
 ## 许可证
 
@@ -83,7 +83,7 @@ Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.or
 
 如发现许可违规、版权标注错误或其他合规问题，欢迎通过以下渠道反馈：
 
-1. 提交 [GitHub Issue](https://github.com/anyilanxin/orcheng-engine/issues/new)
+1. 提交 [GitHub Issue](https://github.com/anyilanxin/orcheng/issues/new)
 2. 发送邮件至 anyilanxin@aliyun.com
 
 我们承诺尽快核实每一条反馈，确认问题后在合理期限内修正（补全标注、调整协议归属或移除相关代码），并在 Issue 中公开处理结果。

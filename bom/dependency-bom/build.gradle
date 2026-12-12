@@ -244,7 +244,7 @@ publishing {
             from components.javaPlatform
             pom {
                 name = "orcheng-dependency-bom"
-                url = 'https://github.com/anyilanxin/orcheng-engine.git'
+                url = 'https://github.com/anyilanxin/orcheng.git'
                 description = project.description
                 developers {
                     developer {
@@ -254,8 +254,8 @@ publishing {
                     }
                 }
                 scm {
-                    connection = 'scm:git:git://github.com/anyilanxin/orcheng-engine.gi'
-                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/orcheng-engine.gi'
+                    connection = 'scm:git:git://github.com/anyilanxin/orcheng.git'
+                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/orcheng.git'
                     url = 'https://anyilanxin.com'
                 }
             }

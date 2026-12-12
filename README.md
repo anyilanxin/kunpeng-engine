@@ -9,12 +9,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
-[![Stars](https://img.shields.io/github/stars/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/stargazers)
-[![Forks](https://img.shields.io/github/forks/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/network/members)
-[![Contributors](https://img.shields.io/github/contributors/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/graphs/contributors)
-[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/commits)
-[![Release](https://img.shields.io/github/v/release/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/releases)
-[![Issues](https://img.shields.io/github/issues/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/issues)
+[![Stars](https://img.shields.io/github/stars/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/stargazers)
+[![Forks](https://img.shields.io/github/forks/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/network/members)
+[![Contributors](https://img.shields.io/github/contributors/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/graphs/contributors)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/commits)
+[![Release](https://img.shields.io/github/v/release/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/releases)
+[![Issues](https://img.shields.io/github/issues/anyilanxin/orcheng?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng/issues)
 
 Orcheng is a distributed process orchestration engine: define business processes visually in [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/) and orchestrate them across microservices. A partitioned event log replicated with Raft makes every step replayable and fault-tolerant; sinks fan results out into the stores of your choice, so the engine runs without a relational database; stateless gateways front the broker cluster and throughput scales horizontally with partitions.
 
@@ -59,7 +59,7 @@ Clients spread load dynamically across stateless gateways, which route each requ
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/orcheng-engine&type=Date)](https://star-history.com/#anyilanxin/orcheng-engine&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/orcheng&type=Date)](https://star-history.com/#anyilanxin/orcheng&Date)
 
 ## Licenses
 
@@ -85,7 +85,7 @@ This repository incorporates and adapts multiple upstream projects. We make good
 
 If you find a license violation, copyright misattribution, or any other compliance concern, please reach out:
 
-1. Open a [GitHub Issue](https://github.com/anyilanxin/orcheng-engine/issues/new)
+1. Open a [GitHub Issue](https://github.com/anyilanxin/orcheng/issues/new)
 2. Email anyilanxin@aliyun.com
 
 We commit to verifying every report promptly and, once confirmed, fixing it within a reasonable timeframe (fixing attribution, re-designating the license, or removing the code) with the outcome published on the issue.
