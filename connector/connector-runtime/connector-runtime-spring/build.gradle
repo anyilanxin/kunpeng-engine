@@ -28,12 +28,12 @@ dependencies {
     implementation 'tools.jackson.core:jackson-databind'
     implementation 'ch.qos.logback:logback-core'
     implementation 'ch.qos.logback:logback-classic'
-    implementation project(':orcheng:bpm-model:xml-model')
+    implementation project(':engine:bpm-model:xml-model')
     implementation project(':clients:client-java')
     implementation project(':clients:spring-boot-starter-client')
     implementation project(':connector:connector-sdk:core')
     implementation project(':connector:connector-runtime:connector-feel')
-    implementation project(':orcheng:bpm-model:bpmn-model')
+    implementation project(':engine:bpm-model:bpmn-model')
     implementation project(':connector:connector-runtime:connector-runtime-core')
     implementation project(':connector:connector-commons:connector-object-mapper')
     implementation 'com.google.guava:guava'

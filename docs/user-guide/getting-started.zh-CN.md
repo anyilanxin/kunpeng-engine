@@ -1,6 +1,6 @@
 # Orcheng 快速上手：启动与端口指南
 
-面向使用发行包部署、启动 Orcheng 引擎的用户：如何构建产物、选择启动形态、规划端口以及用客户端接入。构建与装配的更多细节见 [dist/README.md](../../dist/README.md)。
+面向使用发行包部署、启动 Orcheng 引擎的用户：如何构建产物、选择启动形态、规划端口以及用客户端接入。构建与装配的更多细节见 [engine/application/README.md](../../engine/application/README.md)。
 
 [English](getting-started.md) | 简体中文
 
@@ -12,20 +12,20 @@
 ## 2. 构建产物
 
 ```bash
-# 可执行 fat jar：dist/build/libs/orcheng-<version>.jar
-./gradlew :dist:bootJar
+# 可执行 fat jar：engine/application/build/libs/orcheng-<version>.jar
+./gradlew :engine:application:bootJar
 
 # 分发目录/压缩包（bin/orcheng 启动脚本 + lib + config）
-./gradlew :dist:installDist
-./gradlew :dist:distZip
+./gradlew :engine:application:installDist
+./gradlew :engine:application:distZip
 
 # Docker 镜像（jib，本地镜像 orcheng:<version>）
-./gradlew :dist:jibDockerBuild
+./gradlew :engine:application:jibDockerBuild
 
 # Docker 镜像 tar 离线构建（基础镜像取自本地 tar，构建过程不访问镜像仓库、也不需要 docker）
 #   先导出基础镜像：docker save <基础镜像> -o base-jre.tar（基础镜像见 buildSrc/common-config.gradle）
-./gradlew :dist:jibBuildLocalTar -PbaseImageTar=/path/to/base-jre.tar
-#   产物 dist/build/jib-image.tar，导入：docker load -i dist/build/jib-image.tar
+./gradlew :engine:application:jibBuildLocalTar -PbaseImageTar=/path/to/base-jre.tar
+#   产物 engine/application/build/jib-image.tar，导入：docker load -i engine/application/build/jib-image.tar
 ```
 
 上面的离线流程也封装为一键脚本，唯一输入为基础镜像 tar 路径：
@@ -34,7 +34,7 @@
 ./docs/build-offline-image.sh /path/to/base-jre.tar
 ```
 
-脚本执行 `:dist:jibBuildLocalTar`（不访问镜像仓库，构建本身不需要 docker），随后用 `docker load` 导入 `dist/build/jib-image.tar`（此步需要本机 docker），完成后输出镜像标签 `orcheng:<version>` 与 `orcheng:latest`；镜像 tar 保留在 `dist/build/jib-image.tar`，可拷贝到离线主机后再导入。
+脚本执行 `:engine:application:jibBuildLocalTar`（不访问镜像仓库，构建本身不需要 docker），随后用 `docker load` 导入 `engine/application/build/jib-image.tar`（此步需要本机 docker），完成后输出镜像标签 `orcheng:<version>` 与 `orcheng:latest`；镜像 tar 保留在 `engine/application/build/jib-image.tar`，可拷贝到离线主机后再导入。
 
 ## 3. 必需 JVM 参数
 
@@ -252,5 +252,5 @@ OrchengClient client =
 
 ## 相关链接
 
-- [发行版装配与构建细节](../../dist/README.md)
+- [发行版装配与构建细节](../../engine/application/README.md)
 - [Java 客户端 SDK](../../clients/client-java)

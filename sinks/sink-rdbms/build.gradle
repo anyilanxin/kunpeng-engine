@@ -22,10 +22,10 @@ configure(jarInfo) {
 }
 
 dependencies {
-    compileOnly project(':orcheng:sink:sink-api')
-    compileOnly project(':orcheng:bpm-model:bpm-common')
-    compileOnly project(':orcheng:protocol:protocol-business')
-    compileOnly project(':orcheng:protocol:protocol-common')
+    compileOnly project(':engine:sink:sink-api')
+    compileOnly project(':engine:bpm-model:bpm-common')
+    compileOnly project(':engine:protocol:protocol-business')
+    compileOnly project(':engine:protocol:protocol-common')
     compileOnly 'tools.jackson.core:jackson-databind'
     compileOnly 'io.micrometer:micrometer-core'
 
@@ -38,10 +38,10 @@ dependencies {
     implementation 'com.h2database:h2'
 
     // 配置绑定测试走生产同款 MapSinkConfig（broker 运行期传入的 SinkConfiguration 实现）
-    testImplementation project(':orcheng:sink:sink')
+    testImplementation project(':engine:sink:sink')
 
     // compileOnly 不进测试源集类路径，测试构造元素类型需要引擎提供的枚举
-    testImplementation project(':orcheng:bpm-model:bpm-common')
+    testImplementation project(':engine:bpm-model:bpm-common')
 }
 
 

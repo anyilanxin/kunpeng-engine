@@ -165,6 +165,12 @@ constrained by the upstream release cadence.
    upstream `example/` directory was removed; the README now describes the bundle (main class,
    boot jar, Docker run, endpoint and license).
 
+16. **Launcher directory renamed (2026-12-12)**: `connector/apps/` is renamed
+   `connector/application/`, matching the engine's `engine/application/`; the two launcher
+   modules keep their names and the Gradle project paths become
+   `:connector:application:connector-runtime-application` and
+   `:connector:application:connector-bundle-application`.
+
 ## Copyright and License Notes
 
 - The upstream project is licensed under Apache 2.0. The license headers now carry the anyilanxin

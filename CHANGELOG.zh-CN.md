@@ -25,6 +25,7 @@
 
 ### 变更
 
+- 顶层目录按功能归位，Gradle 命名与目录保持一致：引擎包树由 `orcheng/` 迁到 `engine/`，发行模块由 `dist/` 迁到 `engine/application/`，`connector/apps/` 更名 `connector/application/`。引擎树内的执行引擎分组更名为 `execution/`，三个模块随之更名为 `bpmn-execution`、`dmn-execution`、`script-execution`，`engine-query` 上移一级直接放在引擎树下。根工程更名为 `orcheng`，工程路径与目录一一对应（`:orcheng:x:y` 现为 `:engine:x:y`，`:dist:bootJar` 现为 `:engine:application:bootJar`，`:connector:apps:*` 现为 `:connector:application:*`），IDE 模块名随之变化（如 `orcheng-engine.clients…` 现为 `orcheng.clients…`）。构件坐标、归档文件名、Java 包名与镜像名不变
 - 全线自有 XML 命名空间统一为 `http://anyilanxin.com/orcheng/schema/<域>/<版本>` 形态，与建模器工具链对齐：BPMN 扩展命名空间现为 `http://anyilanxin.com/orcheng/schema/bpmn/1.0`，DMN 扩展命名空间为 `http://anyilanxin.com/orcheng/schema/dmn/1.0`（引擎侧此前是 fork 期的异构形态——现与建模器一致，orcheng 前缀的 DMN 扩展属性可跨建模器-引擎往返保留），modeler 标记命名空间为 `http://anyilanxin.com/orcheng/schema/modeler/1.0`；演示文档与测试资源同步（含 http/https 混用一并归一）。OMG 与 bpmn.io 标准命名空间不动，携带旧自有命名空间的文档不再被识别。`XmlQName` 前缀注册表删除一条 fork 期死条目（`schema/1.0/bpmn` 映射 `camunda` 前缀）
 - 连接器 element-template schema 校验器钉版改为 `@orcheng/element-templates-json-schema@2026.12.3`（原 2026.11.1 钉版在 `@orcheng` 作用域下并不存在）；控制台 bpmn-js 依赖随之升 `2026.12.3`
 - 仓库整体更名为 Orcheng：Java 包根、Maven group 与构件 id、Gradle 插件 id 与模块路径、配置键前缀、BPMN 扩展命名空间、引擎保留变量前缀、客户端与 sink 指标名、Docker 镜像名、监控栈标签与控制台 npm 包名全部由 kunpeng 拼写切换为 orcheng。gRPC 线上包名与服务名、协议编号池与序列化记录格式不受影响。本次为破坏性改名发布：部署需换用新坐标、`orcheng.*` 配置键与镜像名；使用旧扩展命名空间的 BPMN 文件与携带 `__kunpeng_` 保留变量的在途实例不做迁移。控制台的 bpmn-js 依赖与连接器 element-template schema 已切换到重发布的 `@orcheng` npm 包（2026.12.2）

@@ -1,0 +1,241 @@
+/*
+ * Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+import org.apache.tools.ant.filters.ReplaceTokens
+
+plugins {
+    id 'application'
+    id 'org.springframework.boot'
+    id "com.google.cloud.tools.jib"
+}
+
+dependencies {
+    implementation project(':sinks:sink-rdbms')
+    implementation project(':engine:cluster:cluster')
+    implementation project(':engine:cluster:cluster-config')
+    implementation project(':engine:broker:broker')
+    implementation project(':engine:broker:broker-client')
+    implementation project(':engine:protocol:protocol-common')
+    implementation project(':engine:protocol:protocol-admin')
+    implementation project(':engine:protocol:protocol-admin-impl')
+    implementation project(':engine:configuration')
+    implementation project(':engine:actor:actor-runtime')
+    implementation project(':engine:utils')
+    implementation project(':engine:gateway:gateway')
+    implementation project(':engine:gateway:gateway-job')
+    implementation project(':engine:actor:actor-runtime')
+    implementation project(':engine:structpack')
+
+    implementation 'org.agrona:agrona'
+    implementation 'io.netty:netty-transport-native-unix-common'
+    implementation 'io.netty:netty-buffer'
+    implementation 'io.swagger.core.v3:swagger-annotations'
+    implementation 'org.apache.logging.log4j:log4j-core'
+    implementation 'org.apache.logging.log4j:log4j-api'
+    implementation 'org.apache.logging.log4j:log4j-slf4j2-impl'
+    implementation 'org.slf4j:slf4j-api'
+    implementation 'org.springdoc:springdoc-openapi-starter-webflux-ui'
+    implementation 'org.springframework.boot:spring-boot'
+    implementation 'org.springframework.security:spring-security-crypto'
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-health'
+    implementation 'org.springframework.boot:spring-boot-actuator-autoconfigure'
+    implementation 'org.springframework.boot:spring-boot-micrometer-metrics'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+
+    annotationProcessor "org.projectlombok:lombok"
+    compileOnly "org.projectlombok:lombok"
+}
+
+
+processResources {
+    filteringCharset = 'UTF-8'
+    include('*.yml', "*.properties", "banners/*.txt", "*.xml")
+    filesMatching('*.yml') {
+        filter(
+                ReplaceTokens,
+                "tokens": [version: rootProject.version],
+                "beginToken": "#@",
+                "endToken": "@#"
+        )
+    }
+}
+
+
+configurations.configureEach {
+    exclude group: 'ch.qos.logback', module: 'logback-classic'
+    exclude group: 'org.apache.logging.log4j', module: 'log4j-to-slf4j'
+}
+
+
+tasks.register('createStart', CreateStartScripts) {
+    mainClass = 'com.anyilanxin.Application'
+    applicationName = "orcheng"
+    classpath = files('lib/*')
+    outputDir = startScripts.outputDir
+    defaultJvmOpts = ['-XX:+ExitOnOutOfMemoryError',
+                      '-Dfile.encoding=UTF-8',
+                      '-Xms1024m',
+                      '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED',
+                      '--add-opens=java.base/java.util.zip=ALL-UNNAMED',
+                      '-Xshare:auto']
+    optsEnvironmentVar('-Dbasedir=KP_APP_HOME -Dapp.pid="$$" -Dapp.name=orcheng -Dapp.home=KP_APP_HOME')
+    doLast {
+        unixScript.text = unixScript.text
+                .replace('$-Dbasedir', '-Dbasedir')
+                .replace('KP_APP_HOME', '$APP_HOME')
+                .replace('CLASSPATH=$APP_HOME/lib/*', 'CLASSPATH="$APP_HOME"/config:"$APP_HOME"/lib/*')
+        windowsScript.text = windowsScript.text
+                .replaceAll('%-Dbasedir', '-Dbasedir')
+                .replace('KP_APP_HOME', '%APP_HOME%')
+                .replace('set CLASSPATH=%APP_HOME%\\lib\\*', 'set CLASSPATH=%APP_HOME%\\config;%APP_HOME%\\lib\\*')
+                .replace('-Dapp.pid="$$"', '')
+                .replace('%APP_HOME%%', '%APP_HOME%')
+    }
+}
+
+
+distributions {
+    main {
+        distributionBaseName = 'orcheng'
+        contents {
+            duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+            from("src/main/config") {
+                into 'config'
+                filter(ReplaceTokens,
+                        "tokens": [version: version, name: project.name],
+                        "beginToken": "#@",
+                        "endToken": "@#")
+            }
+            from(createStart) {
+                into 'bin'
+                filePermissions {
+                    user {
+                        read = true
+                        execute = true
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+jib {
+    allowInsecureRegistries = true
+    from {
+        image = rootProject.ext.docker.baseImage
+    }
+    to {
+        image = 'orcheng'
+        tags = ['latest', rootProject.version] as List<String>
+    }
+    extraDirectories {
+        paths {
+            path {
+                from = 'src/main/config'
+                into = '/orcheng/config'
+            }
+        }
+    }
+    containerizingMode = 'packaged'
+    container {
+        // 暴露端口=引擎实际默认端口与协议：HTTP 2024 / actuator 9600 / gRPC 24108（tcp），membership 24109 / 业务 raft 24110（udp——Aeron 传输，证据=AtomixCluster#startServices 与 BusinessMessagingServiceStep 的 aeron-udp 启动日志）
+        // （gRPC 与业务端口由 start-port 24109 ± port-offset 1 推导，见 ClusterCfg 与 GatewayGrpcNetworkCfg/BrokerNetworkCfg 的 init）
+        ports = ['2024', '9600', '24108', '24109/udp', '24110/udp']
+        // 不固化堆参数(-Xms/-Xmx)：JVM 的 JAVA_TOOL_OPTIONS 环境变量参数前置解析、镜像 entrypoint 参数后置覆盖——
+        // 此处若固化 -Xms，部署侧经 JAVA_TOOL_OPTIONS 收紧 -Xmx 时会发生 Xms>Xmx 启动失败；堆大小交由部署侧显式配置
+        // (如 docker-compose: JAVA_TOOL_OPTIONS=-Xms512m -Xmx512m)，未配置时走 JVM 容器感知默认(上限=容器内存 25%)
+        jvmFlags = ['--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
+        environment = ["TZ": 'Asia/Shanghai']
+        volumes = ["/orcheng/data", "/orcheng/logs"]
+        mainClass = 'com.anyilanxin.orcheng.Application'
+        appRoot = '/orcheng'
+        workingDirectory = '/orcheng'
+    }
+}
+
+
+// 离线镜像 tar 构建（jibBuildLocalTar）：基础镜像取自 -PbaseImageTar 传入的本地 docker save tar，构建全程不访问镜像仓库、不依赖 docker
+// 用法：./gradlew :engine:application:jibBuildLocalTar -PbaseImageTar=<路径>（先 docker save <基础镜像> -o base-jre.tar 导出；基础镜像见 buildSrc/common-config.gradle）
+// 产物：build/jib-image.tar，docker load -i 导入为 orcheng:<version>
+def baseImageTarProperty = providers.gradleProperty('baseImageTar')
+if (gradle.startParameter.taskNames.any { it.endsWith('jibBuildLocalTar') } && !baseImageTarProperty.present) {
+    throw new GradleException('jibBuildLocalTar 需要外部传入基础镜像 tar：./gradlew :engine:application:jibBuildLocalTar -PbaseImageTar=<docker save 导出的 tar 路径>')
+}
+def baseImageTarFile = baseImageTarProperty.present ? new File(baseImageTarProperty.get()).absoluteFile : null
+if (baseImageTarFile != null) {
+    jib.from.image = "tar://${baseImageTarFile.absolutePath}"
+    tasks.named('jibBuildTar') {
+        doFirst {
+            if (!baseImageTarFile.isFile()) {
+                throw new GradleException("baseImageTar 指向的文件不存在: ${baseImageTarFile.absolutePath}")
+            }
+        }
+    }
+}
+tasks.register('jibBuildLocalTar') {
+    group = 'jib'
+    description = "离线构建镜像 tar：-PbaseImageTar=<docker save 导出的基础镜像 tar>，产物 build/jib-image.tar（docker load -i 加载）"
+    dependsOn tasks.named('jibBuildTar')
+}
+
+
+jar {
+    archiveClassifier = ''
+    archiveBaseName = 'orcheng-dist'
+    into("META-INF") {
+        from "$rootDir/licenses"
+        from "$rootDir/LICENSE"
+        from "$rootDir/NOTICE"
+    }
+}
+
+springBoot {
+    buildInfo {
+        properties {
+            artifact = 'orcheng'
+            version = project.version
+            name = 'Distributed Process Orchestration Engine'
+        }
+    }
+}
+
+bootJar {
+    enabled = true
+    archiveClassifier = ''
+    archiveBaseName = 'orcheng'
+    manifest {
+        attributes(
+                "Manifest-Version": 1.0,
+                'Implementation-Title': project.name,
+                'Implementation-Version': project.version,
+                'Created-By': System.getProperty('java.version') + ' (' + System.getProperty('java.vendor') + ')',
+                'Built-With': "gradle-${project.getGradle().getGradleVersion()}, groovy-${GroovySystem.getVersion()}",
+                'Build-Time': "${new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")}",
+                'Built-By': System.getProperty('user.name'),
+                'Built-On': "${InetAddress.localHost.hostName}/${InetAddress.localHost.hostAddress}",
+                'Build-Jdk-Spec': JavaVersion.VERSION_21
+        )
+    }
+    into("META-INF") {
+        from "$rootDir/licenses"
+        from "$rootDir/LICENSE"
+        from "$rootDir/NOTICE"
+    }
+}

@@ -52,7 +52,7 @@ dependencies {
     testImplementation 'org.hamcrest:hamcrest'
     testImplementation 'org.mockito:mockito-core'
     testImplementation 'org.apache.tomcat.embed:tomcat-embed-core'
-    testImplementation project(':orcheng:bpm-model:bpmn-model')
+    testImplementation project(':engine:bpm-model:bpmn-model')
     testImplementation 'io.grpc:grpc-api'
     testImplementation 'org.apache.commons:commons-lang3'
     testImplementation 'org.junit.jupiter:junit-jupiter'
