@@ -53,7 +53,7 @@ Clients spread load dynamically across stateless gateways, which route each requ
 * [Documentation Home](./docs)
 * [Getting Started: startup forms & port model](./docs/user-guide/getting-started.md)
 * [Changelog](./CHANGELOG.md)
-* [Distribution & Deployment](./dist/README.md)
+* [Distribution & Deployment](./engine/application/README.md)
 * [Java Client SDK](./clients/client-java)
 * [Sink Integration Guide (build your own exporter)](./docs/sink-integration.md)
 

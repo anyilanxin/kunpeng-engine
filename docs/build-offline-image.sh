@@ -25,12 +25,12 @@
 # (base image reference: buildSrc/common-config.gradle)
 #
 # Steps performed:
-#   1. ./gradlew :dist:jibBuildLocalTar -PbaseImageTar=<abs path>
+#   1. ./gradlew :engine:application:jibBuildLocalTar -PbaseImageTar=<abs path>
 #      (no registry access; the build itself does not require docker)
-#   2. docker load -i dist/build/jib-image.tar   (requires a local docker daemon)
+#   2. docker load -i engine/application/build/jib-image.tar   (requires a local docker daemon)
 #
 # Result: local images orcheng:<version> and orcheng:latest; the image tar
-# stays at dist/build/jib-image.tar for transfer to offline hosts.
+# stays at engine/application/build/jib-image.tar for transfer to offline hosts.
 set -euo pipefail
 
 usage() {
@@ -56,9 +56,9 @@ BASE_IMAGE_TAR=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 
 echo "==> Base image tar: $BASE_IMAGE_TAR"
 echo "==> Building offline image tar (no registry access)"
-(cd "$REPO_ROOT" && ./gradlew :dist:jibBuildLocalTar -PbaseImageTar="$BASE_IMAGE_TAR")
+(cd "$REPO_ROOT" && ./gradlew :engine:application:jibBuildLocalTar -PbaseImageTar="$BASE_IMAGE_TAR")
 
-IMAGE_TAR="$REPO_ROOT/dist/build/jib-image.tar"
+IMAGE_TAR="$REPO_ROOT/engine/application/build/jib-image.tar"
 echo "==> Importing $IMAGE_TAR into docker"
 docker load -i "$IMAGE_TAR"
 

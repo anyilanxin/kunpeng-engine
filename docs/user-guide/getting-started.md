@@ -1,6 +1,6 @@
 # Orcheng Getting Started: Startup & Ports Guide
 
-For users deploying and starting the Orcheng engine from the distribution: how to build artifacts, choose a startup form, plan ports, and connect clients. See [dist/README.md](../../dist/README.md) for full assembly details.
+For users deploying and starting the Orcheng engine from the distribution: how to build artifacts, choose a startup form, plan ports, and connect clients. See [engine/application/README.md](../../engine/application/README.md) for full assembly details.
 
 English | [简体中文](getting-started.zh-CN.md)
 
@@ -12,21 +12,21 @@ English | [简体中文](getting-started.zh-CN.md)
 ## 2. Build Artifacts
 
 ```bash
-# Executable fat jar: dist/build/libs/orcheng-<version>.jar
-./gradlew :dist:bootJar
+# Executable fat jar: engine/application/build/libs/orcheng-<version>.jar
+./gradlew :engine:application:bootJar
 
 # Distribution directory/archive (bin/orcheng launch script + lib + config)
-./gradlew :dist:installDist
-./gradlew :dist:distZip
+./gradlew :engine:application:installDist
+./gradlew :engine:application:distZip
 
 # Docker image (jib, local image orcheng:<version>)
-./gradlew :dist:jibDockerBuild
+./gradlew :engine:application:jibDockerBuild
 
 # Docker image tar without registry access (base image from a local tar; the build itself
 # needs neither registry connectivity nor docker)
 #   export the base image first: docker save <base-image> -o base-jre.tar (see buildSrc/common-config.gradle)
-./gradlew :dist:jibBuildLocalTar -PbaseImageTar=/path/to/base-jre.tar
-#   result: dist/build/jib-image.tar, import with: docker load -i dist/build/jib-image.tar
+./gradlew :engine:application:jibBuildLocalTar -PbaseImageTar=/path/to/base-jre.tar
+#   result: engine/application/build/jib-image.tar, import with: docker load -i engine/application/build/jib-image.tar
 ```
 
 The offline flow above is also wrapped as a one-shot script; the only input is the base image tar path:
@@ -35,7 +35,7 @@ The offline flow above is also wrapped as a one-shot script; the only input is t
 ./docs/build-offline-image.sh /path/to/base-jre.tar
 ```
 
-The script runs `:dist:jibBuildLocalTar` (no registry access, docker not required for the build itself), then imports `dist/build/jib-image.tar` with `docker load` (this step requires a local docker daemon), and prints the resulting tags `orcheng:<version>` and `orcheng:latest`. The image tar stays at `dist/build/jib-image.tar` for transfer to offline hosts.
+The script runs `:engine:application:jibBuildLocalTar` (no registry access, docker not required for the build itself), then imports `engine/application/build/jib-image.tar` with `docker load` (this step requires a local docker daemon), and prints the resulting tags `orcheng:<version>` and `orcheng:latest`. The image tar stays at `engine/application/build/jib-image.tar` for transfer to offline hosts.
 
 ## 3. Mandatory JVM Arguments
 
@@ -253,5 +253,5 @@ Configuration can be set via `config/application-*.yml`, `-D` system properties,
 
 ## Related Links
 
-- [Distribution & assembly details](../../dist/README.md)
+- [Distribution & assembly details](../../engine/application/README.md)
 - [Java client SDK](../../clients/client-java)

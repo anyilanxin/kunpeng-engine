@@ -25,6 +25,7 @@
 
 ### 变更
 
+- 顶层目录按功能归位，Gradle 命名与目录保持一致：引擎包树由 `orcheng/` 迁到 `engine/`，发行模块由 `dist/` 迁到 `engine/application/`，`connector/apps/` 更名 `connector/application/`。引擎树内的执行引擎分组更名为 `execution/`，三个模块随之更名为 `bpmn-execution`、`dmn-execution`、`script-execution`，`engine-query` 上移一级直接放在引擎树下。根工程更名为 `orcheng`，工程路径与目录一一对应（`:orcheng:x:y` 现为 `:engine:x:y`，`:dist:bootJar` 现为 `:engine:application:bootJar`，`:connector:apps:*` 现为 `:connector:application:*`），IDE 模块名随之变化（如 `orcheng-engine.clients…` 现为 `orcheng.clients…`）。构件坐标、归档文件名、Java 包名与镜像名不变
 - 仓库整体更名为 Orcheng：Java 包根、Maven group 与构件 id、Gradle 插件 id 与模块路径、配置键前缀、BPMN 扩展命名空间、引擎保留变量前缀、客户端与 sink 指标名、Docker 镜像名、监控栈标签与控制台 npm 包名全部由 kunpeng 拼写切换为 orcheng。gRPC 线上包名与服务名、协议编号池与序列化记录格式不受影响。本次为破坏性改名发布：部署需换用新坐标、`orcheng.*` 配置键与镜像名；使用旧扩展命名空间的 BPMN 文件与携带 `__kunpeng_` 保留变量的在途实例不做迁移。控制台的 bpmn-js 依赖与连接器 element-template schema 已切换到重发布的 `@orcheng` npm 包（2026.12.2）
 - README 以 Orcheng 品牌亮相：品牌锁版（明暗、中英）、命名由来与配对描述性标题置于页首，品牌资产发布于 `docs/brand`；改名迁移完成前仓库坐标保持不变
 - Web 控制台业务监管四表（流程定义/流程实例/用户任务/Job 监控）统一为 JobWorker 管理页同款表格观感：每页一个面板，筛选行、分区选择与页签收进面板顶行，摘要条带实时快照标，通栏页脚承载行数与 cursor 分页。此前四页表格为组件库默认字号且无内框，与集群运维页观感割裂；控制台自有扩展样式表同时由无语义的 `extra.css` 更名为 `gateway-webapp.css`

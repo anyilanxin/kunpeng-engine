@@ -17,10 +17,10 @@ plugins {
 
 dependencies {
     // 引擎运行期已提供的包：只参与编译，绝不打进 uber jar
-    compileOnly project(':orcheng:sink:sink-api')
-    compileOnly project(':orcheng:bpm-model:bpm-common')
-    compileOnly project(':orcheng:protocol:protocol-business')
-    compileOnly project(':orcheng:protocol:protocol-common')
+    compileOnly project(':engine:sink:sink-api')
+    compileOnly project(':engine:bpm-model:bpm-common')
+    compileOnly project(':engine:protocol:protocol-business')
+    compileOnly project(':engine:protocol:protocol-common')
     compileOnly 'tools.jackson.core:jackson-databind'
     compileOnly 'io.micrometer:micrometer-core'
 
