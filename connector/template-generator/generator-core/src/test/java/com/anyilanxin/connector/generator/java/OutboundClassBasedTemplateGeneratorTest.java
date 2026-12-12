@@ -85,7 +85,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
     void schemaPresent() {
       assertThat(generator.generate(MyConnectorFunction.FullyAnnotated.class).getFirst().schema())
           .isEqualTo(
-              "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json");
+              "https://unpkg.com/@orcheng/element-templates-json-schema/resources/schema.json");
     }
 
     @Test

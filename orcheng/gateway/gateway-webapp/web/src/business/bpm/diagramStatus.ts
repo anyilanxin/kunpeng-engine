@@ -14,7 +14,7 @@
  *   You should have received a copy of the GNU Affero General Public License
  *   along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-import type { NavigatedViewer } from '@kunpeng-io/bpmn-js';
+import type { NavigatedViewer } from '@orcheng/bpmn-js';
 import type { ActivityRow } from '../queryApi';
 import { isFlowNodeType, isTaskLikeType, type DefinitionNode } from './definitionModel';
 import type { InstanceStatus, NodeState } from './instanceStatus';

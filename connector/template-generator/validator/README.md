@@ -51,7 +51,7 @@ ORCHENG_TEMPLATE_SCHEMA_URL=https://example.com/schema.json ./.../element-templa
 ```
 
 The schema URL defaults to a **pinned** version
-(`@kunpeng-io/element-templates-json-schema@<version>`) so validator behavior is reproducible
+(`@orcheng/element-templates-json-schema@<version>`) so validator behavior is reproducible
 across CI runs and local machines. Bump the constant in `SchemaRule.SCHEMA_VERSION` deliberately,
 in lockstep with the connectors-team upgrade.
 

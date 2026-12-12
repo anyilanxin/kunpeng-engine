@@ -11,9 +11,9 @@ importers:
       '@ant-design/icons':
         specifier: 6.3.4
         version: 6.3.4(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
-      '@kunpeng-io/bpmn-js':
-        specifier: 2026.11.19
-        version: 2026.11.19
+      '@orcheng/bpmn-js':
+        specifier: 2026.12.2
+        version: 2026.12.2
       antd:
         specifier: 6.7.2
         version: 6.7.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -360,14 +360,14 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@kunpeng-io/bpmn-js@2026.11.19':
-    resolution: {integrity: sha512-7Evzky9HAZyLxyt/QEkq6TDF1gdmpBDle+dDimoeCHnEBWUE208eocrnvSkipNbE+ne7+fpSBfi5UY+Wzril1g==}
+  '@orcheng/bpmn-js@2026.12.2':
+    resolution: {integrity: sha512-SUPcjjeVAiTMDUXTgMTt77/+JE0wXcszAlwrHYe74ogshtL5Gd6UWwQ4OQjmb7/3qfyRzQ25zDx5YLCi3CfGaA==}
 
-  '@kunpeng-io/kernel-shared@2026.10.4':
-    resolution: {integrity: sha512-2XyWkuRfA62p9fXBVKGzf8c8aYjw9O14Uge/zOiXUnvEMjJZyqrezrMv/SQCDOwE8aJCLHOeoJy4A52uNFuEGg==}
+  '@orcheng/kernel-shared@2026.12.2':
+    resolution: {integrity: sha512-A0Q0xlLdkQHut3KlGRN8uKhx0h5YEO86wOHJN8aAiqBX0FPfnD/9n3t6Sn2o6DLG8Xzx+2FA38aGZw0MzcZdCQ==}
 
-  '@kunpeng-io/kunpeng-bpmn-moddle@2026.11.4':
-    resolution: {integrity: sha512-2FC9XCUAWj/O/KHr7U8TJZf8r/iywhIfW3PhIzNET3BPcU6/tRINAlHGDtNmTVPByUXnZOBJIidukcm6hlpJwA==}
+  '@orcheng/orcheng-bpmn-moddle@2026.12.2':
+    resolution: {integrity: sha512-sBXyDmpwgorw8zl1Pmn560cLlZHvOskrQucBU5gA25FbqY4v3n7hGOhzPwGddqmyUTYxjUB3s0dG1TWi7K4u/g==}
 
   '@rc-component/async-validator@6.0.0':
     resolution: {integrity: sha512-D3AGQwdyE58gmvx6waVSXJ80JGO+IY5L2O8HDnSOex7JNlzB3GuN/4hyHNTdhy2qtOhkpbIjmeAN3tL993wKbA==}
@@ -1443,10 +1443,10 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.3
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@kunpeng-io/bpmn-js@2026.11.19':
+  '@orcheng/bpmn-js@2026.12.2':
     dependencies:
-      '@kunpeng-io/kernel-shared': 2026.10.4
-      '@kunpeng-io/kunpeng-bpmn-moddle': 2026.11.4
+      '@orcheng/kernel-shared': 2026.12.2
+      '@orcheng/orcheng-bpmn-moddle': 2026.12.2
       bpmn-moddle: 10.3.1
       diagram-js: 15.30.1
       diagram-js-direct-editing: 3.6.0(diagram-js@15.30.1)
@@ -1462,9 +1462,9 @@ snapshots:
     transitivePeerDependencies:
       - preact-render-to-string
 
-  '@kunpeng-io/kernel-shared@2026.10.4': {}
+  '@orcheng/kernel-shared@2026.12.2': {}
 
-  '@kunpeng-io/kunpeng-bpmn-moddle@2026.11.4': {}
+  '@orcheng/orcheng-bpmn-moddle@2026.12.2': {}
 
   '@rc-component/async-validator@6.0.0':
     dependencies:

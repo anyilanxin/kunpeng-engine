@@ -105,7 +105,7 @@ public class ValidatorCommand implements Callable<Integer> {
       description =
           "Override the JSON-schema URL used by the schema rule. If unset, falls back to the "
               + "ORCHENG_TEMPLATE_SCHEMA_URL environment variable, then to the pinned default "
-              + "(@kunpeng-io/element-templates-json-schema@"
+              + "(@orcheng/element-templates-json-schema@"
               + SchemaRule.SCHEMA_VERSION
               + ").")
   private String schemaUrl;
