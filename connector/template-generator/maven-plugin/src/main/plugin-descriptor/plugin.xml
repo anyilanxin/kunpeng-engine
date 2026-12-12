@@ -17,12 +17,12 @@
   -->
 
 <plugin>
-  <name>kunpeng-connector-element-template-maven-plugin</name>
+  <name>orcheng-connector-element-template-maven-plugin</name>
   <description>Generates element templates for connectors from annotations.</description>
   <groupId>@GROUP@</groupId>
   <artifactId>@ARTIFACT_ID@</artifactId>
   <version>@VERSION@</version>
-  <goalPrefix>kunpeng-connector-element-template</goalPrefix>
+  <goalPrefix>orcheng-connector-element-template</goalPrefix>
   <isolatedRealm>false</isolatedRealm>
   <inheritedByDefault>true</inheritedByDefault>
   <mojos>

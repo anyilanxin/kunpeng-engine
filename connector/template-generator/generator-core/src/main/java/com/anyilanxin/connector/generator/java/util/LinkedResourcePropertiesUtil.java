@@ -111,7 +111,7 @@ public class LinkedResourcePropertiesUtil {
                 .value("false")
                 .group(group)
                 .binding(
-                    new PropertyBinding.KunpengTaskHeader(
+                    new PropertyBinding.OrchengTaskHeader(
                         idPrefix + linkedResource.linkName() + SUFFIX_INCLUDE))
                 .condition(
                     baseCondition == null
@@ -134,7 +134,7 @@ public class LinkedResourcePropertiesUtil {
           HiddenProperty.builder()
               .value(linkedResource.resourceType())
               .binding(
-                  new PropertyBinding.KunpengLinkedResource(
+                  new PropertyBinding.OrchengLinkedResource(
                       linkedResource.linkName(), PROPERTY_RESOURCE_TYPE))
               .group(group)
               .condition(propertyCondition));
@@ -150,7 +150,7 @@ public class LinkedResourcePropertiesUtil {
               .value("latest")
               .group(group)
               .binding(
-                  new PropertyBinding.KunpengLinkedResource(
+                  new PropertyBinding.OrchengLinkedResource(
                       linkedResource.linkName(), PROPERTY_BINDING_TYPE))
               .condition(propertyCondition));
 
@@ -167,7 +167,7 @@ public class LinkedResourcePropertiesUtil {
                       : linkedResource.resourceIdDescription())
               .group(group)
               .binding(
-                  new PropertyBinding.KunpengLinkedResource(
+                  new PropertyBinding.OrchengLinkedResource(
                       linkedResource.linkName(), PROPERTY_RESOURCE_ID))
               .condition(propertyCondition));
 
@@ -195,7 +195,7 @@ public class LinkedResourcePropertiesUtil {
               .feel(FeelMode.disabled)
               .group(group)
               .binding(
-                  new PropertyBinding.KunpengLinkedResource(
+                  new PropertyBinding.OrchengLinkedResource(
                       linkedResource.linkName(), PROPERTY_VERSION_TAG))
               .condition(versionTagCondition));
     }

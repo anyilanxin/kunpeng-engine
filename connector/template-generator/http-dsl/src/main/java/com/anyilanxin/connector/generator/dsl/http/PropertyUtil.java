@@ -20,8 +20,8 @@ import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.HiddenProperty;
 import com.anyilanxin.connector.generator.dsl.Property;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
 import com.anyilanxin.connector.generator.dsl.PropertyBuilder;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
@@ -79,7 +79,7 @@ public class PropertyUtil {
         .group("authentication")
         .label("Authentication")
         .optional(false)
-        .binding(new KunpengProperty("authentication.dropdown"))
+        .binding(new OrchengProperty("authentication.dropdown"))
         .value(choices.getFirst().value());
   }
 
@@ -93,7 +93,7 @@ public class PropertyUtil {
               HiddenProperty.builder()
                   .id(OPERATION_DISCRIMINATOR_PROPERTY_ID)
                   .value(operations.iterator().next().id())
-                  .binding(new KunpengInput(OPERATION_DISCRIMINATOR_PROPERTY_ID)))
+                  .binding(new OrchengInput(OPERATION_DISCRIMINATOR_PROPERTY_ID)))
           .build();
     }
 
@@ -109,7 +109,7 @@ public class PropertyUtil {
                 .id(OPERATION_DISCRIMINATOR_PROPERTY_ID)
                 .group("operation")
                 .value(operations.iterator().next().id())
-                .binding(new KunpengInput(OPERATION_DISCRIMINATOR_PROPERTY_ID))
+                .binding(new OrchengInput(OPERATION_DISCRIMINATOR_PROPERTY_ID))
                 .build())
         .build();
   }
@@ -125,7 +125,7 @@ public class PropertyUtil {
               .id("baseUrl")
               .group("server")
               .label("Base URL")
-              .binding(new KunpengInput("baseUrl"))
+              .binding(new OrchengInput("baseUrl"))
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .build());
@@ -137,7 +137,7 @@ public class PropertyUtil {
               .group("server")
               .label("Base URL")
               .value(configuredServers.iterator().next().baseUrl())
-              .binding(new KunpengInput("baseUrl"))
+              .binding(new OrchengInput("baseUrl"))
               .constraints(PropertyConstraints.builder().notEmpty(true).build())
               .feel(FeelMode.optional)
               .build());
@@ -153,7 +153,7 @@ public class PropertyUtil {
               .value(configuredServers.iterator().next().baseUrl())
               .label("Server")
               .group("server")
-              .binding(new KunpengInput("baseUrl"))
+              .binding(new OrchengInput("baseUrl"))
               .build());
     }
     return PropertyGroup.builder().id("server").label("Server").properties(properties).build();
@@ -225,7 +225,7 @@ public class PropertyUtil {
                 .id(discriminatorId)
                 .group("authentication")
                 .value(auths.getFirst().id())
-                .binding(new KunpengInput(AUTH_DISCRIMINATOR_PROPERTY_ID));
+                .binding(new OrchengInput(AUTH_DISCRIMINATOR_PROPERTY_ID));
         if (!unconditional) {
           discriminatorBuilder.condition(new OneOf(OPERATION_DISCRIMINATOR_PROPERTY_ID, opIds));
         }
@@ -314,7 +314,7 @@ public class PropertyUtil {
           continue;
         }
         final var transformed = transformProperty(operation.id(), property, "parameters");
-        if (!(transformed.getBinding() instanceof final KunpengInput binding)) {
+        if (!(transformed.getBinding() instanceof final OrchengInput binding)) {
           throw new RuntimeException(
               "Unexpected binding type: " + transformed.getBinding().getClass());
         }
@@ -331,7 +331,7 @@ public class PropertyUtil {
           HiddenProperty.builder()
               .id(operation.id() + "_$path")
               .group("parameters")
-              .binding(new KunpengInput(OPERATION_PATH_INPUT_NAME))
+              .binding(new OrchengInput(OPERATION_PATH_INPUT_NAME))
               .value(operation.pathFeelExpression().build())
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
@@ -340,7 +340,7 @@ public class PropertyUtil {
               .id(operation.id() + "_$headers")
               .group("parameters")
               .value(buildContextExpression(headerProperties))
-              .binding(new KunpengInput("headers"))
+              .binding(new OrchengInput("headers"))
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
       final var operationQueryProperty =
@@ -348,7 +348,7 @@ public class PropertyUtil {
               .id(operation.id() + "_$queryParameters")
               .group("parameters")
               .value(buildContextExpression(queryProperties))
-              .binding(new KunpengInput("queryParameters"))
+              .binding(new OrchengInput("queryParameters"))
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
       final var operationMethodProperty =
@@ -356,7 +356,7 @@ public class PropertyUtil {
               .id(operation.id() + "_$method")
               .group("parameters")
               .value(operation.method().name())
-              .binding(new KunpengInput("method"))
+              .binding(new OrchengInput("method"))
               .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
               .build();
 
@@ -395,7 +395,7 @@ public class PropertyUtil {
         .label(TemplatePropertiesUtil.transformIdIntoLabel(property.id()))
         .description(property.description())
         .optional(!property.required())
-        .binding(new KunpengInput(property.id()))
+        .binding(new OrchengInput(property.id()))
         .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operationId))
         .group(group);
 
@@ -432,7 +432,7 @@ public class PropertyUtil {
                         .map(HttpFeelBuilder::build)
                         .orElse(""))
                 .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
-                .binding(new KunpengInput("body"))
+                .binding(new OrchengInput("body"))
                 .build();
       } else {
         bodyAggregationProperty =
@@ -445,7 +445,7 @@ public class PropertyUtil {
                         .map(HttpFeelBuilder::build)
                         .orElse(""))
                 .condition(new Equals(OPERATION_DISCRIMINATOR_PROPERTY_ID, operation.id()))
-                .binding(new KunpengInput("body"))
+                .binding(new OrchengInput("body"))
                 .build();
       }
 
@@ -463,7 +463,7 @@ public class PropertyUtil {
     final var urlProperty =
         HiddenProperty.builder()
             .id("url")
-            .binding(new KunpengInput("url"))
+            .binding(new OrchengInput("url"))
             .group("url")
             .value("= baseUrl + " + OPERATION_PATH_INPUT_NAME)
             .build();

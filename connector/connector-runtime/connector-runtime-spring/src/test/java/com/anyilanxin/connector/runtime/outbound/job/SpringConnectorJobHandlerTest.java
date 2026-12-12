@@ -34,18 +34,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.ClientStatusException;
-import com.anyilanxin.kunpeng.client.command.KunpengFuture;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
-import com.anyilanxin.kunpeng.client.command.job.CompleteJobCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.CompleteJobResponse;
-import com.anyilanxin.kunpeng.client.command.job.FailJobCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.FailJobResponse;
-import com.anyilanxin.kunpeng.client.command.job.ThrowErrorCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.UpdateTimeoutJobCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.UpdateTimeoutJobCommandStep1.UpdateTimeoutJobCommandStep2;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.ClientStatusException;
+import com.anyilanxin.orcheng.client.command.OrchengFuture;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.CompleteJobCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.CompleteJobResponse;
+import com.anyilanxin.orcheng.client.command.job.FailJobCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.FailJobResponse;
+import com.anyilanxin.orcheng.client.command.job.ThrowErrorCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.UpdateTimeoutJobCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.UpdateTimeoutJobCommandStep1.UpdateTimeoutJobCommandStep2;
+import com.anyilanxin.orcheng.client.command.job.worker.JobClient;
 import com.anyilanxin.connector.api.error.ConnectorException;
 import com.anyilanxin.connector.api.error.ConnectorExceptionBuilder;
 import com.anyilanxin.connector.api.error.ConnectorInputException;
@@ -116,13 +116,13 @@ class SpringConnectorJobHandlerTest {
   private SpringConnectorJobHandler newConnectorJobHandler(
       OutboundConnectorFunction call, SecretProviderAggregator secretProviderAggregator) {
     return newConnectorJobHandler(
-        call, secretProviderAggregator, mock(KunpengClient.class, RETURNS_DEEP_STUBS));
+        call, secretProviderAggregator, mock(OrchengClient.class, RETURNS_DEEP_STUBS));
   }
 
   private SpringConnectorJobHandler newConnectorJobHandler(
       OutboundConnectorFunction call,
       SecretProviderAggregator secretProviderAggregator,
-      KunpengClient client) {
+      OrchengClient client) {
     return new SpringConnectorJobHandler(
         new ConnectorOutboundMetrics(new SimpleMeterRegistry()),
         secretProviderAggregator,
@@ -134,18 +134,18 @@ class SpringConnectorJobHandlerTest {
   }
 
   private SpringConnectorJobHandler newConnectorJobHandler(
-      OutboundConnectorFunction call, KunpengClient client) {
+      OutboundConnectorFunction call, OrchengClient client) {
     return newConnectorJobHandler(
         call, new SecretProviderAggregator(List.of(new FooBarSecretProvider())), client);
   }
 
   /**
-   * A {@link KunpengFuture} mock that invokes the registered {@code whenComplete} callback
+   * A {@link OrchengFuture} mock that invokes the registered {@code whenComplete} callback
    * synchronously with the given outcome, simulating a command future that has already resolved.
    */
   @SuppressWarnings("unchecked")
-  private static <T> KunpengFuture<T> futureWithOutcome(Throwable cause) {
-    KunpengFuture<T> future = mock(KunpengFuture.class);
+  private static <T> OrchengFuture<T> futureWithOutcome(Throwable cause) {
+    OrchengFuture<T> future = mock(OrchengFuture.class);
     when(future.whenComplete(any()))
         .thenAnswer(
             invocation -> {
@@ -156,11 +156,11 @@ class SpringConnectorJobHandlerTest {
     return future;
   }
 
-  private static <T> KunpengFuture<T> completedFuture() {
+  private static <T> OrchengFuture<T> completedFuture() {
     return futureWithOutcome(null);
   }
 
-  private static <T> KunpengFuture<T> failedFuture(Throwable cause) {
+  private static <T> OrchengFuture<T> failedFuture(Throwable cause) {
     return futureWithOutcome(cause);
   }
 
@@ -169,9 +169,9 @@ class SpringConnectorJobHandlerTest {
    * so JobCompletionListener notifications can be driven deterministically.
    */
   private static JobClient jobClientWithCommandFutures(
-      KunpengFuture<CompleteJobResponse> completeFuture,
-      KunpengFuture<FailJobResponse> failFuture,
-      KunpengFuture<Void> throwErrorFuture) {
+      OrchengFuture<CompleteJobResponse> completeFuture,
+      OrchengFuture<FailJobResponse> failFuture,
+      OrchengFuture<Void> throwErrorFuture) {
     var jobClient = mock(JobClient.class);
 
     var completeCommand = mock(CompleteJobCommandStep1.class);
@@ -827,13 +827,13 @@ class SpringConnectorJobHandlerTest {
   @Nested
   class JobTimeoutTests {
 
-    private KunpengClient client;
+    private OrchengClient client;
     private UpdateTimeoutJobCommandStep1 updateTimeoutStep1;
     private UpdateTimeoutJobCommandStep2 updateTimeoutStep2;
 
     @BeforeEach
     void init() {
-      client = mock(KunpengClient.class);
+      client = mock(OrchengClient.class);
       updateTimeoutStep1 = mock(UpdateTimeoutJobCommandStep1.class);
       updateTimeoutStep2 = mock(UpdateTimeoutJobCommandStep2.class);
       when(client.newUpdateTimeoutCommand(any(ActivatedJob.class)))
@@ -1951,7 +1951,7 @@ class SpringConnectorJobHandlerTest {
 
     @Test
     void adHocSubProcessResponseFailsJobAsUnsupported() throws Exception {
-      // given — the kunpeng client has no withResult command variant wired up, so completing an
+      // given — the orcheng client has no withResult command variant wired up, so completing an
       // ad-hoc sub-process is unsupported and must fail the job instead of silently degrading
       var response =
           new TestAdHocSubProcessResponse(
@@ -2028,7 +2028,7 @@ class SpringConnectorJobHandlerTest {
         throws Exception {
       var listener = mock(JobCompletionListener.class);
       var function = new TestListenerFunction(Map.of("status", "fail"), listener);
-      var cause = new RuntimeException("Kunpeng rejected throwBpmnError");
+      var cause = new RuntimeException("Orcheng rejected throwBpmnError");
       var handler = newConnectorJobHandler(function);
 
       JobBuilder.create()
@@ -2139,7 +2139,7 @@ class SpringConnectorJobHandlerTest {
     void listenerNotifiedWithJobErrorAndCommandFailureWhenFailJobRejected() throws Exception {
       var listener = mock(JobCompletionListener.class);
       var function = new TestListenerFunction(Map.of("status", "fail"), listener);
-      var cause = new RuntimeException("Kunpeng rejected failJob");
+      var cause = new RuntimeException("Orcheng rejected failJob");
       var handler = newConnectorJobHandler(function);
 
       JobBuilder.create()
@@ -2323,7 +2323,7 @@ class SpringConnectorJobHandlerTest {
     void executionFailedCarriesCommandFailureWhenFailJobRejected() throws Exception {
       var listener = mock(JobCompletionListener.class);
       var function = new TestListenerFunction(new RuntimeException("execute exploded"), listener);
-      var failJobCause = new RuntimeException("Kunpeng rejected failJob");
+      var failJobCause = new RuntimeException("Orcheng rejected failJob");
       var handler = newConnectorJobHandler(function);
 
       JobBuilder.create()

@@ -47,9 +47,9 @@ public class ElementTemplatePlugin implements Plugin<Project> {
   static final String MAIN_CLASS =
       "com.anyilanxin.connector.generator.gradle.ElementTemplateGenerationMain";
 
-  private static final String GENERATOR_GROUP = "com.anyilanxin.kunpeng";
+  private static final String GENERATOR_GROUP = "com.anyilanxin.orcheng";
   private static final String GENERATOR_ARTIFACT =
-      "kunpeng-connector-element-template-gradle-plugin";
+      "orcheng-connector-element-template-gradle-plugin";
 
   @Override
   public void apply(Project project) {

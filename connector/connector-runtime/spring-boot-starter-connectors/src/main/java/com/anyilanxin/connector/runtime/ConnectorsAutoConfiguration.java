@@ -33,8 +33,8 @@ import com.anyilanxin.connector.runtime.core.secret.SecretProviderAggregator;
 import com.anyilanxin.connector.runtime.core.secret.SecretProviderDiscovery;
 import com.anyilanxin.connector.runtime.secret.EnvironmentSecretProvider;
 import com.anyilanxin.connector.validation.impl.DefaultValidationProvider;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.spring.configuration.KunpengAutoConfiguration;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.spring.configuration.OrchengAutoConfiguration;
 import jakarta.validation.ConstraintValidatorFactory;
 import jakarta.validation.Validation;
 import java.time.Duration;
@@ -60,7 +60,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import tools.jackson.databind.ObjectMapper;
 
 @AutoConfiguration
-@AutoConfigureBefore({OutboundConnectorsAutoConfiguration.class, KunpengAutoConfiguration.class})
+@AutoConfigureBefore({OutboundConnectorsAutoConfiguration.class, OrchengAutoConfiguration.class})
 // Configuration (credential) validation is direction-agnostic, so it is wired here in the neutral
 // runtime auto-configuration rather than the outbound-specific one.
 @Import(com.anyilanxin.connector.runtime.configuration.ConfigurationValidationConfiguration.class)
@@ -71,19 +71,19 @@ public class ConnectorsAutoConfiguration {
 
   private final ObjectProvider<OAuthTokenCache> oAuthTokenCacheProvider;
 
-  @Value("${kunpeng.connector.secretprovider.discovery.enabled:true}")
+  @Value("${orcheng.connector.secretprovider.discovery.enabled:true}")
   Boolean secretProviderLookupEnabled;
 
-  @Value("${kunpeng.connector.secretprovider.environment.prefix:SECRET_}")
+  @Value("${orcheng.connector.secretprovider.environment.prefix:SECRET_}")
   String environmentSecretProviderPrefix;
 
-  @Value("${kunpeng.connector.secretprovider.environment.physicaltenantaware:false}")
+  @Value("${orcheng.connector.secretprovider.environment.physicaltenantaware:false}")
   boolean environmentSecretProviderPhysicalTenantAware;
 
-  @Value("${kunpeng.connector.secretprovider.environment.tenantaware:false}")
+  @Value("${orcheng.connector.secretprovider.environment.tenantaware:false}")
   boolean environmentSecretProviderTenantAware;
 
-  @Value("${kunpeng.connector.secretprovider.environment.processdefinitionaware:false}")
+  @Value("${orcheng.connector.secretprovider.environment.processdefinitionaware:false}")
   boolean environmentSecretProviderProcessDefinitionAware;
 
   public ConnectorsAutoConfiguration(
@@ -99,13 +99,13 @@ public class ConnectorsAutoConfiguration {
   @Bean
   @Primary
   @ConditionalOnMissingBean(FeelExpressionEvaluator.class)
-  public FeelExpressionEvaluator clientFeelExpressionEvaluator(final KunpengClient client) {
+  public FeelExpressionEvaluator clientFeelExpressionEvaluator(final OrchengClient client) {
     return FeelExpressionEvaluatorBuilder.client(client).build();
   }
 
   /**
    * Initializes and exposes the shared {@link OAuthTokenCache}, configured from {@code
-   * kunpeng.connector.oauth.cache.skew-buffer} property.
+   * orcheng.connector.oauth.cache.skew-buffer} property.
    *
    * <p>The cache instance is also registered in {@link OAuthTokenCacheHolder} so that non-Spring
    * HTTP client code (which cannot use dependency injection) can access it.
@@ -140,7 +140,7 @@ public class ConnectorsAutoConfiguration {
 
   @Bean
   @ConditionalOnProperty(
-      name = "kunpeng.connector.secretprovider.environment.enabled",
+      name = "orcheng.connector.secretprovider.environment.enabled",
       havingValue = "true",
       matchIfMissing = true)
   public EnvironmentSecretProvider defaultSecretProvider(final Environment environment) {

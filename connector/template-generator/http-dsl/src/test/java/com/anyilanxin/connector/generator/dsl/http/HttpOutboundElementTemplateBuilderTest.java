@@ -23,9 +23,9 @@ import com.anyilanxin.connector.generator.dsl.DropdownProperty;
 import com.anyilanxin.connector.generator.dsl.DropdownProperty.DropdownChoice;
 import com.anyilanxin.connector.generator.dsl.ElementTemplate;
 import com.anyilanxin.connector.generator.dsl.Property;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengProperty;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengProperty;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.BasicAuth;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.BearerAuth;
 import com.anyilanxin.connector.generator.dsl.http.HttpAuthentication.NoAuth;
@@ -86,7 +86,7 @@ public class HttpOutboundElementTemplateBuilderTest {
     assertThat(properties.stream().anyMatch(p -> "resultExpression".equals(p.getId()))).isTrue();
     final var resultExpression = findById("resultExpression", properties);
     assertThat(resultExpression.getType()).isEqualTo("Text");
-    assertThat(resultExpression.getBinding()).isInstanceOf(KunpengTaskHeader.class);
+    assertThat(resultExpression.getBinding()).isInstanceOf(OrchengTaskHeader.class);
     assertThat(resultExpression.getFeel()).isEqualTo(FeelMode.required);
   }
 
@@ -97,7 +97,7 @@ public class HttpOutboundElementTemplateBuilderTest {
     assertThat(properties.stream().anyMatch(p -> "resultVariable".equals(p.getId()))).isTrue();
     final var resultVariable = findById("resultVariable", properties);
     assertThat(resultVariable.getType()).isEqualTo("String");
-    assertThat(resultVariable.getBinding()).isInstanceOf(KunpengTaskHeader.class);
+    assertThat(resultVariable.getBinding()).isInstanceOf(OrchengTaskHeader.class);
   }
 
   @Test
@@ -108,7 +108,7 @@ public class HttpOutboundElementTemplateBuilderTest {
     final var errorExpression = findById("errorExpression", properties);
     assertThat(errorExpression.getType()).isEqualTo("Text");
     assertThat(errorExpression.getFeel()).isEqualTo(FeelMode.required);
-    assertThat(errorExpression.getBinding()).isInstanceOf(KunpengTaskHeader.class);
+    assertThat(errorExpression.getBinding()).isInstanceOf(OrchengTaskHeader.class);
     assertThat(errorExpression.getFeel()).isEqualTo(FeelMode.required);
   }
 
@@ -130,7 +130,7 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var serverProperty = findByBindingName("baseUrl", properties);
       assertThat(serverProperty.getType()).isEqualTo("Dropdown");
-      assertThat(serverProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(serverProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(((DropdownProperty) serverProperty).getChoices())
           .containsExactly(
               new DropdownChoice("Example server", "https://example.com"),
@@ -150,7 +150,7 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var serverProperty = findByBindingName("baseUrl", properties);
       assertThat(serverProperty.getType()).isEqualTo("String");
-      assertThat(serverProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(serverProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(serverProperty.getConstraints().notEmpty()).isTrue();
     }
 
@@ -166,7 +166,7 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var serverProperty = findByBindingName("baseUrl", properties);
       assertThat(serverProperty.getType()).isEqualTo("String");
-      assertThat(serverProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(serverProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(serverProperty.getValue()).isEqualTo("https://example.com");
     }
   }
@@ -186,7 +186,7 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var operationProperty = findByBindingName("operationId", properties);
       assertThat(operationProperty.getType()).isEqualTo("Dropdown");
-      assertThat(operationProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(operationProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(((DropdownProperty) operationProperty).getChoices())
           .containsExactly(
               new DropdownChoice("Some GET request", "someGetRequest"),
@@ -206,7 +206,7 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var operationProperty = findByBindingName("operationId", properties);
       assertThat(operationProperty.getType()).isEqualTo("Hidden");
-      assertThat(operationProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(operationProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(operationProperty.getValue()).isEqualTo("someGetRequest");
     }
 
@@ -258,9 +258,9 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var authProperty = findByBindingName("authentication.dropdown", properties);
       assertThat(authProperty.getType()).isEqualTo("Dropdown");
-      assertThat(authProperty.getBinding()).isInstanceOf(KunpengProperty.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(OrchengProperty.class);
       final var basicAuthProperty = findByBindingName("authentication.type", properties);
-      assertThat(basicAuthProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(basicAuthProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(((DropdownProperty) authProperty).getChoices())
           .containsExactly(
               new DropdownChoice("None", "noAuth"),
@@ -279,7 +279,7 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
-      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(authProperty.getValue()).isEqualTo("noAuth");
     }
 
@@ -298,26 +298,26 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
-      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(authProperty.getValue()).isEqualTo("oauth-client-credentials-flow");
 
       final var tokenUrlProperty = findByBindingName("authentication.oauthTokenEndpoint", properties);
       assertThat(tokenUrlProperty.getType()).isEqualTo("String");
-      assertThat(tokenUrlProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(tokenUrlProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(tokenUrlProperty.getValue()).isEqualTo("https://my-token-endpoint");
 
       final var scopesProperty = findByBindingName("authentication.scopes", properties);
       assertThat(scopesProperty.getType()).isEqualTo("String");
-      assertThat(scopesProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(scopesProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(scopesProperty.getValue()).isEqualTo("scope1 scope2");
 
       final var clientIdProperty = findByBindingName("authentication.clientId", properties);
       assertThat(clientIdProperty.getType()).isEqualTo("String");
-      assertThat(clientIdProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(clientIdProperty.getBinding()).isInstanceOf(OrchengInput.class);
 
       final var clientSecretProperty = findByBindingName("authentication.clientSecret", properties);
       assertThat(clientSecretProperty.getType()).isEqualTo("String");
-      assertThat(clientSecretProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(clientSecretProperty.getBinding()).isInstanceOf(OrchengInput.class);
     }
 
     @Test
@@ -332,16 +332,16 @@ public class HttpOutboundElementTemplateBuilderTest {
       // then
       final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
-      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(OrchengInput.class);
       assertThat(authProperty.getValue()).isEqualTo("basic");
 
       final var usernameProperty = findByBindingName("authentication.username", properties);
       assertThat(usernameProperty.getType()).isEqualTo("String");
-      assertThat(usernameProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(usernameProperty.getBinding()).isInstanceOf(OrchengInput.class);
 
       final var passwordProperty = findByBindingName("authentication.password", properties);
       assertThat(passwordProperty.getType()).isEqualTo("String");
-      assertThat(passwordProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(passwordProperty.getBinding()).isInstanceOf(OrchengInput.class);
     }
 
     @Test
@@ -357,11 +357,11 @@ public class HttpOutboundElementTemplateBuilderTest {
       final var authProperty = findByBindingName("authentication.type", properties);
       assertThat(authProperty.getType()).isEqualTo("Hidden");
       assertThat(authProperty.getValue()).isEqualTo("bearer");
-      assertThat(authProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(authProperty.getBinding()).isInstanceOf(OrchengInput.class);
 
       final var tokenProperty = findByBindingName("authentication.token", properties);
       assertThat(tokenProperty.getType()).isEqualTo("String");
-      assertThat(tokenProperty.getBinding()).isInstanceOf(KunpengInput.class);
+      assertThat(tokenProperty.getBinding()).isInstanceOf(OrchengInput.class);
     }
   }
 
@@ -407,10 +407,10 @@ public class HttpOutboundElementTemplateBuilderTest {
         .filter(
             p -> {
               final Object binding = p.getBinding();
-              return (binding instanceof KunpengInput
-                      && ((KunpengInput) p.getBinding()).name().equals(name))
-                  || (binding instanceof KunpengProperty
-                      && ((KunpengProperty) p.getBinding()).name().equals(name));
+              return (binding instanceof OrchengInput
+                      && ((OrchengInput) p.getBinding()).name().equals(name))
+                  || (binding instanceof OrchengProperty
+                      && ((OrchengProperty) p.getBinding()).name().equals(name));
             })
         .findFirst()
         .get();

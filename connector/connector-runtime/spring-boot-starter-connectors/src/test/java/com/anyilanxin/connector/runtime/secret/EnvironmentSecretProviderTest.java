@@ -28,8 +28,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest(
     classes = {TestConnectorRuntimeApplication.class},
     properties = {
-      "kunpeng.connector.secretprovider.discovery.enabled=false",
-      "kunpeng.connector.secretprovider.environment.prefix=secrets."
+      "orcheng.connector.secretprovider.discovery.enabled=false",
+      "orcheng.connector.secretprovider.environment.prefix=secrets."
     })
 public class EnvironmentSecretProviderTest {
 

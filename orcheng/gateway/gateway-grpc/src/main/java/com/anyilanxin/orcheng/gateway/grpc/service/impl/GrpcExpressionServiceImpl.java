@@ -1,0 +1,86 @@
+/*
+ * Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.anyilanxin.orcheng.gateway.grpc.service.impl;
+
+import static com.anyilanxin.orcheng.gateway.grpc.utils.RequestUtil.ensureJsonSet;
+import static com.anyilanxin.orcheng.structpack.util.DocumentUtil.convertToJson;
+
+import com.anyilanxin.orcheng.broker.client.business.client.ExpressionClient;
+import com.anyilanxin.orcheng.broker.client.business.commandapi.expression.request.EvaluateExpressionRequest;
+import com.anyilanxin.orcheng.gateway.grpc.GrpcErrorHandle;
+import com.anyilanxin.orcheng.gateway.grpc.service.ExpressionServiceGrpc;
+import com.anyilanxin.orcheng.gateway.grpc.service.ExpressionServiceOuterClass;
+import com.anyilanxin.orcheng.gateway.grpc.service.GrpcService;
+import com.anyilanxin.orcheng.protocol.business.impl.record.commandapi.expression.EvaluateExpressionResponseRecord;
+import io.grpc.stub.StreamObserver;
+
+/**
+ * 表达式评估 gRPC 服务实现。
+ *
+ * @author zxuanhong
+ * @since 2026.9.0
+ */
+public class GrpcExpressionServiceImpl extends ExpressionServiceGrpc.ExpressionServiceImplBase
+    implements GrpcService {
+  private final ExpressionClient commands;
+  private final GrpcErrorHandle handle;
+
+  public GrpcExpressionServiceImpl(final ExpressionClient commands, final GrpcErrorHandle handle) {
+    this.commands = commands;
+    this.handle = handle;
+  }
+
+  @Override
+  public String getServiceName() {
+    return "Expression Service";
+  }
+
+  @Override
+  public void evaluateExpression(
+      final ExpressionServiceOuterClass.EvaluateExpressionRequest request,
+      final StreamObserver<ExpressionServiceOuterClass.EvaluateExpressionResponse>
+          responseObserver) {
+    final long scopeKey = request.getScopeKey();
+    final EvaluateExpressionRequest brokerRequest =
+        new EvaluateExpressionRequest()
+            .setExpression(request.getExpression())
+            .setVariables(ensureJsonSet(request.getVariables()))
+            .setTenantId(request.getTenantId())
+            .setScopeKey(scopeKey > 0 ? scopeKey : null);
+    commands
+        .evaluateExpression(brokerRequest)
+        .whenComplete(
+            (brokerResponse, throwable) -> {
+              if (throwable != null) {
+                responseObserver.onError(handle.error(responseObserver, throwable));
+              } else {
+                if (brokerResponse.isSuccess()) {
+                  final EvaluateExpressionResponseRecord value = brokerResponse.getValue();
+                  final ExpressionServiceOuterClass.EvaluateExpressionResponse response =
+                      ExpressionServiceOuterClass.EvaluateExpressionResponse.newBuilder()
+                          .setResult(convertToJson(value.getResultBuffer()))
+                          .build();
+                  responseObserver.onNext(response);
+                  value.reset();
+                  responseObserver.onCompleted();
+                } else {
+                  responseObserver.onError(handle.error(responseObserver, brokerResponse));
+                }
+              }
+            });
+  }
+}

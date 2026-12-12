@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector HTTP Client"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-http-client"
+    archiveName = "orcheng-connector-http-client"
 }
 
 

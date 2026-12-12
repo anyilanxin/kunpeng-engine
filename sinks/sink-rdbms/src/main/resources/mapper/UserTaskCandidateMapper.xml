@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <https://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.UserTaskCandidateMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.UserTaskCandidateMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.UserTaskCandidateDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.UserTaskCandidateDbModel">
     INSERT INTO ${table.user_task_candidate} (
       task_id, process_instance_id, candidate_type, candidate_value, resource_id
     ) VALUES (

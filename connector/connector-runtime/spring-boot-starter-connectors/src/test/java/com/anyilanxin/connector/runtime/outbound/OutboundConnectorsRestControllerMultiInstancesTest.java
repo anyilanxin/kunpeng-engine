@@ -40,7 +40,7 @@ import org.springframework.http.ResponseEntity;
 @ExtendWith(MockitoExtension.class)
 class OutboundConnectorsRestControllerMultiInstancesTest extends BaseOutboundMultiInstancesTest {
 
-  /** Physical tenant a legacy, single-{@code KunpengClient} configuration resolves to. */
+  /** Physical tenant a legacy, single-{@code OrchengClient} configuration resolves to. */
   private static final String DEFAULT_PHYSICAL_TENANT_ID = "default";
 
   @Test

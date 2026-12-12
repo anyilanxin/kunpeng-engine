@@ -9,12 +9,12 @@
 
 [English](README.md) | 简体中文
 
-[![Stars](https://img.shields.io/github/stars/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/stargazers)
-[![Forks](https://img.shields.io/github/forks/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/network/members)
-[![Contributors](https://img.shields.io/github/contributors/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/graphs/contributors)
-[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/commits)
-[![Release](https://img.shields.io/github/v/release/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/releases)
-[![Issues](https://img.shields.io/github/issues/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/issues)
+[![Stars](https://img.shields.io/github/stars/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/stargazers)
+[![Forks](https://img.shields.io/github/forks/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/network/members)
+[![Contributors](https://img.shields.io/github/contributors/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/graphs/contributors)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/commits)
+[![Release](https://img.shields.io/github/v/release/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/releases)
+[![Issues](https://img.shields.io/github/issues/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/issues)
 
 Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/) 可视化定义业务过程，跨微服务可靠编排。分区事件日志经 Raft 复制，每一步可回放、可容错；处理结果由 sink 扇出到你指定的外部存储，引擎全程无需关系型数据库；无状态网关承接流量，吞吐随分区水平扩展。
 
@@ -26,13 +26,13 @@ Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.or
 
 读音 **or-CHENG**（「奥·程」），重音在前——一个在英语与中文里都能自然发音的名字。
 
-> 仓库坐标（Maven group、镜像与发行物名称）在改名迁移完成前仍沿用既有标识，功能与文档不受影响。
+> 仓库坐标（Maven group、镜像与发行物名称）已随品牌改名一并切换为 orcheng 标识。
 
 ## 工作原理
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/kunpeng-overview-dark.svg">
-  <img src="docs/kunpeng-overview-light.svg" alt="Orcheng 工作原理">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/orcheng-overview-dark.svg">
+  <img src="docs/orcheng-overview-light.svg" alt="Orcheng 工作原理">
 </picture>
 
 客户端在无状态网关的多副本之间动态分摊负载，网关将每个请求路由到 Raft 组的主分区；BPMN 2.0 引擎在分区内执行流程，每一步都追加写入分区事件日志；同一份日志再经多个 sink 扇出到多个外部存储——支持断点续传，且完全不在执行路径上。客户端侧的连接器运行时以 job worker 方式承载各类集成：开箱即用 REST 与脚本连接器，并可通过 SDK 扩展 Kafka、RocketMQ、邮件等。
@@ -59,7 +59,7 @@ Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.or
 
 ## Star 趋势
 
-[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/kunpeng-engine&type=Date)](https://star-history.com/#anyilanxin/kunpeng-engine&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/orcheng-engine&type=Date)](https://star-history.com/#anyilanxin/orcheng-engine&Date)
 
 ## 许可证
 
@@ -83,7 +83,7 @@ Orcheng 是一台分布式流程编排引擎：以 [BPMN 2.0](https://www.omg.or
 
 如发现许可违规、版权标注错误或其他合规问题，欢迎通过以下渠道反馈：
 
-1. 提交 [GitHub Issue](https://github.com/anyilanxin/kunpeng-engine/issues/new)
+1. 提交 [GitHub Issue](https://github.com/anyilanxin/orcheng-engine/issues/new)
 2. 发送邮件至 anyilanxin@aliyun.com
 
 我们承诺尽快核实每一条反馈，确认问题后在合理期限内修正（补全标注、调整协议归属或移除相关代码），并在 Issue 中公开处理结果。

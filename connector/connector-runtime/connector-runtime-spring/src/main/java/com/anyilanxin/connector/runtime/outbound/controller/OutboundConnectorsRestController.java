@@ -49,7 +49,7 @@ public class OutboundConnectorsRestController {
   // null when MeterRegistry is not in the application context (e.g. no Actuator)
   private final MeterRegistry meterRegistry;
 
-  @Value("${kunpeng.connector.hostname:${HOSTNAME:localhost}}")
+  @Value("${orcheng.connector.hostname:${HOSTNAME:localhost}}")
   private String hostname;
 
   public OutboundConnectorsRestController(

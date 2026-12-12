@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.core.testutil.response;
 
-import com.anyilanxin.kunpeng.client.command.message.correlation.MessageCorrelationCommandResponse;
+import com.anyilanxin.orcheng.client.command.message.correlation.MessageCorrelationCommandResponse;
 
 public class CorrelateMessageResponseDummy implements MessageCorrelationCommandResponse {
 

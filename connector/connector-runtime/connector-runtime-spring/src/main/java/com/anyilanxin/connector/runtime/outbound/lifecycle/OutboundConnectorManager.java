@@ -25,11 +25,11 @@ import com.anyilanxin.connector.runtime.core.secret.SecretProviderAggregator;
 import com.anyilanxin.connector.runtime.metrics.ConnectorMetrics;
 import com.anyilanxin.connector.runtime.metrics.ConnectorOutboundMetrics;
 import com.anyilanxin.connector.runtime.outbound.job.SpringConnectorJobHandler;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobWorker;
-import com.anyilanxin.kunpeng.client.spring.annotation.processor.KunpengClientLifecycleAware;
-import com.anyilanxin.kunpeng.client.spring.annotation.value.JobWorkerValue;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.JobWorkerManager;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.job.worker.JobWorker;
+import com.anyilanxin.orcheng.client.spring.annotation.processor.OrchengClientLifecycleAware;
+import com.anyilanxin.orcheng.client.spring.annotation.value.JobWorkerValue;
+import com.anyilanxin.orcheng.client.spring.jobhandling.JobWorkerManager;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -42,7 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import tools.jackson.databind.ObjectMapper;
 
-public class OutboundConnectorManager implements KunpengClientLifecycleAware {
+public class OutboundConnectorManager implements OrchengClientLifecycleAware {
 
   private static final Logger LOG = LoggerFactory.getLogger(OutboundConnectorManager.class);
   private final JobWorkerManager jobWorkerManager;
@@ -83,7 +83,7 @@ public class OutboundConnectorManager implements KunpengClientLifecycleAware {
   }
 
   @Override
-  public void onStart(final KunpengClient client) {
+  public void onStart(final OrchengClient client) {
     // Currently, existing Spring beans have a higher priority
     // One result is that you will not disable Spring Bean Connectors by providing environment
     // variables for a specific connector
@@ -94,7 +94,7 @@ public class OutboundConnectorManager implements KunpengClientLifecycleAware {
   }
 
   @Override
-  public void onStop(final KunpengClient client) {
+  public void onStop(final OrchengClient client) {
     // only the workers this manager opened — the shared JobWorkerManager may also run workers
     // owned by other components (e.g. annotated @JobWorker beans)
     openedWorkers.forEach(jobWorkerManager::closeWorker);
@@ -102,7 +102,7 @@ public class OutboundConnectorManager implements KunpengClientLifecycleAware {
   }
 
   private void openWorkerForOutboundConnector(
-      KunpengClient client, OutboundConnectorConfiguration connector) {
+      OrchengClient client, OutboundConnectorConfiguration connector) {
     JobWorkerValue jobWorkerValue = new JobWorkerValue();
     jobWorkerValue.setName(connector.name());
     jobWorkerValue.setType(connector.type());

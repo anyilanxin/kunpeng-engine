@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector Runtime Application"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-runtime-application"
+    archiveName = "orcheng-connector-runtime-application"
 }
 
 

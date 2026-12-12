@@ -19,7 +19,7 @@ RUN chmod +x /start.sh
 
 # Copy the bundle application from the local build (run
 # ./gradlew :connector:apps:connector-bundle-application:bootJar first)
-COPY build/libs/kunpeng-connector-bundle-application*.jar /opt/app/
+COPY build/libs/orcheng-connector-bundle-application*.jar /opt/app/
 
 # Create an unprivileged user / group and switch to that user
 RUN addgroup --gid 1001 connector && adduser -S -G connector -u 1001 --no-create-home connector

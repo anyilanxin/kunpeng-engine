@@ -24,7 +24,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import tools.jackson.databind.ObjectMapper;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import com.anyilanxin.connector.api.annotation.Expression;
 import com.anyilanxin.connector.api.inbound.ActivityLogTag;
 import com.anyilanxin.connector.api.inbound.CorrelationRequest;
@@ -59,11 +59,11 @@ class InboundConnectorContextImplTest {
   private final ActivityLogRegistry activityLogRegistry = new ActivityLogRegistry();
 
   /**
-   * Default {@link KunpengClient} stub for tests that don't care about cluster-specific behavior:
+   * Default {@link OrchengClient} stub for tests that don't care about cluster-specific behavior:
    * it forwards each Expression expression to a {@link LocalFeelExpressionEvaluator} so binding tests can
    * exercise the cluster code path without mocking each expression individually.
    */
-  private final KunpengClient client = clientBackedByLocalFeel();
+  private final OrchengClient client = clientBackedByLocalFeel();
 
   private static ValidInboundConnectorDetails getInboundConnectorDefinition(
       Map<String, String> properties) {
@@ -111,28 +111,28 @@ class InboundConnectorContextImplTest {
   }
 
   /**
-   * Builds a {@link KunpengClient} mock whose {@code newEvaluateExpressionCommand} chain resolves
+   * Builds a {@link OrchengClient} mock whose {@code newEvaluateExpressionCommand} chain resolves
    * each expression via a real {@link LocalFeelExpressionEvaluator}. Useful for tests that want to
    * verify end-to-end Expression binding behavior through {@link
    * InboundConnectorContextImpl#bindProperties(Class)} without re-stubbing per expression.
    */
-  private static KunpengClient clientBackedByLocalFeel() {
+  private static OrchengClient clientBackedByLocalFeel() {
     var local = new LocalFeelExpressionEvaluator();
     return clientWithEvaluations(local::evaluate);
   }
 
   /**
-   * Builds a {@link KunpengClient} mock whose {@code newEvaluateExpressionCommand().expression(x)}
+   * Builds a {@link OrchengClient} mock whose {@code newEvaluateExpressionCommand().expression(x)}
    * resolves to the value mapped from {@code x} in {@code expressionToResult}. Useful for verifying
    * that {@link InboundConnectorContextImpl#bindProperties(Class)} forwards each {@code @Expression}
    * field as its own evaluation through the cluster.
    */
-  private static KunpengClient mockClusterEvaluations(Map<String, Object> expressionToResult) {
+  private static OrchengClient mockClusterEvaluations(Map<String, Object> expressionToResult) {
     return clientWithEvaluations(expressionToResult::get);
   }
 
-  private static KunpengClient clientWithEvaluations(Function<String, Object> resolver) {
-    var client = mock(KunpengClient.class);
+  private static OrchengClient clientWithEvaluations(Function<String, Object> resolver) {
+    var client = mock(OrchengClient.class);
     when(client.newEvaluateExpressionCommand())
         .thenReturn(new EvaluateExpressionCommandDummy(resolver));
     return client;
@@ -409,7 +409,7 @@ class InboundConnectorContextImplTest {
         getInboundConnectorDefinitionWithTenant(
             Map.of("str", "=camunda.vars.env.MY_API_KEY"), "tenant-1");
     var command = new EvaluateExpressionCommandDummy(expression -> "resolved-api-key");
-    var client = mock(KunpengClient.class);
+    var client = mock(OrchengClient.class);
     when(client.newEvaluateExpressionCommand()).thenReturn(command);
 
     InboundConnectorContextImpl inboundConnectorContext =
@@ -434,12 +434,12 @@ class InboundConnectorContextImplTest {
   }
 
   @Test
-  void bindProperties_shouldUseKunpengClientEvaluatorWithTenantId() {
+  void bindProperties_shouldUseOrchengClientEvaluatorWithTenantId() {
     // given
     var definition =
         getInboundConnectorDefinitionWithTenant(Map.of("str", "= anything"), "tenant-1");
     var command = new EvaluateExpressionCommandDummy(expression -> "evaluated-by-cluster");
-    var client = mock(KunpengClient.class);
+    var client = mock(OrchengClient.class);
     when(client.newEvaluateExpressionCommand()).thenReturn(command);
 
     InboundConnectorContextImpl inboundConnectorContext =

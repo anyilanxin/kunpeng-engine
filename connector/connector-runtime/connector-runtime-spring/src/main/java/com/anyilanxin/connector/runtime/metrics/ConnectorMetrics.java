@@ -16,7 +16,7 @@
  */
 package com.anyilanxin.connector.runtime.metrics;
 
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import java.util.Map;
 
 public class ConnectorMetrics {
@@ -33,8 +33,8 @@ public class ConnectorMetrics {
 
   public static class Outbound {
 
-    public static final String METRIC_NAME_INVOCATIONS = "kunpeng.connector.outbound.invocations";
-    public static final String METRIC_NAME_TIME = "kunpeng.connector.outbound.execution-time";
+    public static final String METRIC_NAME_INVOCATIONS = "orcheng.connector.outbound.invocations";
+    public static final String METRIC_NAME_TIME = "orcheng.connector.outbound.execution-time";
 
     /** Jobs pulled from the broker queue, tagged by connector {@code type}. */
     public static final String METRIC_NAME_WORKER_JOB_ACTIVATED =
@@ -48,20 +48,20 @@ public class ConnectorMetrics {
      * is {@code 0} if no job has completed yet.
      */
     public static final String METRIC_NAME_LAST_COMPLETED =
-        "kunpeng.connector.outbound.last-completed";
+        "orcheng.connector.outbound.last-completed";
 
     /**
      * Epoch-millisecond timestamp of the last failed job, per connector type. Value is {@code 0} if
      * no job has failed yet.
      */
-    public static final String METRIC_NAME_LAST_FAILED = "kunpeng.connector.outbound.last-failed";
+    public static final String METRIC_NAME_LAST_FAILED = "orcheng.connector.outbound.last-failed";
 
     /**
      * All-time maximum execution duration in milliseconds, per connector type. Unlike the Timer's
      * built-in max (which decays after ~2 minutes of inactivity), this gauge is never reset.
      */
     public static final String METRIC_NAME_MAX_EXECUTION_TIME =
-        "kunpeng.connector.outbound.max-execution-time";
+        "orcheng.connector.outbound.max-execution-time";
 
     /**
      * Number of times a job-stream was recreated due to inactivity, tagged by connector {@code

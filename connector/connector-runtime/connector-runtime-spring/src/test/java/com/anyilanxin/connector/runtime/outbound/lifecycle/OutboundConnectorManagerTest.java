@@ -25,10 +25,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import tools.jackson.databind.ObjectMapper;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobWorker;
-import com.anyilanxin.kunpeng.client.spring.annotation.value.JobWorkerValue;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.JobWorkerManager;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.job.worker.JobWorker;
+import com.anyilanxin.orcheng.client.spring.annotation.value.JobWorkerValue;
+import com.anyilanxin.orcheng.client.spring.jobhandling.JobWorkerManager;
 import com.anyilanxin.connector.api.outbound.OutboundConnectorFunction;
 import com.anyilanxin.connector.api.validation.ValidationProvider;
 import com.anyilanxin.connector.runtime.core.config.OutboundConnectorConfiguration;
@@ -76,7 +76,7 @@ class OutboundConnectorManagerTest {
                 connectorConfig("type-b", () -> mock(OutboundConnectorFunction.class))));
     var manager = managerWith(jobWorkerManager, connectorFactory);
 
-    manager.onStart(mock(KunpengClient.class));
+    manager.onStart(mock(OrchengClient.class));
 
     verify(jobWorkerManager, times(2))
         .openWorker(any(), any(JobWorkerValue.class), any(SpringConnectorJobHandler.class));
@@ -93,7 +93,7 @@ class OutboundConnectorManagerTest {
             List.of(connectorConfig("type-a", () -> mock(OutboundConnectorFunction.class))));
     var manager = managerWith(jobWorkerManager, connectorFactory);
 
-    manager.onStart(mock(KunpengClient.class));
+    manager.onStart(mock(OrchengClient.class));
 
     var jobWorkerCaptor = ArgumentCaptor.forClass(JobWorkerValue.class);
     verify(jobWorkerManager)
@@ -123,7 +123,7 @@ class OutboundConnectorManagerTest {
                 connectorConfig("type-b", instanceSupplier)));
     var manager = managerWith(jobWorkerManager, connectorFactory);
 
-    manager.onStart(mock(KunpengClient.class));
+    manager.onStart(mock(OrchengClient.class));
 
     assertThat(instancesCreated.get()).isEqualTo(2);
   }
@@ -143,7 +143,7 @@ class OutboundConnectorManagerTest {
     when(connectorFactory.getActiveConfigurations())
         .thenReturn(List.of(connectorConfig("type-a", instanceSupplier)));
     var manager = managerWith(jobWorkerManager, connectorFactory);
-    var client = mock(KunpengClient.class);
+    var client = mock(OrchengClient.class);
 
     // simulate a client reconnect: onStart then onStop then onStart again
     manager.onStart(client);
@@ -169,7 +169,7 @@ class OutboundConnectorManagerTest {
                 connectorConfig("type-a", () -> mock(OutboundConnectorFunction.class)),
                 connectorConfig("type-b", () -> mock(OutboundConnectorFunction.class))));
     var manager = managerWith(jobWorkerManager, connectorFactory);
-    var client = mock(KunpengClient.class);
+    var client = mock(OrchengClient.class);
 
     manager.onStart(client);
     manager.onStop(client);
@@ -192,7 +192,7 @@ class OutboundConnectorManagerTest {
     when(connectorFactory.getActiveConfigurations()).thenReturn(Set.of());
     var manager = managerWith(jobWorkerManager, connectorFactory);
 
-    manager.onStart(mock(KunpengClient.class));
+    manager.onStart(mock(OrchengClient.class));
 
     verify(jobWorkerManager, never()).openWorker(any(), any(JobWorkerValue.class), any());
   }

@@ -1,0 +1,47 @@
+/*
+ * Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+
+package com.anyilanxin.orcheng.engine.script.impl.qlexpress.function;
+
+import com.alibaba.qlexpress4.runtime.Parameters;
+import com.alibaba.qlexpress4.runtime.QContext;
+import com.anyilanxin.orcheng.engine.script.impl.qlexpress.QLFunction;
+import java.util.List;
+import java.util.Objects;
+
+/** listContains(list, element) */
+public class ListContainsFunction implements QLFunction {
+  @Override
+  public Object call(final QContext qContext, final Parameters parameters) throws Throwable {
+    if (parameters.size() < 2) {
+      return false;
+    }
+    final List<Object> list = ListHelper.toObjectList(parameters.getValue(0));
+    final Object target = parameters.getValue(1);
+    for (final Object o : list) {
+      if (Objects.equals(o, target)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @Override
+  public String getSignature() {
+    return "listContains";
+  }
+}

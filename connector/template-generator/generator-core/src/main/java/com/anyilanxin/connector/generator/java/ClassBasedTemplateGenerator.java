@@ -480,7 +480,7 @@ public class ClassBasedTemplateGenerator implements ElementTemplateGenerator<Cla
         .map(
             extensionProperty ->
                 HiddenProperty.builder()
-                    .binding(new PropertyBinding.KunpengProperty(extensionProperty.name()))
+                    .binding(new PropertyBinding.OrchengProperty(extensionProperty.name()))
                     .value(extensionProperty.value())
                     .condition(
                         TemplatePropertyAnnotationProcessor.buildCondition(

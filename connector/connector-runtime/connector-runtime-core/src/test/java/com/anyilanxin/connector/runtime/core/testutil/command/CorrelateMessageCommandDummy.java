@@ -16,9 +16,9 @@
  */
 package com.anyilanxin.connector.runtime.core.testutil.command;
 
-import com.anyilanxin.kunpeng.client.command.KunpengClientFutureImpl;
-import com.anyilanxin.kunpeng.client.command.message.correlation.MessageCorrelationCommand;
-import com.anyilanxin.kunpeng.client.command.message.correlation.MessageCorrelationCommand.MessageCorrelationCommandStep1;
+import com.anyilanxin.orcheng.client.command.OrchengClientFutureImpl;
+import com.anyilanxin.orcheng.client.command.message.correlation.MessageCorrelationCommand;
+import com.anyilanxin.orcheng.client.command.message.correlation.MessageCorrelationCommand.MessageCorrelationCommandStep1;
 import com.anyilanxin.connector.runtime.core.testutil.response.CorrelateMessageResponseDummy;
 import java.io.InputStream;
 import java.time.Duration;
@@ -79,8 +79,8 @@ public class CorrelateMessageCommandDummy
 
   @SuppressWarnings({"rawtypes", "unchecked"})
   @Override
-  public KunpengClientFutureImpl send() {
-    KunpengClientFutureImpl future = new KunpengClientFutureImpl<>();
+  public OrchengClientFutureImpl send() {
+    OrchengClientFutureImpl future = new OrchengClientFutureImpl<>();
     future.complete(new CorrelateMessageResponseDummy());
     return future;
   }

@@ -21,12 +21,12 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 
 import tools.jackson.databind.ObjectMapper;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.spring.configuration.ExecutorServiceConfiguration;
-import com.anyilanxin.kunpeng.client.spring.configuration.KunpengAutoConfiguration;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.JobWorkerManager;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.KunpengClientExecutorService;
-import com.anyilanxin.kunpeng.client.spring.properties.KunpengClientProperties;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.spring.configuration.ExecutorServiceConfiguration;
+import com.anyilanxin.orcheng.client.spring.configuration.OrchengAutoConfiguration;
+import com.anyilanxin.orcheng.client.spring.jobhandling.JobWorkerManager;
+import com.anyilanxin.orcheng.client.spring.jobhandling.OrchengClientExecutorService;
+import com.anyilanxin.orcheng.client.spring.properties.OrchengClientProperties;
 import com.anyilanxin.connector.jackson.ConnectorsObjectMapperSupplier;
 import com.anyilanxin.connector.runtime.annotation.ConnectorsObjectMapper;
 import com.anyilanxin.connector.runtime.annotation.OutboundConnectorObjectMapper;
@@ -42,7 +42,7 @@ import org.springframework.core.annotation.MergedAnnotations;
 class OutboundConnectorsAutoConfigurationTest {
 
   private static final String CONNECTOR_EXECUTOR_BEAN_NAME =
-      "connectorKunpengClientExecutorService";
+      "connectorOrchengClientExecutorService";
 
   private final ApplicationContextRunner contextRunner =
       new ApplicationContextRunner()
@@ -55,40 +55,40 @@ class OutboundConnectorsAutoConfigurationTest {
   void shouldCreateConnectorExecutorServiceByDefault() {
     contextRunner.run(
         context -> {
-          assertThat(context).hasSingleBean(KunpengClientExecutorService.class);
+          assertThat(context).hasSingleBean(OrchengClientExecutorService.class);
           assertThat(context).hasBean(CONNECTOR_EXECUTOR_BEAN_NAME);
-          assertThat(context.getBean(KunpengClientExecutorService.class))
+          assertThat(context.getBean(OrchengClientExecutorService.class))
               .isSameAs(context.getBean(CONNECTOR_EXECUTOR_BEAN_NAME))
-              .isInstanceOf(KunpengClientExecutorService.class);
+              .isInstanceOf(OrchengClientExecutorService.class);
         });
   }
 
   @Test
-  void shouldBeConfiguredBeforeKunpengClientAutoConfiguration() {
+  void shouldBeConfiguredBeforeOrchengClientAutoConfiguration() {
     var autoConfigureBefore =
         MergedAnnotations.from(OutboundConnectorsAutoConfiguration.class)
             .get(AutoConfigureBefore.class);
 
     assertThat(autoConfigureBefore.getClassArray("value"))
-        .contains(KunpengAutoConfiguration.class, ExecutorServiceConfiguration.class);
+        .contains(OrchengAutoConfiguration.class, ExecutorServiceConfiguration.class);
   }
 
   @Test
   void shouldNotCreateConnectorExecutorServiceWhenVirtualThreadsAreDisabled() {
     contextRunner
-        .withPropertyValues("kunpeng.connector.virtual-threads.enabled=false")
+        .withPropertyValues("orcheng.connector.virtual-threads.enabled=false")
         .run(
             context -> {
               assertThat(context).doesNotHaveBean(CONNECTOR_EXECUTOR_BEAN_NAME);
-              assertThat(context).hasSingleBean(KunpengClientExecutorService.class);
+              assertThat(context).hasSingleBean(OrchengClientExecutorService.class);
             });
   }
 
   static class RequiredOutboundRuntimeBeans {
 
     @Bean
-    KunpengClient client() {
-      return mock(KunpengClient.class, RETURNS_DEEP_STUBS);
+    OrchengClient client() {
+      return mock(OrchengClient.class, RETURNS_DEEP_STUBS);
     }
 
     @Bean
@@ -102,8 +102,8 @@ class OutboundConnectorsAutoConfigurationTest {
     }
 
     @Bean
-    KunpengClientProperties clientProperties() {
-      var properties = new KunpengClientProperties();
+    OrchengClientProperties clientProperties() {
+      var properties = new OrchengClientProperties();
       properties.setExecutionThreads(1);
       return properties;
     }

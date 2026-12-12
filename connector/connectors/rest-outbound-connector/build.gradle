@@ -1,5 +1,5 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
     id 'template-generator'
 }
 
@@ -13,7 +13,7 @@ elementTemplate {
 description = "Rest Outbound Connector"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-rest-outbound-connector"
+    archiveName = "orcheng-rest-outbound-connector"
 }
 
 

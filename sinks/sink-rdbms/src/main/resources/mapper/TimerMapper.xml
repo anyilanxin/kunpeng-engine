@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.TimerMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.TimerMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.TimerDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.TimerDbModel">
     INSERT INTO ${table.timer} (
       timer_id, due_date, repetitions, process_instance_id, activity_instance_id,
       process_definition_id, process_definition_key, activity_definition_key, timer_element_type, timer_type,
@@ -30,7 +30,7 @@
     )
   </insert>
 
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.TimerDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.TimerDbModel">
     UPDATE ${table.timer}
     SET due_date = #{dueTime,jdbcType=TIMESTAMP},
         repetitions = #{repetitions},

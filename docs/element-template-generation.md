@@ -1,6 +1,6 @@
 # 元素模板生成指南
 
-本文面向要给 kunpeng 引擎实现连接器的开发者：如何用注解声明连接器、如何在 Maven 或 Gradle
+本文面向要给 orcheng 引擎实现连接器的开发者：如何用注解声明连接器、如何在 Maven 或 Gradle
 工程里自动生成 element-templates JSON（BPMN 建模侧的连接器配置面板即由该模板驱动）。
 引擎内置连接器的模板同样由本机制生成，参考实现见
 [script-outbound-connector](../connector/connectors/script-outbound-connector/)。
@@ -11,13 +11,13 @@
 
 ```xml
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-element-template-annotations</artifactId>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-element-template-annotations</artifactId>
   <version>2026.11.1-alpha1</version>
 </dependency>
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-sdk-core</artifactId>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-sdk-core</artifactId>
   <version>2026.11.1-alpha1</version>
 </dependency>
 ```
@@ -107,8 +107,8 @@ elementTemplate {
 
 ```xml
 <plugin>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-element-template-maven-plugin</artifactId>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-element-template-maven-plugin</artifactId>
   <version>2026.11.1-alpha1</version>
   <executions>
     <execution>
@@ -134,7 +134,7 @@ elementTemplate {
 ```
 
 Maven 侧需要在 `settings.xml` 或 `pom.xml` 里配置私仓的 `pluginRepositories` 与凭据。
-生成经 `mvn process-classes`（或前缀直调 `mvn kunpeng-connector-element-template:generate-templates`）。
+生成经 `mvn process-classes`（或前缀直调 `mvn orcheng-connector-element-template:generate-templates`）。
 
 ## 5. 生成行为与纪律
 

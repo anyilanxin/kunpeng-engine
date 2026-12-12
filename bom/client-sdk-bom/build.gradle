@@ -15,7 +15,7 @@ plugins {
     id 'maven-publish'
 }
 
-description = "AnYi Kunpeng Sdk Bom"
+description = "AnYi Orcheng Sdk Bom"
 
 
 javaPlatform {
@@ -50,11 +50,11 @@ publishing {
         maven(MavenPublication) {
             groupId project.group
             version project.version
-            artifactId "kunpeng-${project.name}"
+            artifactId "orcheng-${project.name}"
             from components.javaPlatform
             pom {
-                name = "kunpeng-${project.name}"
-                url = 'https://github.com/anyilanxin/kunpeng-engine.git'
+                name = "orcheng-${project.name}"
+                url = 'https://github.com/anyilanxin/orcheng-engine.git'
                 description = project.description
                 developers {
                     developer {
@@ -64,8 +64,8 @@ publishing {
                     }
                 }
                 scm {
-                    connection = 'scm:git:git://github.com/anyilanxin/kunpeng-engine.git'
-                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/kunpeng-engine.git'
+                    connection = 'scm:git:git://github.com/anyilanxin/orcheng-engine.git'
+                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/orcheng-engine.git'
                     url = 'https://anyilanxin.com'
                 }
             }

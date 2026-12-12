@@ -36,7 +36,7 @@ public class PropertyToBuilderTest {
             .constraints(PropertyConstraints.builder().notEmpty(true).build())
             .feel(FeelMode.required)
             .group("groupA")
-            .binding(new PropertyBinding.KunpengTaskHeader("propA"))
+            .binding(new PropertyBinding.OrchengTaskHeader("propA"))
             .condition(new PropertyCondition.Equals("other", "x"))
             .tooltip("a tooltip")
             .placeholder("a placeholder")
@@ -83,7 +83,7 @@ public class PropertyToBuilderTest {
         (StringProperty)
             StringProperty.builder()
                 .id("propA")
-                .binding(new PropertyBinding.KunpengTaskHeader("propA"))
+                .binding(new PropertyBinding.OrchengTaskHeader("propA"))
                 .feel(FeelMode.disabled)
                 .build();
     assertThat(original.getFeel()).isNull();
@@ -102,7 +102,7 @@ public class PropertyToBuilderTest {
     builder.id("propA");
     builder.label("Label A");
     builder.group("groupA");
-    builder.binding(new PropertyBinding.KunpengInput("propA"));
+    builder.binding(new PropertyBinding.OrchengInput("propA"));
     builder.choices(
         List.of(
             new DropdownChoice("Choice 1", "choice1"), new DropdownChoice("Choice 2", "choice2")));

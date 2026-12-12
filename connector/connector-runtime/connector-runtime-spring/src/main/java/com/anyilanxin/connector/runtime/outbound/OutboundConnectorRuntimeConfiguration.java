@@ -33,8 +33,8 @@ import com.anyilanxin.connector.runtime.metrics.ConnectorMetrics;
 import com.anyilanxin.connector.runtime.outbound.controller.OutboundConnectorsRestController;
 import com.anyilanxin.connector.runtime.outbound.jobstream.BrokerJobStreamClient;
 import com.anyilanxin.connector.runtime.outbound.lifecycle.OutboundConnectorManager;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.JobWorkerManager;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.spring.jobhandling.JobWorkerManager;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
 import java.net.URI;
@@ -216,28 +216,28 @@ public class OutboundConnectorRuntimeConfiguration {
 
   /**
    * Creates a {@link BrokerJobStreamClient} when broker monitoring is enabled (on by default; set
-   * {@code kunpeng.connector.broker.monitoring.enabled=false} to disable).
+   * {@code orcheng.connector.broker.monitoring.enabled=false} to disable).
    *
    * <ul>
    *   <li><b>Explicit addresses</b> (recommended for Docker/NAT'd envs): set {@code
-   *       kunpeng.connector.broker.monitoring.addresses} to a comma-separated list of base URLs
+   *       orcheng.connector.broker.monitoring.addresses} to a comma-separated list of base URLs
    *       (e.g. {@code http://localhost:9600,http://localhost:9601}). No topology request is made.
    *   <li><b>Topology discovery</b> (default fallback): when {@code addresses} is blank or resolves
    *       to an empty list, broker hosts are discovered via the topology API. The monitoring port
    *       defaults to {@code 9600} and can be overridden via {@code
-   *       kunpeng.connector.broker.monitoring.port}.
+   *       orcheng.connector.broker.monitoring.port}.
    * </ul>
    */
   @Bean
   @ConditionalOnProperty(
-      name = "kunpeng.connector.broker.monitoring.enabled",
+      name = "orcheng.connector.broker.monitoring.enabled",
       havingValue = "true",
       matchIfMissing = true)
   public BrokerJobStreamClient brokerJobStreamClient(
-      final KunpengClient client,
+      final OrchengClient client,
       @OutboundConnectorObjectMapper final ObjectMapper mapper,
-      @Value("${kunpeng.connector.broker.monitoring.port:9600}") final int monitoringPort,
-      @Value("${kunpeng.connector.broker.monitoring.addresses:#{null}}") final String addresses) {
+      @Value("${orcheng.connector.broker.monitoring.port:9600}") final int monitoringPort,
+      @Value("${orcheng.connector.broker.monitoring.addresses:#{null}}") final String addresses) {
     final List<URI> uris = parseMonitoringAddresses(addresses);
     if (!uris.isEmpty()) {
       return new BrokerJobStreamClient(uris, mapper);

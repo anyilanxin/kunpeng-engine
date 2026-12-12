@@ -22,7 +22,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import com.anyilanxin.connector.api.error.ConnectorException;
 import com.anyilanxin.connector.api.secret.SecretContext;
 import com.anyilanxin.connector.api.secret.SecretProvider;

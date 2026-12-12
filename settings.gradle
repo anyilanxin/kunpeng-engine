@@ -22,7 +22,7 @@ pluginManagement {
 
 
 // 项目信息
-rootProject.name = 'kunpeng-engine'
+rootProject.name = 'orcheng-engine'
 
 
 // 基础核心模块
@@ -133,85 +133,60 @@ if (file("${rootDir}/connector/template-generator").directory) {
 }
 
 // 三、核心引擎部分
-if (file("${rootDir}/kunpeng").directory) {
-	file("${rootDir}/kunpeng").eachDir {
+if (file("${rootDir}/orcheng").directory) {
+	file("${rootDir}/orcheng").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:${it.name}"
+					include "orcheng:${it.name}"
 				}
 			}
 		}
 	}
 }
 
-if (file("${rootDir}/kunpeng/bpm-model").directory) {
-	file("${rootDir}/kunpeng/bpm-model").eachDir {
+if (file("${rootDir}/orcheng/bpm-model").directory) {
+	file("${rootDir}/orcheng/bpm-model").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:bpm-model:${it.name}"
+					include "orcheng:bpm-model:${it.name}"
 				}
 			}
 		}
 	}
 }
 
-if (file("${rootDir}/kunpeng/broker").directory) {
-	file("${rootDir}/kunpeng/broker").eachDir {
+if (file("${rootDir}/orcheng/broker").directory) {
+	file("${rootDir}/orcheng/broker").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:broker:${it.name}"
+					include "orcheng:broker:${it.name}"
 				}
 			}
 		}
 	}
 }
 
-if (file("${rootDir}/kunpeng/cluster").directory) {
-	file("${rootDir}/kunpeng/cluster").eachDir {
+if (file("${rootDir}/orcheng/cluster").directory) {
+	file("${rootDir}/orcheng/cluster").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:cluster:${it.name}"
+					include "orcheng:cluster:${it.name}"
 				}
 			}
 		}
 	}
 }
 
-if (file("${rootDir}/kunpeng/actor").directory) {
-	file("${rootDir}/kunpeng/actor").eachDir {
+if (file("${rootDir}/orcheng/actor").directory) {
+	file("${rootDir}/orcheng/actor").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:actor:${it.name}"
-				}
-			}
-		}
-	}
-}
-
-
-if (file("${rootDir}/kunpeng/gateway").directory) {
-	file("${rootDir}/kunpeng/gateway").eachDir {
-		if (it.directory) {
-			if (file("${it.path}/build.gradle").file) {
-				if (!excludes.contains(it.name)) {
-					include "kunpeng:gateway:${it.name}"
-				}
-			}
-		}
-	}
-}
-
-if (file("${rootDir}/kunpeng/protocol").directory) {
-	file("${rootDir}/kunpeng/protocol").eachDir {
-		if (it.directory) {
-			if (file("${it.path}/build.gradle").file) {
-				if (!excludes.contains(it.name)) {
-					include "kunpeng:protocol:${it.name}"
+					include "orcheng:actor:${it.name}"
 				}
 			}
 		}
@@ -219,36 +194,61 @@ if (file("${rootDir}/kunpeng/protocol").directory) {
 }
 
 
-if (file("${rootDir}/kunpeng/repository").directory) {
-	file("${rootDir}/kunpeng/repository").eachDir {
+if (file("${rootDir}/orcheng/gateway").directory) {
+	file("${rootDir}/orcheng/gateway").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:repository:${it.name}"
+					include "orcheng:gateway:${it.name}"
 				}
 			}
 		}
 	}
 }
 
-if (file("${rootDir}/kunpeng/engine").directory) {
-	file("${rootDir}/kunpeng/engine").eachDir {
+if (file("${rootDir}/orcheng/protocol").directory) {
+	file("${rootDir}/orcheng/protocol").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:engine:${it.name}"
+					include "orcheng:protocol:${it.name}"
 				}
 			}
 		}
 	}
 }
 
-if (file("${rootDir}/kunpeng/sink").directory) {
-	file("${rootDir}/kunpeng/sink").eachDir {
+
+if (file("${rootDir}/orcheng/repository").directory) {
+	file("${rootDir}/orcheng/repository").eachDir {
 		if (it.directory) {
 			if (file("${it.path}/build.gradle").file) {
 				if (!excludes.contains(it.name)) {
-					include "kunpeng:sink:${it.name}"
+					include "orcheng:repository:${it.name}"
+				}
+			}
+		}
+	}
+}
+
+if (file("${rootDir}/orcheng/engine").directory) {
+	file("${rootDir}/orcheng/engine").eachDir {
+		if (it.directory) {
+			if (file("${it.path}/build.gradle").file) {
+				if (!excludes.contains(it.name)) {
+					include "orcheng:engine:${it.name}"
+				}
+			}
+		}
+	}
+}
+
+if (file("${rootDir}/orcheng/sink").directory) {
+	file("${rootDir}/orcheng/sink").eachDir {
+		if (it.directory) {
+			if (file("${it.path}/build.gradle").file) {
+				if (!excludes.contains(it.name)) {
+					include "orcheng:sink:${it.name}"
 				}
 			}
 		}

@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Jackson Datatype Feel"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-jackson-datatype-feel"
+    archiveName = "orcheng-connector-jackson-datatype-feel"
 }
 
 

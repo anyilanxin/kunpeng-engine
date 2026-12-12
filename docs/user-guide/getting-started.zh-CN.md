@@ -1,6 +1,6 @@
-# Kunpeng 快速上手：启动与端口指南
+# Orcheng 快速上手：启动与端口指南
 
-面向使用发行包部署、启动 Kunpeng 引擎的用户：如何构建产物、选择启动形态、规划端口以及用客户端接入。构建与装配的更多细节见 [dist/README.md](../../dist/README.md)。
+面向使用发行包部署、启动 Orcheng 引擎的用户：如何构建产物、选择启动形态、规划端口以及用客户端接入。构建与装配的更多细节见 [dist/README.md](../../dist/README.md)。
 
 [English](getting-started.md) | 简体中文
 
@@ -12,14 +12,14 @@
 ## 2. 构建产物
 
 ```bash
-# 可执行 fat jar：dist/build/libs/kunpeng-<version>.jar
+# 可执行 fat jar：dist/build/libs/orcheng-<version>.jar
 ./gradlew :dist:bootJar
 
-# 分发目录/压缩包（bin/kunpeng 启动脚本 + lib + config）
+# 分发目录/压缩包（bin/orcheng 启动脚本 + lib + config）
 ./gradlew :dist:installDist
 ./gradlew :dist:distZip
 
-# Docker 镜像（jib，本地镜像 kunpeng:<version>）
+# Docker 镜像（jib，本地镜像 orcheng:<version>）
 ./gradlew :dist:jibDockerBuild
 
 # Docker 镜像 tar 离线构建（基础镜像取自本地 tar，构建过程不访问镜像仓库、也不需要 docker）
@@ -34,7 +34,7 @@
 ./docs/build-offline-image.sh /path/to/base-jre.tar
 ```
 
-脚本执行 `:dist:jibBuildLocalTar`（不访问镜像仓库，构建本身不需要 docker），随后用 `docker load` 导入 `dist/build/jib-image.tar`（此步需要本机 docker），完成后输出镜像标签 `kunpeng:<version>` 与 `kunpeng:latest`；镜像 tar 保留在 `dist/build/jib-image.tar`，可拷贝到离线主机后再导入。
+脚本执行 `:dist:jibBuildLocalTar`（不访问镜像仓库，构建本身不需要 docker），随后用 `docker load` 导入 `dist/build/jib-image.tar`（此步需要本机 docker），完成后输出镜像标签 `orcheng:<version>` 与 `orcheng:latest`；镜像 tar 保留在 `dist/build/jib-image.tar`，可拷贝到离线主机后再导入。
 
 ## 3. 必需 JVM 参数
 
@@ -45,7 +45,7 @@
 --add-opens=java.base/java.util.zip=ALL-UNNAMED
 ```
 
-分发包 `bin/kunpeng` 脚本与 jib 镜像已内置这两条参数；缺失时启动即抛 `InaccessibleObjectException`。
+分发包 `bin/orcheng` 脚本与 jib 镜像已内置这两条参数；缺失时启动即抛 `InaccessibleObjectException`。
 
 ## 4. 端口模型
 
@@ -57,13 +57,13 @@
 |------|------|------|--------|----------|
 | 2024 | HTTP（REST / OpenAPI） | HTTP（TCP） | `server.port` | 固定默认 |
 | 9600 | Actuator（健康检查、指标、Prometheus） | HTTP（TCP） | `management.server.port` | 固定默认 |
-| 24108 | gRPC 客户端接入（网关） | gRPC（HTTP/2，TCP） | `kunpeng.gateway.network.port`（内嵌网关为 `kunpeng.broker.gateway.network.port`） | 推导：start-port − port-offset |
-| 24109 | 集群 membership（SWIM 成员协议） | Aeron（可靠 UDP） | `kunpeng.cluster.start-port` | 锚点端口 |
-| 24110 | broker 业务（raft）通信 | Aeron（可靠 UDP） | `kunpeng.broker.network.port` | 推导：start-port + port-offset |
+| 24108 | gRPC 客户端接入（网关） | gRPC（HTTP/2，TCP） | `orcheng.gateway.network.port`（内嵌网关为 `orcheng.broker.gateway.network.port`） | 推导：start-port − port-offset |
+| 24109 | 集群 membership（SWIM 成员协议） | Aeron（可靠 UDP） | `orcheng.cluster.start-port` | 锚点端口 |
+| 24110 | broker 业务（raft）通信 | Aeron（可靠 UDP） | `orcheng.broker.network.port` | 推导：start-port + port-offset |
 
 ### 4.2 端口推导规则：显式优先、缺省推导
 
-引擎端口以 `kunpeng.cluster.start-port`（默认 24109）为锚点、`kunpeng.cluster.port-offset`（默认 1）为偏移量推导：
+引擎端口以 `orcheng.cluster.start-port`（默认 24109）为锚点、`orcheng.cluster.port-offset`（默认 1）为偏移量推导：
 
 ```text
 membership（SWIM）  = start-port            （24109）
@@ -78,12 +78,12 @@ gateway gRPC        = start-port − offset   （24108）   ← 与业务端口�
 
 ## 5. 启动形态
 
-同一个发行包支持三种启动形态，由 `start.type` 与内嵌 gateway 开关（`kunpeng.broker.gateway.enable`，默认 `true`）决定：
+同一个发行包支持三种启动形态，由 `start.type` 与内嵌 gateway 开关（`orcheng.broker.gateway.enable`，默认 `true`）决定：
 
 | 形态 | 启动方式 | 说明 |
 |------|----------|------|
 | broker + gateway 一起启动（默认） | 不设 `start.type` 或 `-Dstart.type=broker` | 单进程，broker 内嵌 gateway，同时提供引擎能力与 gRPC 客户端接入 |
-| 单独启动 broker | `-Dstart.type=broker -Dkunpeng.broker.gateway.enable=false` | 关闭内嵌 gateway，纯引擎/存储节点，客户端接入走独立 gateway |
+| 单独启动 broker | `-Dstart.type=broker -Dorcheng.broker.gateway.enable=false` | 关闭内嵌 gateway，纯引擎/存储节点，客户端接入走独立 gateway |
 | 单独启动 gateway | `-Dstart.type=gateway` | 独立接入层进程，加入已有 broker 集群，转发客户端请求 |
 
 `start.type` 支持命令行参数（`--start.type=gateway`）、系统属性（`-Dstart.type=gateway`）、环境变量（`START_TYPE=gateway`）三种指定方式，按 Spring 优先级取值。
@@ -92,31 +92,31 @@ gateway gRPC        = start-port − offset   （24108）   ← 与业务端口�
 
 ```bash
 java --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
 ### 5.2 单独启动 broker
 
 ```bash
-java -Dstart.type=broker -Dkunpeng.broker.gateway.enable=false \
+java -Dstart.type=broker -Dorcheng.broker.gateway.enable=false \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
 ### 5.3 单独启动 gateway
 
-需要已有 broker 集群；gateway 复用 `kunpeng.cluster.*` 配置（node-id、seed-nodes、start-port）加入集群。与 broker 同机部署时错开 `start-port` 即可，gRPC 端口随 `start-port − offset` 自动推导：
+需要已有 broker 集群；gateway 复用 `orcheng.cluster.*` 配置（node-id、seed-nodes、start-port）加入集群。与 broker 同机部署时错开 `start-port` 即可，gRPC 端口随 `start-port − offset` 自动推导：
 
 ```bash
 java -Dstart.type=gateway \
   -Dserver.port=2025 -Dmanagement.server.port=9601 \
-  -Dkunpeng.cluster.node-id=gateway01 \
-  -Dkunpeng.cluster.start-port=24219 \
+  -Dorcheng.cluster.node-id=gateway01 \
+  -Dorcheng.cluster.start-port=24219 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
-上例 gateway 的 gRPC 端口推导为 24218（24219 − 1），membership 端口 24219；如需固定 gRPC 端口，显式配置 `kunpeng.gateway.network.port`。
+上例 gateway 的 gRPC 端口推导为 24218（24219 − 1），membership 端口 24219；如需固定 gRPC 端口，显式配置 `orcheng.gateway.network.port`。
 
 ## 6. 分区配置与集群引导
 
@@ -126,15 +126,15 @@ java -Dstart.type=gateway \
 
 | 平面 | 配置位置 | 关键配置 | 默认值 |
 |------|----------|----------|--------|
-| 业务面（流程数据分区） | `kunpeng.broker.raft.partitioning.*` | `partitions-count` / `replication-factor` / `scheme`（`round-robin` / `fixed`） | 1 / 1 / `round-robin` |
-| 管理面（集群元数据 raft） | `kunpeng.broker.manage.*` | `replication-factor` / `init-broker-id` | 1 / 必填无默认 |
+| 业务面（流程数据分区） | `orcheng.broker.raft.partitioning.*` | `partitions-count` / `replication-factor` / `scheme`（`round-robin` / `fixed`） | 1 / 1 / `round-robin` |
+| 管理面（集群元数据 raft） | `orcheng.broker.manage.*` | `replication-factor` / `init-broker-id` | 1 / 必填无默认 |
 
 - `partitions-count` 与两个 `replication-factor` 启动时校验 ≥ 1；副本数建议奇数（偶数仅告警不阻断）；
 - 业务分区 ID 由 `partitions-count` 派生为 1..N；`scheme: fixed` 时需在 `fixed` 中给出完备的 broker→分区映射。
 
 ### 6.2 全新系统的引导流程
 
-1. 集群首次启动时，node-id 等于 `kunpeng.broker.manage.init-broker-id` 的节点成为初始节点，创建管理面 raft 分区（初始单成员，自身为 leader）；
+1. 集群首次启动时，node-id 等于 `orcheng.broker.manage.init-broker-id` 的节点成为初始节点，创建管理面 raft 分区（初始单成员，自身为 leader）；
 2. 管理分区就绪后自动写入初始化记录：管理面按 `manage.replication-factor` 扩副本；业务面按 `partitions-count × replication-factor` 生成分区放置（round-robin 或 fixed）；
 3. 调度子系统把分区执行明细下发到各 broker，各自启动 raft 分区与事件日志，leader 选举完成后集群可用；
 4. 其余节点以 joining 方式加入已有集群；之后的扩缩容、分区再均衡都复用同一条调度计划链路。
@@ -158,48 +158,48 @@ node01 的 membership 端口为 24109，与默认种子（`127.0.0.1:24109`）�
 
 ```bash
 # node01
-java -Dkunpeng.cluster.node-id=node01 -Dkunpeng.cluster.start-port=24109 \
+java -Dorcheng.cluster.node-id=node01 -Dorcheng.cluster.start-port=24109 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 
 # node02
 java -Dserver.port=2025 -Dmanagement.server.port=9601 \
-  -Dkunpeng.cluster.node-id=node02 -Dkunpeng.cluster.start-port=24119 \
+  -Dorcheng.cluster.node-id=node02 -Dorcheng.cluster.start-port=24119 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 
 # node03
 java -Dserver.port=2026 -Dmanagement.server.port=9602 \
-  -Dkunpeng.cluster.node-id=node03 -Dkunpeng.cluster.start-port=24129 \
+  -Dorcheng.cluster.node-id=node03 -Dorcheng.cluster.start-port=24129 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 
 # node04
 java -Dserver.port=2027 -Dmanagement.server.port=9603 \
-  -Dkunpeng.cluster.node-id=node04 -Dkunpeng.cluster.start-port=24139 \
+  -Dorcheng.cluster.node-id=node04 -Dorcheng.cluster.start-port=24139 \
   --add-opens=java.base/jdk.internal.misc=ALL-UNNAMED --add-opens=java.base/java.util.zip=ALL-UNNAMED \
-  -jar kunpeng-<version>.jar
+  -jar orcheng-<version>.jar
 ```
 
-> demo 默认单副本（`replication-factor: 1`）；多节点生产部署建议配置奇数副本（`kunpeng.broker.raft.partitioning.replication-factor`）。
+> demo 默认单副本（`replication-factor: 1`）；多节点生产部署建议配置奇数副本（`orcheng.broker.raft.partitioning.replication-factor`）。
 
 ## 8. Docker 启动
 
 ```bash
-docker run -d --name kunpeng \
+docker run -d --name orcheng \
   -p 2024:2024 -p 24108:24108 -p 9600:9600 -p 24109-24110:24109-24110/udp \
-  -v $PWD/data:/kunpeng/data -v $PWD/logs:/kunpeng/logs \
+  -v $PWD/data:/orcheng/data -v $PWD/logs:/orcheng/logs \
   -e TZ=Asia/Shanghai \
-  kunpeng:<version>
+  orcheng:<version>
 ```
 
 ### 8.1 Docker Compose 集群部署
 
-多节点集群可用 Docker Compose 编排：同目录 [docker-compose.yml](docker-compose.yml) 提供一个最小集群示例——1 个独立 gateway（客户端统一接入，gRPC `24108` / HTTP `2024` / actuator `9600`）+ 3 个 broker（4 业务分区 × 3 副本，关闭内嵌网关，`broker1` 为种子节点），节点配置全部通过环境变量完成，数据与日志按节点挂载到 `./kunpeng-cluster/`。
+多节点集群可用 Docker Compose 编排：同目录 [docker-compose.yml](docker-compose.yml) 提供一个最小集群示例——1 个独立 gateway（客户端统一接入，gRPC `24108` / HTTP `2024` / actuator `9600`）+ 3 个 broker（4 业务分区 × 3 副本，关闭内嵌网关，`broker1` 为种子节点），节点配置全部通过环境变量完成，数据与日志按节点挂载到 `./orcheng-cluster/`。
 
 ```bash
 # 镜像版本可用环境变量指定（缺省 2026.11.1-alpha1）
-KUNPENG_VERSION=<version> docker compose up -d
+ORCHENG_VERSION=<version> docker compose up -d
 ```
 
 集群引导与分区分配需要少量时间（新数据目录首次启动约 15~30s），完成后客户端从 gateway 的 gRPC 端口接入；compose 中的环境变量与配置项的对应关系见第 10 节。
@@ -209,8 +209,8 @@ KUNPENG_VERSION=<version> docker compose up -d
 客户端通过网关的 gRPC 端口（默认 `127.0.0.1:24108`）接入。Java SDK 示例：
 
 ```java
-KunpengClient client =
-    KunpengClient.newClientBuilder()
+OrchengClient client =
+    OrchengClient.newClientBuilder()
         .grpcAddress(URI.create("http://127.0.0.1:24108"))
         .usePlaintext()
         .build();
@@ -227,26 +227,26 @@ KunpengClient client =
 | `start.type` | `broker` | 启动类型：`broker` / `gateway` |
 | `server.port` | `2024` | HTTP 端口（REST / OpenAPI） |
 | `management.server.port` | `9600` | Actuator 端口 |
-| `kunpeng.cluster.node-id` | `node01` | 节点 ID，集群内唯一 |
-| `kunpeng.cluster.cluster-name` | `kunpeng-cluster` | 集群名称 |
-| `kunpeng.cluster.seed-nodes` | `127.0.0.1:24109` | 种子节点地址列表（host:membership 端口） |
-| `kunpeng.cluster.start-port` | `24109` | 锚点端口：membership = start-port |
-| `kunpeng.cluster.port-offset` | `1`（≥1） | 端口偏移量：业务 +offset、gRPC −offset |
-| `kunpeng.cluster.advance-host` | 自动探测 | 对外通告地址 |
-| `kunpeng.broker.network.port` | 推导：start-port + offset（24110） | broker 业务（raft）通信端口 |
-| `kunpeng.gateway.network.port` | 推导：start-port − offset（24108） | 独立网关 gRPC 端口 |
-| `kunpeng.broker.gateway.network.port` | 推导：start-port − offset（24108） | 内嵌网关 gRPC 端口 |
-| `kunpeng.broker.gateway.enable` | `true` | 是否启用 broker 内嵌 gateway |
-| `kunpeng.broker.raft.partitioning.partitions-count` | `1` | 分区数 |
-| `kunpeng.broker.raft.partitioning.replication-factor` | `1` | 业务分区副本数（多节点建议奇数） |
-| `kunpeng.broker.manage.init-broker-id` | 无（必填） | 初始引导节点的裸 node-id，全集群所有节点配同一值 |
-| `kunpeng.broker.manage.replication-factor` | `1` | 管理面 raft 副本数（建议奇数） |
-| `kunpeng.broker.threads.cpu-thread-count` / `io-thread-count` | `max(1, CPU 核数 - 2)` / `2` | broker CPU / IO 线程数 |
+| `orcheng.cluster.node-id` | `node01` | 节点 ID，集群内唯一 |
+| `orcheng.cluster.cluster-name` | `orcheng-cluster` | 集群名称 |
+| `orcheng.cluster.seed-nodes` | `127.0.0.1:24109` | 种子节点地址列表（host:membership 端口） |
+| `orcheng.cluster.start-port` | `24109` | 锚点端口：membership = start-port |
+| `orcheng.cluster.port-offset` | `1`（≥1） | 端口偏移量：业务 +offset、gRPC −offset |
+| `orcheng.cluster.advance-host` | 自动探测 | 对外通告地址 |
+| `orcheng.broker.network.port` | 推导：start-port + offset（24110） | broker 业务（raft）通信端口 |
+| `orcheng.gateway.network.port` | 推导：start-port − offset（24108） | 独立网关 gRPC 端口 |
+| `orcheng.broker.gateway.network.port` | 推导：start-port − offset（24108） | 内嵌网关 gRPC 端口 |
+| `orcheng.broker.gateway.enable` | `true` | 是否启用 broker 内嵌 gateway |
+| `orcheng.broker.raft.partitioning.partitions-count` | `1` | 分区数 |
+| `orcheng.broker.raft.partitioning.replication-factor` | `1` | 业务分区副本数（多节点建议奇数） |
+| `orcheng.broker.manage.init-broker-id` | 无（必填） | 初始引导节点的裸 node-id，全集群所有节点配同一值 |
+| `orcheng.broker.manage.replication-factor` | `1` | 管理面 raft 副本数（建议奇数） |
+| `orcheng.broker.threads.cpu-thread-count` / `io-thread-count` | `max(1, CPU 核数 - 2)` / `2` | broker CPU / IO 线程数 |
 
 ## 11. 数据目录、日志与停机
 
 - 数据目录：基于 `basedir`（默认当前目录），数据写入 `data/`；
-- 日志文件：`logs/kunpeng-<启动类型>.log`；
+- 日志文件：`logs/orcheng-<启动类型>.log`；
 - 优雅停机：`spring.lifecycle.timeout-per-shutdown-phase`（默认 30s）控制每个关闭阶段的最长等待；
 - 默认激活 `standalone` profile；dev/test profile 下数据写入临时目录并在停机时删除。
 

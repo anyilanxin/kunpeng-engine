@@ -42,10 +42,10 @@ import com.anyilanxin.connector.generator.dsl.HiddenProperty;
 import com.anyilanxin.connector.generator.dsl.NumberProperty;
 import com.anyilanxin.connector.generator.dsl.Property;
 import com.anyilanxin.connector.generator.dsl.PropertyBinding;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengInput;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengLinkedResource;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskDefinition;
-import com.anyilanxin.connector.generator.dsl.PropertyBinding.KunpengTaskHeader;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengInput;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengLinkedResource;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskDefinition;
+import com.anyilanxin.connector.generator.dsl.PropertyBinding.OrchengTaskHeader;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.AllMatch;
 import com.anyilanxin.connector.generator.dsl.PropertyCondition.Equals;
@@ -85,7 +85,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
     void schemaPresent() {
       assertThat(generator.generate(MyConnectorFunction.FullyAnnotated.class).getFirst().schema())
           .isEqualTo(
-              "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json");
+              "https://unpkg.com/@orcheng/element-templates-json-schema/resources/schema.json");
     }
 
     @Test
@@ -188,7 +188,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyByLabel("Result variable", template);
       assertThat(property.getType()).isEqualTo("String");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
       assertThat(property.getFeel()).isNull();
     }
 
@@ -200,7 +200,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
               .getFirst();
       final var property = getPropertyByLabel("Result variable", template);
       assertThat(property.getType()).isEqualTo("String");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
       assertThat(property.getFeel()).isNull();
       assertThat(property.getValue()).isEqualTo("myResultVariable");
     }
@@ -210,7 +210,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyByLabel("Result expression", template);
       assertThat(property.getType()).isEqualTo("Text");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
       assertThat(property.getFeel()).isEqualTo(FeelMode.required);
     }
 
@@ -230,7 +230,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
               .getFirst();
       final var property = getPropertyByLabel("Result expression", template);
       assertThat(property.getType()).isEqualTo("Text");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
       assertThat(property.getFeel()).isEqualTo(FeelMode.required);
       assertThat(property.getValue()).isEqualTo("={ myResponse: response }");
     }
@@ -240,7 +240,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyByLabel("Error expression", template);
       assertThat(property.getType()).isEqualTo("Text");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
       assertThat(property.getFeel()).isEqualTo(FeelMode.required);
     }
 
@@ -249,8 +249,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyByLabel("Retry backoff", template);
       assertThat(property.getType()).isEqualTo("String");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
-      assertThat(((KunpengTaskHeader) property.getBinding()).key()).isEqualTo("retryBackoff");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
+      assertThat(((OrchengTaskHeader) property.getBinding()).key()).isEqualTo("retryBackoff");
       assertThat(property.getGroup()).isEqualTo("retries");
       assertThat(property.getValue()).isEqualTo("PT30S");
     }
@@ -260,8 +260,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyByLabel("Job timeout", template);
       assertThat(property.getType()).isEqualTo("String");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskHeader");
-      assertThat(((KunpengTaskHeader) property.getBinding()).key()).isEqualTo("jobTimeout");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskHeader");
+      assertThat(((OrchengTaskHeader) property.getBinding()).key()).isEqualTo("jobTimeout");
       assertThat(property.getGroup()).isEqualTo("retries");
       assertThat(property.getValue()).isNull();
     }
@@ -271,8 +271,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var templates = generator.generate(MyConnectorFunction.MinimallyAnnotated.class);
       final var property = getPropertyByLabel("Retries", templates.getFirst());
       assertThat(property.getType()).isEqualTo("String");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskDefinition");
-      assertThat(((KunpengTaskDefinition) property.getBinding()).property()).isEqualTo("retries");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskDefinition");
+      assertThat(((OrchengTaskDefinition) property.getBinding()).property()).isEqualTo("retries");
       assertThat(property.getGroup()).isEqualTo("retries");
       assertThat(property.getValue()).isEqualTo("3");
     }
@@ -282,12 +282,12 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var templates = generator.generate(MyConnectorFunction.MinimallyAnnotated.class);
       final var property =
           templates.getFirst().properties().stream()
-              .filter(p -> "kunpeng:taskDefinition".equals(p.getBinding().type()))
+              .filter(p -> "orcheng:taskDefinition".equals(p.getBinding().type()))
               .findFirst()
               .orElseThrow();
       assertThat(property.getType()).isEqualTo("Hidden");
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskDefinition");
-      assertThat(((KunpengTaskDefinition) property.getBinding()).property()).isEqualTo("type");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskDefinition");
+      assertThat(((OrchengTaskDefinition) property.getBinding()).property()).isEqualTo("type");
     }
 
     @Test
@@ -303,8 +303,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(property.getType()).isEqualTo("String");
       assertThat(property.getGroup()).isEqualTo("taskDefinitionType");
       assertThat(property.getFeel()).isEqualTo(null);
-      assertThat(property.getBinding().type()).isEqualTo("kunpeng:taskDefinition");
-      assertThat(((KunpengTaskDefinition) property.getBinding()).property()).isEqualTo("type");
+      assertThat(property.getBinding().type()).isEqualTo("orcheng:taskDefinition");
+      assertThat(((OrchengTaskDefinition) property.getBinding()).property()).isEqualTo("type");
     }
 
     @Test
@@ -509,7 +509,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(property.getGroup()).isEqualTo(null);
       assertThat(property.getFeel()).isEqualTo(FeelMode.optional);
       assertThat(property.getBinding())
-          .isEqualTo(new KunpengInput("notAnnotatedStringProperty"));
+          .isEqualTo(new OrchengInput("notAnnotatedStringProperty"));
       assertThat(property.getConstraints()).isNull();
     }
 
@@ -525,7 +525,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(property.getGroup()).isEqualTo("group1");
       assertThat(property.getDescription()).isEqualTo("description");
       assertThat(property.getFeel()).isEqualTo(FeelMode.optional);
-      assertThat(property.getBinding()).isEqualTo(new KunpengInput("customBinding"));
+      assertThat(property.getBinding()).isEqualTo(new OrchengInput("customBinding"));
       assertThat(property.getConstraints().notEmpty()).isTrue();
       assertThat(property.getConstraints().minLength()).isNull();
       assertThat(property.getConstraints().maxLength()).isNull();
@@ -556,7 +556,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(property.isOptional()).isNull();
       assertThat(property.getGroup()).isEqualTo(null);
       assertThat(property.getFeel()).isEqualTo(null);
-      assertThat(property.getBinding()).isEqualTo(new KunpengInput("enumProperty"));
+      assertThat(property.getBinding()).isEqualTo(new OrchengInput("enumProperty"));
     }
 
     @Test
@@ -628,8 +628,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyById("idNotEqualToBinding", template);
 
-      assertThat(property.getBinding()).isInstanceOf(KunpengInput.class);
-      assertThat(((KunpengInput) property.getBinding()).name())
+      assertThat(property.getBinding()).isInstanceOf(OrchengInput.class);
+      assertThat(((OrchengInput) property.getBinding()).name())
           .isEqualTo("propertyWithDifferentIdAndBinding");
     }
 
@@ -676,7 +676,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(MyConnectorFunction.MinimallyAnnotated.class).getFirst();
       final var property = getPropertyById("booleanProperty", template);
       assertThat(property.getType()).isEqualTo("Boolean");
-      assertThat(property.getBinding()).isEqualTo(new KunpengInput("booleanProperty"));
+      assertThat(property.getBinding()).isEqualTo(new OrchengInput("booleanProperty"));
       assertThat(property.getValue()).isEqualTo(Boolean.FALSE);
     }
 
@@ -699,8 +699,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(template.properties())
           .filteredOn(
               p ->
-                  p.getBinding().type().equals("kunpeng:property")
-                      && ((PropertyBinding.KunpengProperty) p.getBinding())
+                  p.getBinding().type().equals("orcheng:property")
+                      && ((PropertyBinding.OrchengProperty) p.getBinding())
                           .name()
                           .startsWith("myExtensionProperty"))
           .hasSize(2)
@@ -708,14 +708,14 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
               p -> {
                 assertThat(p).isInstanceOf(HiddenProperty.class);
                 assertThat(p.getBinding())
-                    .isEqualTo(new PropertyBinding.KunpengProperty("myExtensionProperty1"));
+                    .isEqualTo(new PropertyBinding.OrchengProperty("myExtensionProperty1"));
                 assertThat(p.getValue()).isEqualTo("value1");
                 assertThat(p.getCondition()).isNull();
               },
               p -> {
                 assertThat(p).isInstanceOf(HiddenProperty.class);
                 assertThat(p.getBinding())
-                    .isEqualTo(new PropertyBinding.KunpengProperty("myExtensionProperty2"));
+                    .isEqualTo(new PropertyBinding.OrchengProperty("myExtensionProperty2"));
                 assertThat(p.getValue()).isEqualTo("value2");
                 assertThat(p.getCondition()).isEqualTo(new Equals("booleanProperty", false));
               });
@@ -810,7 +810,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(discriminatorProperty.getId())
           .isEqualTo("annotatedSealedType.annotatedTypeOverrideCustomId");
       assertThat(discriminatorProperty.getTooltip()).isEqualTo("Annotated type override tooltip");
-      assertThat(((KunpengInput) discriminatorProperty.getBinding()).name())
+      assertThat(((OrchengInput) discriminatorProperty.getBinding()).name())
           .isEqualTo("annotatedSealedType.annotatedTypeOverride");
 
       final var firstSubTypeValueProperty =
@@ -1129,7 +1129,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
           template.properties().stream()
               .filter(
                   p ->
-                      "kunpeng:linkedResource".equals(p.getBinding().type())
+                      "orcheng:linkedResource".equals(p.getBinding().type())
                           && p.getCondition() instanceof final PropertyCondition.AllMatch am
                           && am.allMatch()
                               .contains(new PropertyCondition.Equals("operation", "op1")))
@@ -1145,16 +1145,16 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
           template.properties().stream()
               .filter(
                   p ->
-                      "kunpeng:linkedResource".equals(p.getBinding().type())
+                      "orcheng:linkedResource".equals(p.getBinding().type())
                           && p instanceof HiddenProperty)
               .findFirst()
               .orElseThrow();
 
       assertThat(hidden.getValue()).isEqualTo("form");
       assertThat(hidden.getGroup()).isEqualTo("form");
-      assertThat(((KunpengLinkedResource) hidden.getBinding()).linkName())
+      assertThat(((OrchengLinkedResource) hidden.getBinding()).linkName())
           .isEqualTo("formDefinition");
-      assertThat(((KunpengLinkedResource) hidden.getBinding()).property()).isEqualTo("resourceType");
+      assertThat(((OrchengLinkedResource) hidden.getBinding()).property()).isEqualTo("resourceType");
       assertThat(hidden.getCondition()).isInstanceOf(PropertyCondition.AllMatch.class);
       assertThat(((PropertyCondition.AllMatch) hidden.getCondition()).allMatch())
           .contains(new PropertyCondition.Equals("operation", "op1"));
@@ -1170,9 +1170,9 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(bindingType.getLabel()).isEqualTo("Form binding");
       assertThat(bindingType.getGroup()).isEqualTo("form");
       assertThat(bindingType.getValue()).isEqualTo("latest");
-      assertThat(((KunpengLinkedResource) bindingType.getBinding()).linkName())
+      assertThat(((OrchengLinkedResource) bindingType.getBinding()).linkName())
           .isEqualTo("formDefinition");
-      assertThat(((KunpengLinkedResource) bindingType.getBinding()).property())
+      assertThat(((OrchengLinkedResource) bindingType.getBinding()).property())
           .isEqualTo("bindingType");
       assertThat(bindingType.getChoices())
           .containsExactly(
@@ -1195,9 +1195,9 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(resourceId.getDescription())
           .isEqualTo("Select a form to render as an adaptive card");
       assertThat(resourceId.getGroup()).isEqualTo("form");
-      assertThat(((KunpengLinkedResource) resourceId.getBinding()).linkName())
+      assertThat(((OrchengLinkedResource) resourceId.getBinding()).linkName())
           .isEqualTo("formDefinition");
-      assertThat(((KunpengLinkedResource) resourceId.getBinding()).property())
+      assertThat(((OrchengLinkedResource) resourceId.getBinding()).property())
           .isEqualTo("resourceId");
       assertThat(resourceId.getCondition()).isInstanceOf(PropertyCondition.AllMatch.class);
       assertThat(((PropertyCondition.AllMatch) resourceId.getCondition()).allMatch())
@@ -1213,9 +1213,9 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(versionTag).isInstanceOf(StringProperty.class);
       assertThat(versionTag.getLabel()).isEqualTo("Version tag");
       assertThat(versionTag.getGroup()).isEqualTo("form");
-      assertThat(((KunpengLinkedResource) versionTag.getBinding()).linkName())
+      assertThat(((OrchengLinkedResource) versionTag.getBinding()).linkName())
           .isEqualTo("formDefinition");
-      assertThat(((KunpengLinkedResource) versionTag.getBinding()).property())
+      assertThat(((OrchengLinkedResource) versionTag.getBinding()).property())
           .isEqualTo("versionTag");
       assertThat(versionTag.getCondition()).isInstanceOf(PropertyCondition.AllMatch.class);
       final var allMatch = ((PropertyCondition.AllMatch) versionTag.getCondition()).allMatch();
@@ -1232,7 +1232,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
           template.properties().stream()
               .filter(
                   p ->
-                      "kunpeng:linkedResource".equals(p.getBinding().type())
+                      "orcheng:linkedResource".equals(p.getBinding().type())
                           && p.getCondition() instanceof final PropertyCondition.AllMatch am
                           && am.allMatch()
                               .contains(new PropertyCondition.Equals("operation", "op2")))
@@ -1260,7 +1260,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(toggle).isInstanceOf(DropdownProperty.class);
       assertThat(toggle.getLabel()).isEqualTo("Include form?");
       assertThat(toggle.getValue()).isEqualTo("false");
-      assertThat(toggle.getBinding().type()).isEqualTo("kunpeng:taskHeader");
+      assertThat(toggle.getBinding().type()).isEqualTo("orcheng:taskHeader");
       assertThat(((DropdownProperty) toggle).getChoices())
           .containsExactly(
               new DropdownProperty.DropdownChoice("No", "false"),
@@ -1276,7 +1276,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
         if (toggleIndex == -1 && "op4:formDefinition.include".equals(p.getId())) {
           toggleIndex = i;
         }
-        if ("kunpeng:linkedResource".equals(p.getBinding().type())
+        if ("orcheng:linkedResource".equals(p.getBinding().type())
             && p.getCondition() instanceof final PropertyCondition.AllMatch am
             && am.allMatch().contains(new PropertyCondition.Equals("operation", "op4"))
             && i < firstLinkedResourceIndex) {
@@ -1299,9 +1299,9 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
               .filter(
                   p ->
                       p instanceof HiddenProperty
-                          && "kunpeng:linkedResource".equals(p.getBinding().type())
+                          && "orcheng:linkedResource".equals(p.getBinding().type())
                           && "formDefinition"
-                              .equals(((KunpengLinkedResource) p.getBinding()).linkName())
+                              .equals(((OrchengLinkedResource) p.getBinding()).linkName())
                           && p.getCondition() instanceof final PropertyCondition.AllMatch am
                           && am.allMatch()
                               .contains(new PropertyCondition.Equals("operation", "op4")))
@@ -1341,9 +1341,9 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
               .filter(
                   p ->
                       p instanceof HiddenProperty
-                          && "kunpeng:linkedResource".equals(p.getBinding().type())
+                          && "orcheng:linkedResource".equals(p.getBinding().type())
                           && "attachmentA"
-                              .equals(((KunpengLinkedResource) p.getBinding()).linkName()))
+                              .equals(((OrchengLinkedResource) p.getBinding()).linkName()))
               .findFirst()
               .orElseThrow();
       assertThat(attachmentAHidden.getValue()).isEqualTo("form");
@@ -1353,9 +1353,9 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
               .filter(
                   p ->
                       p instanceof HiddenProperty
-                          && "kunpeng:linkedResource".equals(p.getBinding().type())
+                          && "orcheng:linkedResource".equals(p.getBinding().type())
                           && "attachmentB"
-                              .equals(((KunpengLinkedResource) p.getBinding()).linkName()))
+                              .equals(((OrchengLinkedResource) p.getBinding()).linkName()))
               .findFirst()
               .orElseThrow();
       assertThat(attachmentBHidden.getValue()).isEqualTo("file");
@@ -1370,7 +1370,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(ClassBasedConnectorWithLinkedResource.class).getFirst();
       final var linkedResourceProps =
           template.properties().stream()
-              .filter(p -> "kunpeng:linkedResource".equals(p.getBinding().type()))
+              .filter(p -> "orcheng:linkedResource".equals(p.getBinding().type()))
               .toList();
       assertThat(linkedResourceProps).hasSize(4);
     }
@@ -1382,16 +1382,16 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
           template.properties().stream()
               .filter(
                   p ->
-                      "kunpeng:linkedResource".equals(p.getBinding().type())
+                      "orcheng:linkedResource".equals(p.getBinding().type())
                           && p instanceof HiddenProperty)
               .findFirst()
               .orElseThrow();
 
       assertThat(hidden.getValue()).isEqualTo("form");
       assertThat(hidden.getCondition()).isNull();
-      assertThat(((KunpengLinkedResource) hidden.getBinding()).linkName())
+      assertThat(((OrchengLinkedResource) hidden.getBinding()).linkName())
           .isEqualTo("formDefinition");
-      assertThat(((KunpengLinkedResource) hidden.getBinding()).property()).isEqualTo("resourceType");
+      assertThat(((OrchengLinkedResource) hidden.getBinding()).property()).isEqualTo("resourceType");
     }
 
     @Test
@@ -1403,7 +1403,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(bindingType.getGroup()).isEqualTo("form");
       assertThat(bindingType.getValue()).isEqualTo("latest");
       assertThat(bindingType.getCondition()).isNull();
-      assertThat(((KunpengLinkedResource) bindingType.getBinding()).property())
+      assertThat(((OrchengLinkedResource) bindingType.getBinding()).property())
           .isEqualTo("bindingType");
       assertThat(bindingType.getChoices())
           .containsExactly(
@@ -1423,7 +1423,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
           .isEqualTo("Select a form to render as an adaptive card");
       assertThat(resourceId.getGroup()).isEqualTo("form");
       assertThat(resourceId.getCondition()).isNull();
-      assertThat(((KunpengLinkedResource) resourceId.getBinding()).property())
+      assertThat(((OrchengLinkedResource) resourceId.getBinding()).property())
           .isEqualTo("resourceId");
     }
 
@@ -1437,7 +1437,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(versionTag.getGroup()).isEqualTo("form");
       assertThat(versionTag.getCondition())
           .isEqualTo(new PropertyCondition.Equals("formDefinition.bindingType", "versionTag"));
-      assertThat(((KunpengLinkedResource) versionTag.getBinding()).property())
+      assertThat(((OrchengLinkedResource) versionTag.getBinding()).property())
           .isEqualTo("versionTag");
     }
 
@@ -1468,7 +1468,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final var template = generator.generate(InboundConnectorWithLinkedResourceRequest.class).getFirst();
       final var linkedResourceProps =
           template.properties().stream()
-              .filter(p -> "kunpeng:linkedResource".equals(p.getBinding().type()))
+              .filter(p -> "orcheng:linkedResource".equals(p.getBinding().type()))
               .toList();
       assertThat(linkedResourceProps).isEmpty();
     }
@@ -1520,8 +1520,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
 
       final StringProperty propOp3Header =
           (StringProperty) getPropertyById("operation-3:myHeader", template);
-      assertThat(propOp3Header.getBinding()).isInstanceOf(KunpengTaskHeader.class);
-      assertThat(((KunpengTaskHeader) propOp3Header.getBinding()).key()).isEqualTo("test-header");
+      assertThat(propOp3Header.getBinding()).isInstanceOf(OrchengTaskHeader.class);
+      assertThat(((OrchengTaskHeader) propOp3Header.getBinding()).key()).isEqualTo("test-header");
       assertThat(propOp3Header.getLabel()).isEqualTo("My Header");
       assertThat(propOp3Header.getFeel()).isEqualTo(FeelMode.optional);
       assertThat(propOp3Header.getValue()).isEqualTo("my-default-value");
@@ -1548,8 +1548,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final NumberProperty propertyB = (NumberProperty) getPropertyById("add:b", template);
       assertThat(propertyA.getType()).isEqualTo("Number");
       assertThat(propertyB.getType()).isEqualTo("Number");
-      assertThat(propertyA.getBinding()).isEqualTo(new KunpengInput("a"));
-      assertThat(propertyB.getBinding()).isEqualTo(new KunpengInput("b"));
+      assertThat(propertyA.getBinding()).isEqualTo(new OrchengInput("a"));
+      assertThat(propertyB.getBinding()).isEqualTo(new OrchengInput("b"));
 
       final NumberProperty propertyAWithTemplateProperty =
           (NumberProperty) getPropertyById("addWithVariableAndTemplateProperty:a", template);
@@ -1557,8 +1557,8 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
           (NumberProperty) getPropertyById("addWithVariableAndTemplateProperty:b", template);
       assertThat(propertyAWithTemplateProperty.getType()).isEqualTo("Number");
       assertThat(propertyBWithTemplateProperty.getType()).isEqualTo("Number");
-      assertThat(propertyAWithTemplateProperty.getBinding()).isEqualTo(new KunpengInput("a"));
-      assertThat(propertyBWithTemplateProperty.getBinding()).isEqualTo(new KunpengInput("b"));
+      assertThat(propertyAWithTemplateProperty.getBinding()).isEqualTo(new OrchengInput("a"));
+      assertThat(propertyBWithTemplateProperty.getBinding()).isEqualTo(new OrchengInput("b"));
       assertThat(propertyAWithTemplateProperty.getLabel()).isEqualTo("a prop");
       assertThat(propertyBWithTemplateProperty.getLabel()).isEqualTo("b prop");
 
@@ -1570,18 +1570,18 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       final StringProperty propertyBWithHeader =
           (StringProperty) getPropertyById("addWithHeader:b", template);
       assertThat(propertyAWithHeader.getBinding())
-          .isEqualTo(new KunpengTaskHeader("a"));
+          .isEqualTo(new OrchengTaskHeader("a"));
       assertThat(propertyBWithHeader.getBinding())
-          .isEqualTo(new KunpengTaskHeader("b"));
+          .isEqualTo(new OrchengTaskHeader("b"));
 
       final StringProperty propertyAWithHeaderAndTemplateProperty =
           (StringProperty) getPropertyById("addWithHeaderAndTemplateProperty:a", template);
       final StringProperty propertyBWithHeaderAndTemplateProperty =
           (StringProperty) getPropertyById("addWithHeaderAndTemplateProperty:b", template);
       assertThat(propertyAWithHeaderAndTemplateProperty.getBinding())
-          .isEqualTo(new KunpengTaskHeader("a"));
+          .isEqualTo(new OrchengTaskHeader("a"));
       assertThat(propertyBWithHeaderAndTemplateProperty.getBinding())
-          .isEqualTo(new KunpengTaskHeader("b"));
+          .isEqualTo(new OrchengTaskHeader("b"));
       assertThat(propertyAWithHeaderAndTemplateProperty.getLabel()).isEqualTo("a prop");
       assertThat(propertyBWithHeaderAndTemplateProperty.getLabel()).isEqualTo("b prop");
     }
@@ -1790,7 +1790,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(((ConfigurationProperty) chooser).getConfigurationTemplate())
           .isEqualTo("io.camunda:jdbc-credential:1");
       // the chooser carries no version — the floor lives on the embedded template
-      assertThat(chooser.getBinding()).isEqualTo(new KunpengInput("configuration"));
+      assertThat(chooser.getBinding()).isEqualTo(new OrchengInput("configuration"));
       // chooser is not recursed into: the configuration field's url/username/password are NOT
       // emitted as top-level properties
       assertThat(template.properties()).noneMatch(p -> "url".equals(p.getId()));
@@ -1870,7 +1870,7 @@ public class OutboundClassBasedTemplateGeneratorTest extends BaseTest {
       assertThat(chooser).isInstanceOf(ConfigurationProperty.class);
       assertThat(((ConfigurationProperty) chooser).getConfigurationTemplate())
           .isEqualTo("io.camunda:aws-credential:1");
-      assertThat(chooser.getBinding()).isEqualTo(new KunpengInput("configuration"));
+      assertThat(chooser.getBinding()).isEqualTo(new OrchengInput("configuration"));
 
       assertThat(template.configurationTemplates().stream().map(ConfigurationTemplate::id))
           .containsExactly("io.camunda:aws-credential:1");

@@ -43,15 +43,15 @@ import tools.jackson.databind.ObjectMapper;
 public class SchemaRule implements Rule {
 
   /**
-   * Pinned schema version. Bump deliberately (in lockstep with the @kunpeng-io schema package
-   * upgrade) rather than tracking {@code latest}, so validator behavior is reproducible across CI
-   * runs and local machines. Override at runtime via {@code --schema-url} or {@code
-   * KUNPENG_TEMPLATE_SCHEMA_URL}.
+   * Pinned schema version. Bump deliberately (in lockstep with the @orcheng schema package upgrade)
+   * rather than tracking {@code latest}, so validator behavior is reproducible across CI runs and
+   * local machines. Override at runtime via {@code --schema-url} or {@code
+   * ORCHENG_TEMPLATE_SCHEMA_URL}.
    */
   public static final String SCHEMA_VERSION = "2026.11.1";
 
   public static final String SCHEMA_URL =
-      "https://unpkg.com/@kunpeng-io/element-templates-json-schema@"
+      "https://unpkg.com/@orcheng/element-templates-json-schema@"
           + SCHEMA_VERSION
           + "/resources/schema.json";
 

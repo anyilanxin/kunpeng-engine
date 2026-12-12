@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Uniquet"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-uniquet"
+    archiveName = "orcheng-connector-uniquet"
 }
 
 

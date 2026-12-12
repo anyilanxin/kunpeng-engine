@@ -1,0 +1,83 @@
+/*
+ * Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+package com.anyilanxin.orcheng.repository.business.modules.distribute.serial.record;
+
+import com.anyilanxin.orcheng.kvstore.types.StoreValue;
+import com.anyilanxin.orcheng.structpack.AutoDeclareProperties;
+import com.anyilanxin.orcheng.structpack.UnpackedObject;
+import com.anyilanxin.orcheng.structpack.property.ArrayProperty;
+import com.anyilanxin.orcheng.structpack.property.LongProperty;
+import com.anyilanxin.orcheng.structpack.value.IntegerValue;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+/**
+ * 串行分发索引 Entity：串行分发索引信息的落库映射。
+ *
+ * @author zxuanhong
+ * @since 2026.9.0
+ */
+@AutoDeclareProperties
+public class DistributeSerialIndexRecordEntity extends UnpackedObject implements StoreValue {
+  private final LongProperty distributeIdProp = new LongProperty(1, "DISTRIBUTE_ID", -1);
+  private final ArrayProperty<IntegerValue> distributeIndexProp =
+      new ArrayProperty<>(2, "DISTRIBUTE_INDEX", IntegerValue::new);
+
+  public DistributeSerialIndexRecordEntity() {
+    super(2);
+    // formatting:off
+    declareProperty(distributeIdProp)
+      .declareProperty(distributeIndexProp);
+    // formatting:on
+  }
+
+  public long getDistributeId() {
+    return distributeIdProp.getValue();
+  }
+
+  public DistributeSerialIndexRecordEntity setDistributeId(final long distributeId) {
+    distributeIdProp.setValue(distributeId);
+    return this;
+  }
+
+  public List<Integer> getDistributeIndex() {
+    return StreamSupport.stream(distributeIndexProp.spliterator(), false)
+        .map(IntegerValue::getValue)
+        .collect(Collectors.toList());
+  }
+
+  public DistributeSerialIndexRecordEntity setDistributeIndex(
+      final List<Integer> distributeIndexList) {
+    distributeIndexProp.reset();
+    if (!distributeIndexList.isEmpty()) {
+      distributeIndexList.sort(Integer::compareTo);
+      for (final Integer distributeIndex : distributeIndexList) {
+        distributeIndexProp.add().setValue(distributeIndex);
+      }
+    }
+    return this;
+  }
+
+  public DistributeSerialIndexRecordEntity removeDistributeIndex(final Integer distributeIndex) {
+    final List<Integer> distributeIndexList = new ArrayList<>(getDistributeIndex());
+    distributeIndexList.remove(distributeIndex);
+    setDistributeIndex(distributeIndexList);
+    return this;
+  }
+}

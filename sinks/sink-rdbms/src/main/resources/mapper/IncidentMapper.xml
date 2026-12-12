@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.IncidentMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.IncidentMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.IncidentDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.IncidentDbModel">
     INSERT INTO ${table.incident} (
       incident_id, incident_type, incident_message, process_instance_id, activity_instance_id,
       process_definition_id, process_definition_key, activity_definition_key, task_id, job_id, related_value_type,
@@ -32,7 +32,7 @@
   </insert>
 
   <!-- 只更新状态与解决时间：created_time 等创建期列不被任何后续事件覆盖 -->
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.IncidentDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.IncidentDbModel">
     UPDATE ${table.incident}
     SET state = #{state},
         resolved_time = #{resolvedTime,jdbcType=TIMESTAMP}

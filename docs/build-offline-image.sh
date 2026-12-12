@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# One-shot offline Docker image build for kunpeng.
+# One-shot offline Docker image build for orcheng.
 #
 # Usage:
 #   ./docs/build-offline-image.sh /path/to/base-jre.tar
@@ -29,7 +29,7 @@
 #      (no registry access; the build itself does not require docker)
 #   2. docker load -i dist/build/jib-image.tar   (requires a local docker daemon)
 #
-# Result: local images kunpeng:<version> and kunpeng:latest; the image tar
+# Result: local images orcheng:<version> and orcheng:latest; the image tar
 # stays at dist/build/jib-image.tar for transfer to offline hosts.
 set -euo pipefail
 
@@ -65,5 +65,5 @@ docker load -i "$IMAGE_TAR"
 VERSION=$(grep -E '^version=' "$REPO_ROOT/gradle.properties" | head -1 | cut -d= -f2)
 echo ""
 echo "Done."
-echo "  image tags : kunpeng:$VERSION, kunpeng:latest"
+echo "  image tags : orcheng:$VERSION, orcheng:latest"
 echo "  image tar  : $IMAGE_TAR (copy to offline hosts and 'docker load -i' there)"

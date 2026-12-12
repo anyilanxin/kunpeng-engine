@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.JobMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.JobMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.JobDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.JobDbModel">
     INSERT INTO ${table.job} (
       job_id, job_type, job_kind, state, retries, retry_backoff, priority, due_date, lock_owner,
       lock_expire_time, process_instance_id, activity_instance_id, process_definition_id,
@@ -35,7 +35,7 @@
   </insert>
 
   <!-- 只更新可变列：start_time / job_type 等创建期列不被任何后续事件覆盖 -->
-  <update id="update" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.JobDbModel">
+  <update id="update" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.JobDbModel">
     UPDATE ${table.job}
     SET state = #{state},
         retries = #{retries},

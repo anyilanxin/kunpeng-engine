@@ -11,21 +11,21 @@
  * limitations under the License.
  */
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
     id 'com.gradleup.shadow'
 }
 
-description = "Kunpeng Sink RDBMS"
+description = "Orcheng Sink RDBMS"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-sink-rdbms"
+    archiveName = "orcheng-sink-rdbms"
 }
 
 dependencies {
-    compileOnly project(':kunpeng:sink:sink-api')
-    compileOnly project(':kunpeng:bpm-model:bpm-common')
-    compileOnly project(':kunpeng:protocol:protocol-business')
-    compileOnly project(':kunpeng:protocol:protocol-common')
+    compileOnly project(':orcheng:sink:sink-api')
+    compileOnly project(':orcheng:bpm-model:bpm-common')
+    compileOnly project(':orcheng:protocol:protocol-business')
+    compileOnly project(':orcheng:protocol:protocol-common')
     compileOnly 'tools.jackson.core:jackson-databind'
     compileOnly 'io.micrometer:micrometer-core'
 
@@ -38,10 +38,10 @@ dependencies {
     implementation 'com.h2database:h2'
 
     // 配置绑定测试走生产同款 MapSinkConfig（broker 运行期传入的 SinkConfiguration 实现）
-    testImplementation project(':kunpeng:sink:sink')
+    testImplementation project(':orcheng:sink:sink')
 
     // compileOnly 不进测试源集类路径，测试构造元素类型需要引擎提供的枚举
-    testImplementation project(':kunpeng:bpm-model:bpm-common')
+    testImplementation project(':orcheng:bpm-model:bpm-common')
 }
 
 
@@ -55,5 +55,5 @@ shadowJar {
     exclude 'io/micrometer/**'
     exclude 'tools/jackson/**'
     exclude 'org/slf4j/**'
-    exclude 'com/anyilanxin/kunpeng/**'
+    exclude 'com/anyilanxin/orcheng/**'
 }

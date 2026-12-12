@@ -17,7 +17,7 @@
 package com.anyilanxin.connector.runtime.core.outbound;
 
 import com.anyilanxin.connector.api.outbound.JobContext;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
 import java.util.Map;
 import java.util.function.Supplier;
 

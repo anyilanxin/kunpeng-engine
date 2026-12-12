@@ -16,9 +16,9 @@
   ~ You should have received a copy of the GNU Affero General Public License
   ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
   -->
-<mapper namespace="com.anyilanxin.kunpeng.sink.rdbms.mapper.ProcessDefinitionMapper">
+<mapper namespace="com.anyilanxin.orcheng.sink.rdbms.mapper.ProcessDefinitionMapper">
 
-  <insert id="insert" parameterType="com.anyilanxin.kunpeng.sink.rdbms.model.ProcessDefinitionDbModel">
+  <insert id="insert" parameterType="com.anyilanxin.orcheng.sink.rdbms.model.ProcessDefinitionDbModel">
     INSERT INTO ${table.process_definition} (
       process_definition_id, process_definition_key, process_definition_name, version, version_tag,
       history_time_to_live, deployment_id, resource_definition_id, resource_name, checksum,

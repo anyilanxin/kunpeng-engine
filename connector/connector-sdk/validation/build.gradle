@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector SDK Validation"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-sdk-validation"
+    archiveName = "orcheng-connector-sdk-validation"
 }
 
 

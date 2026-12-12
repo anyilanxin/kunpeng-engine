@@ -49,7 +49,7 @@ import org.gradle.api.tasks.TaskAction
  * <p>This task rewrites the Java source files directly.  Field initializers are left
  * untouched; only the no-arg constructor body is generated or corrected.
  *
- * <p>structpack 模式（类 import 含 {@code com.anyilanxin.kunpeng.structpack}）额外执行
+ * <p>structpack 模式（类 import 含 {@code com.anyilanxin.orcheng.structpack}）额外执行
  * id 身份管理：id 直接生成进源码 —— 字段初始化器 {@code new XxxProperty(id, key, ...)}
  * 首参，与 key/类型/默认值同在一行。无源码内 id 账本, 只看当前字段状态：
  *
@@ -363,7 +363,7 @@ class AutoDeclarePropertiesTask extends DefaultTask {
   // ===== structpack id 模式: id 生成进源码初始化器 =====
 
   static boolean usesStructPack(final CompilationUnit cu) {
-    cu.imports.any { it.nameAsString.startsWith('com.anyilanxin.kunpeng.structpack') }
+    cu.imports.any { it.nameAsString.startsWith('com.anyilanxin.orcheng.structpack') }
   }
 
   static final String MARKER_PREFIX = 'structpack-ids'

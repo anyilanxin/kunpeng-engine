@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector FEEL evaluators"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-feel"
+    archiveName = "orcheng-connector-feel"
     licenseType = 'apache'
 }
 

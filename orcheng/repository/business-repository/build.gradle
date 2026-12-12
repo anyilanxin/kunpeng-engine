@@ -1,0 +1,55 @@
+/*
+ * Copyright © 2026 anyilanxin zxh(anyilanxin@aliyun.com)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU Affero General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU Affero General Public License for more details.
+ *
+ * You should have received a copy of the GNU Affero General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+ */
+plugins {
+    id 'orcheng.build-publish'
+}
+
+description = "Orcheng Business Repository"
+
+configure(jarInfo) {
+    archiveName = "orcheng-business-repository"
+}
+
+
+dependencies {
+    api project(':orcheng:repository:kvstore')
+
+    implementation project(':orcheng:actor:actor-runtime')
+    implementation project(':orcheng:repository:rocksdb')
+    implementation project(':orcheng:eventlog')
+    implementation project(':orcheng:cluster:cluster')
+    implementation project(':orcheng:cluster:cluster-raft')
+    implementation project(':orcheng:structpack')
+    implementation project(':orcheng:protocol:protocol-common')
+    implementation project(':orcheng:protocol:protocol-business')
+    implementation project(':orcheng:protocol:protocol-business-impl')
+    implementation project(':orcheng:bpm-model:model-parse')
+    // model-parse 公共 API（BpmnFactory/BpmnTransformer）签名引用 script-engine 类型，编译期传递需要
+    implementation project(':orcheng:engine:script-engine')
+
+    implementation 'com.google.guava:guava'
+    implementation 'org.springframework:spring-beans'
+    implementation 'com.github.ben-manes.caffeine:caffeine'
+    implementation 'com.fasterxml.jackson.core:jackson-annotations'
+    implementation 'org.agrona:agrona'
+    implementation 'io.micrometer:micrometer-commons'
+    implementation 'io.micrometer:micrometer-core'
+
+    testImplementation 'net.jqwik:jqwik-api'
+    // 数据手术存储原语测试需直建 RocksDB（RocksdbConfiguration 经此可见）
+    testImplementation project(':orcheng:configuration')
+}

@@ -2,7 +2,7 @@
 <configuration status="WARN">
   <Properties>
     <property name="FILE_PATH" value="${sys:logging.file.path:-logs}"/>
-    <property name="FILE_NAME" value="${sys:logging.file.name:-kunpeng}"/>
+    <property name="FILE_NAME" value="${sys:logging.file.name:-orcheng}"/>
     <property name="LOG_PATTERN"
               value="%date{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{500} - %msg%n"/>
   </Properties>
@@ -47,9 +47,9 @@
   <loggers>
     <logger name="org.springframework" level="info"/>
     <logger name="reactor.netty.http.server" level="info"/>
-    <logger name="com.anyilanxin.kunpeng.cluster" level="debug"/>
-    <logger name="com.anyilanxin.kunpeng.cluster.config.messaging.PartitionMessagingService" level="info"/>
-    <logger name="com.anyilanxin.kunpeng.cluster.cluster.protocol.swim" level="info"/>
+    <logger name="com.anyilanxin.orcheng.cluster" level="debug"/>
+    <logger name="com.anyilanxin.orcheng.cluster.config.messaging.PartitionMessagingService" level="info"/>
+    <logger name="com.anyilanxin.orcheng.cluster.cluster.protocol.swim" level="info"/>
 
     <root level="debug">
       <appender-ref ref="Console"/>

@@ -9,12 +9,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
-[![Stars](https://img.shields.io/github/stars/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/stargazers)
-[![Forks](https://img.shields.io/github/forks/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/network/members)
-[![Contributors](https://img.shields.io/github/contributors/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/graphs/contributors)
-[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/commits)
-[![Release](https://img.shields.io/github/v/release/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/releases)
-[![Issues](https://img.shields.io/github/issues/anyilanxin/kunpeng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/kunpeng-engine/issues)
+[![Stars](https://img.shields.io/github/stars/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/stargazers)
+[![Forks](https://img.shields.io/github/forks/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/network/members)
+[![Contributors](https://img.shields.io/github/contributors/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/graphs/contributors)
+[![Commit Activity](https://img.shields.io/github/commit-activity/m/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/commits)
+[![Release](https://img.shields.io/github/v/release/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/releases)
+[![Issues](https://img.shields.io/github/issues/anyilanxin/orcheng-engine?style=flat-square&logo=github)](https://github.com/anyilanxin/orcheng-engine/issues)
 
 Orcheng is a distributed process orchestration engine: define business processes visually in [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0.2/) and orchestrate them across microservices. A partitioned event log replicated with Raft makes every step replayable and fault-tolerant; sinks fan results out into the stores of your choice, so the engine runs without a relational database; stateless gateways front the broker cluster and throughput scales horizontally with partitions.
 
@@ -26,13 +26,13 @@ The name fuses the two things the engine does — **ORCH**estration plus **ENG**
 
 It is pronounced **or-CHENG**, with the stress on the first syllable — a name meant to sit comfortably in both English and Chinese.
 
-> Repository coordinates (the Maven group, image and distribution names) keep the previous identifier until the rename migration completes; features and documentation are unaffected.
+> Repository coordinates (the Maven group, image and distribution names) have switched to the orcheng identifier together with the brand rename.
 
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/kunpeng-overview-dark-en.svg">
-  <img src="docs/kunpeng-overview-light-en.svg" alt="How Orcheng works">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/orcheng-overview-dark-en.svg">
+  <img src="docs/orcheng-overview-light-en.svg" alt="How Orcheng works">
 </picture>
 
 Clients spread load dynamically across stateless gateways, which route each request to the leading partition of a Raft group. There the BPMN 2.0 engine executes processes and appends every step to the partition's event log; the same log fans out through multiple sinks into multiple external stores — resumable, and off the execution path. On the client side, a connector runtime hosts integrations as job workers: REST and script connectors out of the box, extensible via the SDK to Kafka, RocketMQ, email, and more.
@@ -59,7 +59,7 @@ Clients spread load dynamically across stateless gateways, which route each requ
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/kunpeng-engine&type=Date)](https://star-history.com/#anyilanxin/kunpeng-engine&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=anyilanxin/orcheng-engine&type=Date)](https://star-history.com/#anyilanxin/orcheng-engine&Date)
 
 ## Licenses
 
@@ -85,7 +85,7 @@ This repository incorporates and adapts multiple upstream projects. We make good
 
 If you find a license violation, copyright misattribution, or any other compliance concern, please reach out:
 
-1. Open a [GitHub Issue](https://github.com/anyilanxin/kunpeng-engine/issues/new)
+1. Open a [GitHub Issue](https://github.com/anyilanxin/orcheng-engine/issues/new)
 2. Email anyilanxin@aliyun.com
 
 We commit to verifying every report promptly and, once confirmed, fixing it within a reasonable timeframe (fixing attribution, re-designating the license, or removing the code) with the outcome published on the issue.

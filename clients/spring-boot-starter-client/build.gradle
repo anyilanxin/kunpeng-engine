@@ -11,13 +11,13 @@
  * limitations under the License.
  */
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
-description = "Spring Boot Starter Kunpeng Client"
+description = "Spring Boot Starter Orcheng Client"
 
 configure(jarInfo) {
-    archiveName = "spring-boot-starter-kunpeng-client"
+    archiveName = "spring-boot-starter-orcheng-client"
     licenseType = "mpl"
 }
 

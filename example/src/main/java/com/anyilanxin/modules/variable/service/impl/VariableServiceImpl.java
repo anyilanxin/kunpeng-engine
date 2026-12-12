@@ -1,11 +1,11 @@
 package com.anyilanxin.modules.variable.service.impl;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.variable.remove.RemoveVariableCommand;
-import com.anyilanxin.kunpeng.client.command.variable.update.UpdateVariableCommand;
 import com.anyilanxin.modules.variable.controller.dto.VariableRemoveDto;
 import com.anyilanxin.modules.variable.controller.dto.VariableUpdateDto;
 import com.anyilanxin.modules.variable.service.IVariableService;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.variable.remove.RemoveVariableCommand;
+import com.anyilanxin.orcheng.client.command.variable.update.UpdateVariableCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor(onConstructor_ = {@Autowired})
 public class VariableServiceImpl implements IVariableService {
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   @Override
   public void update(VariableUpdateDto dto) {

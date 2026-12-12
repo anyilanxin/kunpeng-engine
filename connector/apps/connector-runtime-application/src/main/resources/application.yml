@@ -17,15 +17,15 @@ management:
     health:
       group:
         readiness:
-          include: kunpengClient
+          include: orchengClient
         liveness:
-          include: kunpengClient
+          include: orchengClient
         startup:
           include: startupCheck
       show-components: always
       show-details: always
 
-kunpeng:
+orcheng:
   client:
     worker:
       defaults:

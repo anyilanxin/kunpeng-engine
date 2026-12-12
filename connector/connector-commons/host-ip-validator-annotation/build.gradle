@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector Host IP Validator Annotation"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-host-ip-validator-annotation"
+    archiveName = "orcheng-connector-host-ip-validator-annotation"
 }
 
 

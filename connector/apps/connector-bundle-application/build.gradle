@@ -5,7 +5,7 @@ plugins {
 description = "Connector Bundle Application"
 
 tasks.named('bootJar') {
-    archiveBaseName = 'kunpeng-connector-bundle-application'
+    archiveBaseName = 'orcheng-connector-bundle-application'
 }
 
 

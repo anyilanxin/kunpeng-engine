@@ -14,10 +14,10 @@ package com.anyilanxin.modules.resource.service.impl;
 
 import com.anyilanxin.core.AnYiResultStatus;
 import com.anyilanxin.core.exception.AnYiResponseException;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.deployment.DeployResourceCommandResponse;
 import com.anyilanxin.modules.resource.controller.dto.DeploymentDto;
 import com.anyilanxin.modules.resource.service.IDeploymentService;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.deployment.DeployResourceCommandResponse;
 import com.anyilanxin.utils.Base64FileUtils;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,7 +38,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 @Slf4j
 public class DeploymentServiceImpl implements IDeploymentService {
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   @Override
   public Long deploymentByFile(final String deploymentName, final MultipartFile file) {

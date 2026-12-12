@@ -1,20 +1,20 @@
 # ==============================================================================
 # 单节点全量配置模板：一个 broker + 内嵌 gateway（默认形态，客户端 gRPC 直连 127.0.0.1:24108）
 #
-# 启动：java -jar kunpeng-xxx.jar（start.type 缺省即 broker；内嵌网关默认开启）
+# 启动：java -jar orcheng-xxx.jar（start.type 缺省即 broker；内嵌网关默认开启）
 # 使用：复制为 jar 同级 config/application-broker.yml（或直接并入 config/application.yml）后按需删改；
 #       所列值均为默认值（注释掉的项为空默认或需按环境填写）
 #       基础配置（HTTP/actuator/日志）见 application.yml.template
 # 其他形态：独立 broker 见 application-broker.yml.template，独立网关见 application-gateway.yml.template
 # ==============================================================================
 
-kunpeng:
+orcheng:
   # ================================ 集群（节点落位 + membership/SWIM） ================================
   cluster:
     # 节点 ID，集群内唯一
     node-id: node01
     # 集群名称
-    cluster-name: kunpeng-cluster
+    cluster-name: orcheng-cluster
     # 种子节点（host:membership 端口）。单节点自举，指向自身 start-port
     seed-nodes:
       - 127.0.0.1:24109
@@ -60,7 +60,7 @@ kunpeng:
 
   # ================================ broker（引擎/存储 + 内嵌网关） ================================
   broker:
-    # 内嵌网关（enable 开关 + 整套网关参数；绑定于 kunpeng.broker.gateway.*，与独立网关的 kunpeng.gateway.* 互不影响）
+    # 内嵌网关（enable 开关 + 整套网关参数；绑定于 orcheng.broker.gateway.*，与独立网关的 orcheng.gateway.* 互不影响）
     gateway:
       # 内嵌网关开关：默认 true（关闭后客户端接入走独立 gateway 进程）
       enable: true
@@ -180,10 +180,10 @@ kunpeng:
     sinks:
       dbms:
         # jar-path: /path/to/sink.jar  # 外部 sink jar（缺省从 classpath 加载）
-        className: com.anyilanxin.kunpeng.sink.rdbms.RdbmsSink
+        className: com.anyilanxin.orcheng.sink.rdbms.RdbmsSink
         args:
-          url: jdbc:mysql://localhost:3306/kunpeng_process?allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8&useSSL=false&rewriteBatchedStatement=true&serverTimezone=Asia/Shanghai
-          #          url: jdbc:postgresql://localhost:5432/kunpeng_process
+          url: jdbc:mysql://localhost:3306/orcheng_process?allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=utf8&useSSL=false&rewriteBatchedStatement=true&serverTimezone=Asia/Shanghai
+          #          url: jdbc:postgresql://localhost:5432/orcheng_process
           userName: root
           password: root
           tablePrefix: ANYI_           # 生成表前缀（大写渲染）

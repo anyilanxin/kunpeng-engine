@@ -36,32 +36,32 @@ Add the embeddable Connector runtime to your Spring Boot project:
 
 ```xml
 <dependency>
-  <groupId>com.anyilanxin.kunpeng</groupId>
-  <artifactId>kunpeng-connector-spring-boot-starter-connectors</artifactId>
-  <version>${version.kunpeng-connector}</version>
+  <groupId>com.anyilanxin.orcheng</groupId>
+  <artifactId>orcheng-connector-spring-boot-starter-connectors</artifactId>
+  <version>${version.orcheng-connector}</version>
 </dependency>
 ```
 
 ### Configuration
 
-The runtime is configured through the engine client configuration (`kunpeng.client.*`) provided by
+The runtime is configured through the engine client configuration (`orcheng.client.*`) provided by
 the client starter that this starter builds on.
 
 Point the client at a local engine installation (default gRPC endpoint):
 
 ```yaml
-kunpeng:
+orcheng:
   client:
     grpc-address: http://127.0.0.1:24108
 ```
 
-Further client options include `kunpeng.client.plaintext`, `kunpeng.client.tenant-id`,
-`kunpeng.client.language`, `kunpeng.client.ca-certificate-path` and
-`kunpeng.client.override-authority`.
+Further client options include `orcheng.client.plaintext`, `orcheng.client.tenant-id`,
+`orcheng.client.language`, `orcheng.client.ca-certificate-path` and
+`orcheng.client.override-authority`.
 
-Worker defaults can be tuned under `kunpeng.client.worker.defaults` (for example
+Worker defaults can be tuned under `orcheng.client.worker.defaults` (for example
 `max-jobs-active`, `stream-enabled`), and job types can be remapped per worker via
-`kunpeng.client.worker.override.<original-type>.type` — see the
+`orcheng.client.worker.override.<original-type>.type` — see the
 [starter README](spring-boot-starter-connectors) for details.
 
 ## Building Connector runtime bundles
@@ -80,19 +80,19 @@ conflicts, for example because two connectors use different versions of Jackson.
 ```xml
   <dependencies>
     <dependency>
-      <groupId>com.anyilanxin.kunpeng</groupId>
-      <artifactId>kunpeng-connector-spring-boot-starter-connectors</artifactId>
-      <version>${version.kunpeng-connector}</version>
+      <groupId>com.anyilanxin.orcheng</groupId>
+      <artifactId>orcheng-connector-spring-boot-starter-connectors</artifactId>
+      <version>${version.orcheng-connector}</version>
     </dependency>
     <dependency>
-      <groupId>com.anyilanxin.kunpeng</groupId>
-      <artifactId>kunpeng-rest-outbound-connector</artifactId>
-      <version>${version.kunpeng-connector}</version>
+      <groupId>com.anyilanxin.orcheng</groupId>
+      <artifactId>orcheng-rest-outbound-connector</artifactId>
+      <version>${version.orcheng-connector}</version>
     </dependency>
     <dependency>
-      <groupId>com.anyilanxin.kunpeng</groupId>
-      <artifactId>kunpeng-script-outbound-connector</artifactId>
-      <version>${version.kunpeng-connector}</version>
+      <groupId>com.anyilanxin.orcheng</groupId>
+      <artifactId>orcheng-script-outbound-connector</artifactId>
+      <version>${version.orcheng-connector}</version>
     </dependency>
   </dependencies>
 ```
@@ -103,7 +103,7 @@ The **second approach (classpath)** has the advantage that you can assemble a ru
 command-line instructions, without any build tooling:
 
 ```bash
-java -cp 'kunpeng-connector-runtime-application-VERSION.jar:kunpeng-rest-outbound-connector-VERSION.jar' \
+java -cp 'orcheng-connector-runtime-application-VERSION.jar:orcheng-rest-outbound-connector-VERSION.jar' \
     com.anyilanxin.connector.runtime.app.ConnectorRuntimeApplication
 ```
 
@@ -147,7 +147,7 @@ you to override `@OutboundConnector` provided connector configuration.
 CONNECTOR_HTTPJSON_FUNCTION=com.anyilanxin.connector.rest.outbound.HttpJsonOutboundFunction
 CONNECTOR_HTTPJSON_TYPE=com.anyilanxin.connector:http-json:1
 
-java -cp 'kunpeng-connector-runtime-application-VERSION.jar:kunpeng-rest-outbound-connector-VERSION.jar' \
+java -cp 'orcheng-connector-runtime-application-VERSION.jar:orcheng-rest-outbound-connector-VERSION.jar' \
     com.anyilanxin.connector.runtime.app.ConnectorRuntimeApplication
 ```
 

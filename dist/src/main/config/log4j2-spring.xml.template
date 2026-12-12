@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  kunpeng 日志配置模板（log4j2）
+  orcheng 日志配置模板（log4j2）
 
   使用：
     1. 复制为 jar 同级 config/log4j2-spring.xml
@@ -9,12 +9,12 @@
 
   可调参数（系统属性 -D 或环境变量覆盖）：
     - logging.file.path  日志目录，默认 logs
-    - logging.file.name  日志文件名前缀，默认 kunpeng；启动器按形态自动注入 kunpeng-broker / kunpeng-gateway
+    - logging.file.name  日志文件名前缀，默认 orcheng；启动器按形态自动注入 orcheng-broker / orcheng-gateway
 -->
 <configuration status="WARN">
   <Properties>
     <property name="FILE_PATH" value="${sys:logging.file.path:-logs}"/>
-    <property name="FILE_NAME" value="${sys:logging.file.name:-kunpeng}"/>
+    <property name="FILE_NAME" value="${sys:logging.file.name:-orcheng}"/>
     <property name="LOG_PATTERN"
               value="%date{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{500} - %msg%n"/>
   </Properties>
@@ -64,10 +64,10 @@
     <logger name="org.springframework" level="info"/>
     <logger name="reactor.netty.http.server" level="info"/>
     <!-- 集群通信明细（成员发现/消息收发），排查集群问题再放开 debug -->
-    <logger name="com.anyilanxin.kunpeng.cluster" level="debug"/>
+    <logger name="com.anyilanxin.orcheng.cluster" level="debug"/>
     <!-- 分区消息服务高频日志固定 info，避免覆盖 root 级别时刷屏 -->
-    <logger name="com.anyilanxin.kunpeng.cluster.config.messaging.PartitionMessagingService" level="info"/>
-    <logger name="com.anyilanxin.kunpeng.cluster.cluster.protocol.swim" level="info"/>
+    <logger name="com.anyilanxin.orcheng.cluster.config.messaging.PartitionMessagingService" level="info"/>
+    <logger name="com.anyilanxin.orcheng.cluster.cluster.protocol.swim" level="info"/>
 
     <!-- 生产环境建议 root 调整为 info；debug 仅用于问题排查 -->
     <root level="debug">

@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: 'Kunpeng'
+  - name: 'Orcheng'
     orgId: 1
-    folder: 'Kunpeng'
+    folder: 'Orcheng'
     type: file
     disableDeletion: false
     updateIntervalSeconds: 30

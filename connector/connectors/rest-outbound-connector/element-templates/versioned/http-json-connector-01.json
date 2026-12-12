@@ -1,5 +1,5 @@
 {
-    "$schema": "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json",
+    "$schema": "https://unpkg.com/@orcheng/element-templates-json-schema/resources/schema.json",
     "deprecated": {
         "message": "Replace with 'REST Connector' template.",
         "documentationRef": "https://docs.camunda.io/docs/components/modeler/desktop-modeler/element-templates/using-templates/#replacing-templates"
@@ -33,7 +33,7 @@
         {
             "binding": {
                 "property": "type",
-                "type": "kunpeng:taskDefinition"
+                "type": "orcheng:taskDefinition"
             },
             "type": "Hidden",
             "value": "com.anyilanxin.connector:http-json:1"
@@ -41,7 +41,7 @@
         {
             "binding": {
                 "name": "method",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "Method",
             "type": "Dropdown",
@@ -74,7 +74,7 @@
             "feel": "optional",
             "binding": {
                 "name": "url",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "label": "URL",
             "type": "String",
@@ -92,7 +92,7 @@
             "feel": "required",
             "binding": {
                 "name": "queryParameters",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Query Parameters",
@@ -104,7 +104,7 @@
             "feel": "required",
             "binding": {
                 "name": "headers",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "HTTP Headers",
@@ -116,7 +116,7 @@
             "feel": "optional",
             "binding": {
                 "name": "body",
-                "type": "kunpeng:input"
+                "type": "orcheng:input"
             },
             "optional": true,
             "label": "Request Body",
@@ -126,7 +126,7 @@
         {
             "description": "Name of variable to store the response in",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultVariable"
             },
             "label": "Result Variable",
@@ -137,7 +137,7 @@
             "description": "Expression to map the response into process variables",
             "feel": "required",
             "binding": {
-                "type": "kunpeng:taskHeader",
+                "type": "orcheng:taskHeader",
                 "key": "resultExpression"
             },
             "label": "Result Expression",

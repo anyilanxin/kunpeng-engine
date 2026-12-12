@@ -1,13 +1,13 @@
 import org.apache.tools.ant.filters.ReplaceTokens
 
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "template-generator-maven-plugin"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-element-template-maven-plugin"
+    archiveName = "orcheng-connector-element-template-maven-plugin"
     licenseType = 'apache'
 }
 
@@ -18,7 +18,7 @@ processResources {
         into 'META-INF/maven'
         filter(ReplaceTokens, tokens: [
             GROUP      : project.group,
-            ARTIFACT_ID: 'kunpeng-connector-element-template-maven-plugin',
+            ARTIFACT_ID: 'orcheng-connector-element-template-maven-plugin',
             VERSION    : project.version
         ])
     }

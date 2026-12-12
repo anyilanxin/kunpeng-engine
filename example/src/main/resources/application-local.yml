@@ -7,15 +7,15 @@ spring:
         master:
           #          driver-class-name: org.postgresql.Driver
           driver-class-name: com.mysql.cj.jdbc.Driver
-          url: jdbc:mysql://localhost:3306/kunpeng_process${datasource.mysql}
-          #          url: jdbc:postgresql://localhost:5432/kunpeng_process
+          url: jdbc:mysql://localhost:3306/orcheng_process${datasource.mysql}
+          #          url: jdbc:postgresql://localhost:5432/orcheng_process
           username: root
           password: root
 
 app:
   log-root-level: info
   log-package-level: debug
-  log-kunpeng-package-level: debug
+  log-orcheng-package-level: debug
   enable-doc: true # 是否打开swagger
 
 # 端口与请求前缀
@@ -24,7 +24,7 @@ server:
   servlet:
     context-path: /example-api
 
-kunpeng:
+orcheng:
   client:
     grpc-address: http://127.0.0.1:24108
     enabled: true

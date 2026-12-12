@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/DMN/20151101/dmn.xsd"
+             xmlns:orcheng="https://anyilanxin.com/schema/1.0/dmn"
+             id="definitions"
+             name="definitions"
+             namespace="https://anyilanxin.com/schema/1.0/dmn">
+  <decision id="decision" name="Check Order" orcheng:historyTimeToLive="5" orcheng:versionTag="1.0.0">
+    <decisionTable id="decisionTable">
+      <input id="input" orcheng:inputVariable="myVariable">
+        <inputExpression/>
+      </input>
+      <output/>
+    </decisionTable>
+  </decision>
+</definitions>

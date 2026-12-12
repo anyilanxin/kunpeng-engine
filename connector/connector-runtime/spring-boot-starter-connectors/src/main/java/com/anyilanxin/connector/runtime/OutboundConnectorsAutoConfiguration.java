@@ -18,9 +18,9 @@ package com.anyilanxin.connector.runtime;
 
 import com.anyilanxin.connector.runtime.instances.InstanceForwardingConfiguration;
 import com.anyilanxin.connector.runtime.outbound.OutboundConnectorRuntimeConfiguration;
-import com.anyilanxin.kunpeng.client.spring.configuration.ExecutorServiceConfiguration;
-import com.anyilanxin.kunpeng.client.spring.configuration.KunpengAutoConfiguration;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.KunpengClientExecutorService;
+import com.anyilanxin.orcheng.client.spring.configuration.ExecutorServiceConfiguration;
+import com.anyilanxin.orcheng.client.spring.configuration.OrchengAutoConfiguration;
+import com.anyilanxin.orcheng.client.spring.jobhandling.OrchengClientExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadFactory;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
@@ -32,21 +32,21 @@ import org.springframework.context.annotation.Import;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @AutoConfiguration
-@AutoConfigureBefore({KunpengAutoConfiguration.class, ExecutorServiceConfiguration.class})
+@AutoConfigureBefore({OrchengAutoConfiguration.class, ExecutorServiceConfiguration.class})
 @Import({OutboundConnectorRuntimeConfiguration.class, InstanceForwardingConfiguration.class})
 @EnableScheduling
 public class OutboundConnectorsAutoConfiguration {
 
-  @Bean(name = {"connectorKunpengClientExecutorService", "clientExecutorService"})
+  @Bean(name = {"connectorOrchengClientExecutorService", "clientExecutorService"})
   @ConditionalOnMissingBean
   @ConditionalOnProperty(
-      name = "kunpeng.connector.virtual-threads.enabled",
+      name = "orcheng.connector.virtual-threads.enabled",
       havingValue = "true",
       matchIfMissing = true)
-  public KunpengClientExecutorService connectorKunpengClientExecutorService() {
+  public OrchengClientExecutorService connectorOrchengClientExecutorService() {
     // each scheduled job-handling task runs on its own virtual thread
     final ThreadFactory factory = Thread.ofVirtual().name("job-worker-virtual-", 0).factory();
     final var scheduler = Executors.newSingleThreadScheduledExecutor(factory);
-    return new KunpengClientExecutorService(scheduler, true);
+    return new OrchengClientExecutorService(scheduler, true);
   }
 }

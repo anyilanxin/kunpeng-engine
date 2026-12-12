@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "Connector Test Utils"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-test-utils"
+    archiveName = "orcheng-connector-test-utils"
 }
 
 

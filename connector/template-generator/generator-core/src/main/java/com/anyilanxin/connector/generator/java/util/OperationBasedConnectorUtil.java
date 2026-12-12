@@ -69,7 +69,7 @@ public class OperationBasedConnectorUtil {
 
     return operationsProperty
         .id(OPERATION_PROPERTY_ID)
-        .binding(new PropertyBinding.KunpengTaskHeader(OPERATION_TASK_HEADER_KEY))
+        .binding(new PropertyBinding.OrchengTaskHeader(OPERATION_TASK_HEADER_KEY))
         .label("Operation")
         .description("The operation to execute")
         .feel(FeelMode.disabled)
@@ -152,7 +152,7 @@ public class OperationBasedConnectorUtil {
     final TemplateProperty templateProperty = parameter.getAnnotation(TemplateProperty.class);
     final String id = concatenateOperationIdAndPropertyId(getOperationId(operation), headerName);
     final var builder =
-        StringProperty.builder().binding(new PropertyBinding.KunpengTaskHeader(headerName)).id(id);
+        StringProperty.builder().binding(new PropertyBinding.OrchengTaskHeader(headerName)).id(id);
     if (templateProperty != null) {
       builder
           .id(
@@ -263,11 +263,11 @@ public class OperationBasedConnectorUtil {
       final PropertyBinding propertyBinding, final Variable variable) {
     final String variableName = getVariableName(variable);
     if (!variableName.isBlank()) {
-      if (propertyBinding instanceof PropertyBinding.KunpengInput(final String name)) {
-        return new PropertyBinding.KunpengInput(
+      if (propertyBinding instanceof PropertyBinding.OrchengInput(final String name)) {
+        return new PropertyBinding.OrchengInput(
             concatenateVariablePathWithName(variableName, name));
-      } else if (propertyBinding instanceof PropertyBinding.KunpengTaskHeader(final String key)) {
-        return new PropertyBinding.KunpengTaskHeader(
+      } else if (propertyBinding instanceof PropertyBinding.OrchengTaskHeader(final String key)) {
+        return new PropertyBinding.OrchengTaskHeader(
             concatenateVariablePathWithName(variableName, key));
       } else {
         return propertyBinding;

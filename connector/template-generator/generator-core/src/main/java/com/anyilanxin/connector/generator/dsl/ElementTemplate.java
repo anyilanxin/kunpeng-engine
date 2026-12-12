@@ -67,7 +67,7 @@ public record ElementTemplate(
 
   static final String SCHEMA_FIELD_NAME = "$schema";
   static final String SCHEMA_URL =
-      "https://unpkg.com/@kunpeng-io/element-templates-json-schema/resources/schema.json";
+      "https://unpkg.com/@orcheng/element-templates-json-schema/resources/schema.json";
 
   public ElementTemplate {
     List<String> errors = new ArrayList<>();

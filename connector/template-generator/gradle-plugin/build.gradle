@@ -1,11 +1,11 @@
 plugins {
-    id 'kunpeng.build-publish'
+    id 'orcheng.build-publish'
 }
 
 description = "template-generator-gradle-plugin"
 
 configure(jarInfo) {
-    archiveName = "kunpeng-connector-element-template-gradle-plugin"
+    archiveName = "orcheng-connector-element-template-gradle-plugin"
     licenseType = 'apache'
 }
 
@@ -26,7 +26,7 @@ dependencies {
 // plugin marker（POM-only 制品，Gradle 坐标约定 = <pluginId>:<pluginId>.gradle.plugin:version）：第三方经
 // pluginManagement 私仓 + plugins { id 'com.anyilanxin.connector.template-generator' version '...' } DSL 接入；
 // marker POM 依赖指向本模块主构件坐标。刻意不用 java-gradle-plugin（其自动 marker publication
-// 坐标不受 archiveName 命名规范控制，且会与 kunpeng.build-publish 的 maven publication 重复）
+// 坐标不受 archiveName 命名规范控制，且会与 orcheng.build-publish 的 maven publication 重复）
 publishing {
     publications {
         elementTemplateMarker(MavenPublication) {
@@ -36,7 +36,7 @@ publishing {
                 def root = asNode()
                 def dependency = root.appendNode('dependencies').appendNode('dependency')
                 dependency.appendNode('groupId', project.group)
-                dependency.appendNode('artifactId', 'kunpeng-connector-element-template-gradle-plugin')
+                dependency.appendNode('artifactId', 'orcheng-connector-element-template-gradle-plugin')
                 dependency.appendNode('version', project.version)
             }
         }

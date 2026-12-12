@@ -25,7 +25,7 @@ import com.anyilanxin.connector.runtime.core.configuration.ConfigurationValidati
 import com.anyilanxin.connector.runtime.core.configuration.ConfigurationValidationService;
 import com.anyilanxin.connector.runtime.core.secret.SecretProviderAggregator;
 import com.anyilanxin.connector.runtime.metrics.ConnectorMetrics;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -57,7 +57,7 @@ public class ConfigurationValidationConfiguration {
 
   /**
    * A stored configuration is evaluated against the engine's variables, so the evaluator is built
-   * from the wired {@link KunpengClient} and keyed by the runtime's single physical tenant id.
+   * from the wired {@link OrchengClient} and keyed by the runtime's single physical tenant id.
    *
    * <p>The ambient {@code FeelExpressionEvaluator} bean is deliberately <b>not</b> consulted. That
    * bean is only {@code @ConditionalOnMissingBean}, so a deployment or test may replace it with a
@@ -67,7 +67,7 @@ public class ConfigurationValidationConfiguration {
    * merely discouraged.
    */
   private static Map<String, FeelExpressionEvaluator> buildFeelExpressionEvaluators(
-      KunpengClient client) {
+      OrchengClient client) {
     return Map.of(
         ConnectorMetrics.DEFAULT_PHYSICAL_TENANT_ID,
         FeelExpressionEvaluatorBuilder.client(client).build());
@@ -79,7 +79,7 @@ public class ConfigurationValidationConfiguration {
       SecretProviderAggregator secretProviderAggregator,
       ValidationProvider validationProvider,
       @OutboundConnectorObjectMapper ObjectMapper objectMapper,
-      KunpengClient client) {
+      OrchengClient client) {
     return new ConfigurationValidationService(
         configurationValidationRegistry,
         buildFeelExpressionEvaluators(client),

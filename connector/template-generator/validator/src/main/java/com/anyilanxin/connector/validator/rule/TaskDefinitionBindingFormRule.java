@@ -25,8 +25,8 @@ import java.util.List;
 import tools.jackson.databind.JsonNode;
 
 /**
- * The legacy binding type {@code kunpeng:taskDefinition:type} must not be used; the canonical form
- * is {@code kunpeng:taskDefinition} with {@code property: "type"} (and likewise for other
+ * The legacy binding type {@code orcheng:taskDefinition:type} must not be used; the canonical form
+ * is {@code orcheng:taskDefinition} with {@code property: "type"} (and likewise for other
  * taskDefinition properties such as {@code retries}).
  *
  * <p>The element-template JSON schema currently accepts both spellings without warning, but the
@@ -34,7 +34,7 @@ import tools.jackson.databind.JsonNode;
  * patterns can still drift to the legacy form — this rule prevents that.
  */
 public class TaskDefinitionBindingFormRule implements Rule {
-  private static final String LEGACY_BINDING_TYPE = "kunpeng:taskDefinition:type";
+  private static final String LEGACY_BINDING_TYPE = "orcheng:taskDefinition:type";
 
   @Override
   public List<Finding> apply(Path file, JsonNode template) {
@@ -57,7 +57,7 @@ public class TaskDefinitionBindingFormRule implements Rule {
                 id(),
                 "Legacy binding type \""
                     + LEGACY_BINDING_TYPE
-                    + "\" is not allowed. Use { \"type\": \"kunpeng:taskDefinition\", \"property\":"
+                    + "\" is not allowed. Use { \"type\": \"orcheng:taskDefinition\", \"property\":"
                     + " \"type\" } instead."));
       }
     }

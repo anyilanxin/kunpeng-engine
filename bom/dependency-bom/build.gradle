@@ -17,10 +17,10 @@
 plugins {
     id 'java-platform'
     id 'maven-publish'
-    id 'kunpeng.dependency-update'
+    id 'orcheng.dependency-update'
 }
 
-description = "AnYi Kunpeng Dependencies Bom"
+description = "AnYi Orcheng Dependencies Bom"
 
 
 javaPlatform {
@@ -240,11 +240,11 @@ publishing {
         maven(MavenPublication) {
             groupId project.group
             version project.version
-            artifactId "kunpeng-dependency-bom"
+            artifactId "orcheng-dependency-bom"
             from components.javaPlatform
             pom {
-                name = "kunpeng-dependency-bom"
-                url = 'https://github.com/anyilanxin/kunpeng-engine.git'
+                name = "orcheng-dependency-bom"
+                url = 'https://github.com/anyilanxin/orcheng-engine.git'
                 description = project.description
                 developers {
                     developer {
@@ -254,8 +254,8 @@ publishing {
                     }
                 }
                 scm {
-                    connection = 'scm:git:git://github.com/anyilanxin/kunpeng-engine.gi'
-                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/kunpeng-engine.gi'
+                    connection = 'scm:git:git://github.com/anyilanxin/orcheng-engine.gi'
+                    developerConnection = 'scm:git:ssh://github.com/anyilanxin/orcheng-engine.gi'
                     url = 'https://anyilanxin.com'
                 }
             }

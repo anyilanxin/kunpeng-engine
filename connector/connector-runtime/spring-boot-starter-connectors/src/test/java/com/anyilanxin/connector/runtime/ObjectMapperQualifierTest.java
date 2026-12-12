@@ -21,7 +21,7 @@ import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 
 import tools.jackson.databind.ObjectMapper;
-import com.anyilanxin.kunpeng.client.KunpengClient;
+import com.anyilanxin.orcheng.client.OrchengClient;
 import com.anyilanxin.connector.api.annotation.Expression;
 import com.anyilanxin.connector.feel.FeelExpressionEvaluator;
 import com.anyilanxin.connector.feel.FeelExpressionEvaluatorBuilder;
@@ -50,8 +50,8 @@ class ObjectMapperQualifierTest {
     }
 
     @Bean
-    KunpengClient kunpengClient() {
-      return mock(KunpengClient.class, RETURNS_DEEP_STUBS);
+    OrchengClient orchengClient() {
+      return mock(OrchengClient.class, RETURNS_DEEP_STUBS);
     }
 
     /** Stands in for an application-provided mapper: no Expression module is registered. */

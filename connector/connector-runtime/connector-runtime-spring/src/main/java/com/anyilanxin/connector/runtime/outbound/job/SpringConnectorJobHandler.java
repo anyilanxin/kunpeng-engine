@@ -50,15 +50,15 @@ import com.anyilanxin.connector.runtime.metrics.ConnectorMetrics;
 import com.anyilanxin.connector.runtime.metrics.ConnectorMetrics.CounterMetricsContext;
 import com.anyilanxin.connector.runtime.metrics.ConnectorMetrics.TimerMetricsContext;
 import com.anyilanxin.connector.runtime.metrics.ConnectorOutboundMetrics;
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.command.ClientStatusException;
-import com.anyilanxin.kunpeng.client.command.job.ActivatedJob;
-import com.anyilanxin.kunpeng.client.command.job.CompleteJobCommandStep1;
-import com.anyilanxin.kunpeng.client.command.job.FailJobCommandStep1.FailJobCommandStep2;
-import com.anyilanxin.kunpeng.client.command.job.FailJobResponse;
-import com.anyilanxin.kunpeng.client.command.job.ThrowErrorCommandStep1.ThrowErrorCommandStep2;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobClient;
-import com.anyilanxin.kunpeng.client.command.job.worker.JobHandler;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.command.ClientStatusException;
+import com.anyilanxin.orcheng.client.command.job.ActivatedJob;
+import com.anyilanxin.orcheng.client.command.job.CompleteJobCommandStep1;
+import com.anyilanxin.orcheng.client.command.job.FailJobCommandStep1.FailJobCommandStep2;
+import com.anyilanxin.orcheng.client.command.job.FailJobResponse;
+import com.anyilanxin.orcheng.client.command.job.ThrowErrorCommandStep1.ThrowErrorCommandStep2;
+import com.anyilanxin.orcheng.client.command.job.worker.JobClient;
+import com.anyilanxin.orcheng.client.command.job.worker.JobHandler;
 import io.grpc.Status;
 import java.time.Duration;
 import java.time.format.DateTimeParseException;
@@ -94,7 +94,7 @@ public class SpringConnectorJobHandler implements JobHandler {
   private final ValidationProvider validationProvider;
   private final ObjectMapper objectMapper;
   private final SecretFilterFactory secretFilterFactory;
-  private final KunpengClient client;
+  private final OrchengClient client;
 
   public SpringConnectorJobHandler(
       ConnectorOutboundMetrics outboundMetrics,
@@ -103,7 +103,7 @@ public class SpringConnectorJobHandler implements JobHandler {
       ObjectMapper objectMapper,
       OutboundConnectorFunction connectorFunction,
       SecretFilterFactory secretFilterFactory,
-      KunpengClient client) {
+      OrchengClient client) {
     this.call = connectorFunction;
     this.secretProvider = secretProviderAggregator;
     this.validationProvider = validationProvider;
@@ -287,7 +287,7 @@ public class SpringConnectorJobHandler implements JobHandler {
    * rejection or any other unrecognized failure.
    */
   private static boolean isTransientTransportFailure(Exception e) {
-    // KunpengFuture#join() (invoked by execute()) converts a gRPC StatusRuntimeException into a
+    // OrchengFuture#join() (invoked by execute()) converts a gRPC StatusRuntimeException into a
     // ClientStatusException before it ever reaches a caller, so that's the type actually observed
     // here in practice.
     return e instanceof ClientStatusException clientStatusException

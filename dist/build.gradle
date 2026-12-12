@@ -24,20 +24,20 @@ plugins {
 
 dependencies {
     implementation project(':sinks:sink-rdbms')
-    implementation project(':kunpeng:cluster:cluster')
-    implementation project(':kunpeng:cluster:cluster-config')
-    implementation project(':kunpeng:broker:broker')
-    implementation project(':kunpeng:broker:broker-client')
-    implementation project(':kunpeng:protocol:protocol-common')
-    implementation project(':kunpeng:protocol:protocol-admin')
-    implementation project(':kunpeng:protocol:protocol-admin-impl')
-    implementation project(':kunpeng:configuration')
-    implementation project(':kunpeng:actor:actor-runtime')
-    implementation project(':kunpeng:utils')
-    implementation project(':kunpeng:gateway:gateway')
-    implementation project(':kunpeng:gateway:gateway-job')
-    implementation project(':kunpeng:actor:actor-runtime')
-    implementation project(':kunpeng:structpack')
+    implementation project(':orcheng:cluster:cluster')
+    implementation project(':orcheng:cluster:cluster-config')
+    implementation project(':orcheng:broker:broker')
+    implementation project(':orcheng:broker:broker-client')
+    implementation project(':orcheng:protocol:protocol-common')
+    implementation project(':orcheng:protocol:protocol-admin')
+    implementation project(':orcheng:protocol:protocol-admin-impl')
+    implementation project(':orcheng:configuration')
+    implementation project(':orcheng:actor:actor-runtime')
+    implementation project(':orcheng:utils')
+    implementation project(':orcheng:gateway:gateway')
+    implementation project(':orcheng:gateway:gateway-job')
+    implementation project(':orcheng:actor:actor-runtime')
+    implementation project(':orcheng:structpack')
 
     implementation 'org.agrona:agrona'
     implementation 'io.netty:netty-transport-native-unix-common'
@@ -85,7 +85,7 @@ configurations.configureEach {
 
 tasks.register('createStart', CreateStartScripts) {
     mainClass = 'com.anyilanxin.Application'
-    applicationName = "kunpeng"
+    applicationName = "orcheng"
     classpath = files('lib/*')
     outputDir = startScripts.outputDir
     defaultJvmOpts = ['-XX:+ExitOnOutOfMemoryError',
@@ -94,7 +94,7 @@ tasks.register('createStart', CreateStartScripts) {
                       '--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED',
                       '--add-opens=java.base/java.util.zip=ALL-UNNAMED',
                       '-Xshare:auto']
-    optsEnvironmentVar('-Dbasedir=KP_APP_HOME -Dapp.pid="$$" -Dapp.name=kunpeng -Dapp.home=KP_APP_HOME')
+    optsEnvironmentVar('-Dbasedir=KP_APP_HOME -Dapp.pid="$$" -Dapp.name=orcheng -Dapp.home=KP_APP_HOME')
     doLast {
         unixScript.text = unixScript.text
                 .replace('$-Dbasedir', '-Dbasedir')
@@ -112,7 +112,7 @@ tasks.register('createStart', CreateStartScripts) {
 
 distributions {
     main {
-        distributionBaseName = 'kunpeng'
+        distributionBaseName = 'orcheng'
         contents {
             duplicatesStrategy = DuplicatesStrategy.EXCLUDE
             from("src/main/config") {
@@ -142,14 +142,14 @@ jib {
         image = rootProject.ext.docker.baseImage
     }
     to {
-        image = 'kunpeng'
+        image = 'orcheng'
         tags = ['latest', rootProject.version] as List<String>
     }
     extraDirectories {
         paths {
             path {
                 from = 'src/main/config'
-                into = '/kunpeng/config'
+                into = '/orcheng/config'
             }
         }
     }
@@ -163,17 +163,17 @@ jib {
         // (如 docker-compose: JAVA_TOOL_OPTIONS=-Xms512m -Xmx512m)，未配置时走 JVM 容器感知默认(上限=容器内存 25%)
         jvmFlags = ['--add-opens=java.base/jdk.internal.misc=ALL-UNNAMED', '--add-opens=java.base/java.util.zip=ALL-UNNAMED']
         environment = ["TZ": 'Asia/Shanghai']
-        volumes = ["/kunpeng/data", "/kunpeng/logs"]
-        mainClass = 'com.anyilanxin.kunpeng.Application'
-        appRoot = '/kunpeng'
-        workingDirectory = '/kunpeng'
+        volumes = ["/orcheng/data", "/orcheng/logs"]
+        mainClass = 'com.anyilanxin.orcheng.Application'
+        appRoot = '/orcheng'
+        workingDirectory = '/orcheng'
     }
 }
 
 
 // 离线镜像 tar 构建（jibBuildLocalTar）：基础镜像取自 -PbaseImageTar 传入的本地 docker save tar，构建全程不访问镜像仓库、不依赖 docker
 // 用法：./gradlew :dist:jibBuildLocalTar -PbaseImageTar=<路径>（先 docker save <基础镜像> -o base-jre.tar 导出；基础镜像见 buildSrc/common-config.gradle）
-// 产物：build/jib-image.tar，docker load -i 导入为 kunpeng:<version>
+// 产物：build/jib-image.tar，docker load -i 导入为 orcheng:<version>
 def baseImageTarProperty = providers.gradleProperty('baseImageTar')
 if (gradle.startParameter.taskNames.any { it.endsWith('jibBuildLocalTar') } && !baseImageTarProperty.present) {
     throw new GradleException('jibBuildLocalTar 需要外部传入基础镜像 tar：./gradlew :dist:jibBuildLocalTar -PbaseImageTar=<docker save 导出的 tar 路径>')
@@ -198,7 +198,7 @@ tasks.register('jibBuildLocalTar') {
 
 jar {
     archiveClassifier = ''
-    archiveBaseName = 'kunpeng-dist'
+    archiveBaseName = 'orcheng-dist'
     into("META-INF") {
         from "$rootDir/licenses"
         from "$rootDir/LICENSE"
@@ -209,7 +209,7 @@ jar {
 springBoot {
     buildInfo {
         properties {
-            artifact = 'kunpeng'
+            artifact = 'orcheng'
             version = project.version
             name = 'Distributed Process Orchestration Engine'
         }
@@ -219,7 +219,7 @@ springBoot {
 bootJar {
     enabled = true
     archiveClassifier = ''
-    archiveBaseName = 'kunpeng'
+    archiveBaseName = 'orcheng'
     manifest {
         attributes(
                 "Manifest-Version": 1.0,

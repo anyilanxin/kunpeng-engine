@@ -19,8 +19,8 @@ package com.anyilanxin.connector.runtime.app;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.mock;
 
-import com.anyilanxin.kunpeng.client.KunpengClient;
-import com.anyilanxin.kunpeng.client.spring.jobhandling.JobWorkerManager;
+import com.anyilanxin.orcheng.client.OrchengClient;
+import com.anyilanxin.orcheng.client.spring.jobhandling.JobWorkerManager;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -33,7 +33,7 @@ import org.springframework.context.annotation.Import;
   com.anyilanxin.connector.runtime.OutboundConnectorsAutoConfiguration.class,
   com.anyilanxin.connector.runtime.ConnectorsAutoConfiguration.class,
 })
-@Import(TestConnectorRuntimeApplication.MockKunpengClientConfiguration.class)
+@Import(TestConnectorRuntimeApplication.MockOrchengClientConfiguration.class)
 public class TestConnectorRuntimeApplication {
 
   /**
@@ -43,11 +43,11 @@ public class TestConnectorRuntimeApplication {
    * application.properties).
    */
   @Configuration(proxyBeanMethods = false)
-  static class MockKunpengClientConfiguration {
+  static class MockOrchengClientConfiguration {
 
     @Bean
-    KunpengClient kunpengClient() {
-      return mock(KunpengClient.class, RETURNS_DEEP_STUBS);
+    OrchengClient orchengClient() {
+      return mock(OrchengClient.class, RETURNS_DEEP_STUBS);
     }
 
     @Bean
